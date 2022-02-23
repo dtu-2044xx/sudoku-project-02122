@@ -9,12 +9,14 @@ function createWindow () {
     width: 800,
     height: 600,
     webPreferences: {
+      nodeIntegration: true,
       preload: path.join(__dirname, 'preload.js')
     }
   })
 
   win.loadFile('index.html')
 }
+
 
 app.whenReady().then(() => {
   createWindow()
@@ -25,6 +27,16 @@ app.whenReady().then(() => {
     }
   })
 })
+
+app.on('ready', () => {
+  mainWindow = new BrowserWindow({
+      webPreferences: {
+          nodeIntegration: true,
+          contextIsolation: false,
+          enableRemoteModule: true,
+      }
+  });
+});
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
