@@ -1,0 +1,8 @@
+input, span{
+    width: 0.5rem;
+    margin:2px;
+}
+span {
+    margin:6px;
+    width:1rem;
+}
