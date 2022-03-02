@@ -1,10 +1,41 @@
 class Tile {
-    constructor(x, y, value, note, canidate){
+    constructor(r, c, value, note, candidate, isTextfield){
         this.value=value
         this.note=note
-        this.canidate=canidate
-        this.x=x
-        this.y=y
+        this.candidate=candidate
+        this.c=c
+        this.r=r
+        this.relatedTiles=null
+        this.isTextfield=isTextfield
+    }
+
+    validValue() {
+        this.relatedTiles.forEach(tile => {
+            if (this.value === tile.value)
+                return false
+        });
+        return true
+    }
+
+    getIsTextfield() {
+        return this.isTextfield
+    }
+
+    increaseValue() {
+        this.value++
+        if (this.value === 10) {
+            this.value = 0
+            return false
+        }
+        return true
+    }
+
+    setRelatedTiles(relatedTiles) {
+        this.relatedTiles = relatedTiles
+    }
+
+    getRelatedTiles() {
+        return this.relatedTiles;
     }
 
      getValue(){
@@ -13,8 +44,8 @@ class Tile {
      getNote(){
         return this.note
     }
-     getCanidate(){
-        return this.canidate
+     getCandidate(){
+        return this.candidate
     }
      getCoordiante(){
         return this.coordiante
