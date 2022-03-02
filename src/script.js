@@ -1,19 +1,40 @@
 import  Tile from  "./Tile.js"
 
-let grid = []
+let grid = [
+    [5, 0, 7, 6, 9, 0, 0, 0, 2],
+    [9, 3, 0, 0, 0, 2, 7, 4, 5],
+    [0, 0, 0, 3, 0, 7, 1, 0, 0],
+    [0, 4, 5, 0, 6, 0, 3, 0, 8],
+    [2, 0, 0, 4, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 8, 1, 0, 2, 0],
+    [0, 0, 9, 0, 2, 0, 0, 1, 3],
+    [3, 0, 0, 0, 0, 6, 0, 5, 7],
+    [7, 0, 0, 1, 3, 0, 9, 8, 4]
+]
+/*[
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0]
+]*/
 
-for (let r = 0; r<9; r++){
-    grid[r] = [];
-    for (let c = 0; c<9; c++){
-        
-        if (Math.round(Math.random()) === 1) 
+for (let r = 0; r < grid.length; r++){
+    for (let c = 0; c < grid.length; c++){
+        if (grid[r][c] === 0)
             grid[r][c] = new Tile(r, c, null, "", "", true)
-        else {
-            const ran = Math.floor(Math.random()* (9 - 1) ) +1
-            grid[r][c] = new Tile(r, c, ran, "", "", false)
-        } 
+        else
+            grid[r][c] = new Tile(r, c, grid[r][c], "", "", false)
     }
 }
+displayBoard(grid)
+
+let btn = document.getElementById("solveForMe")
+btn.addEventListener("click", ()=>bruteforce(grid))
 
 function getInputTiles(board) {
     let inputTilesList = []
@@ -52,16 +73,18 @@ function generateRelatedTiles(board) {
 }
 generateRelatedTiles(grid)
 
-let gridWrapper = document.getElementById("grid-wrapper");
-for (let i = 0; i<9; i++){
-    for (let j = 0; j<9; j++){
-        if (grid[i][j].getValue()===null)
-            gridWrapper.insertAdjacentHTML("beforeend", `<input value="" type="text"/>`)
-        else {
-            gridWrapper.insertAdjacentHTML("beforeend", `<span>${grid[i][j].getValue()}</span>`)
+function displayBoard() {
+    let gridWrapper = document.getElementById("grid-wrapper");
+    for (let i = 0; i<9; i++){
+        for (let j = 0; j<9; j++){
+            if (grid[i][j].getValue()===null)
+                gridWrapper.insertAdjacentHTML("beforeend", `<input value="" type="text"/>`)
+            else {
+                gridWrapper.insertAdjacentHTML("beforeend", `<span>${grid[i][j].getValue()}</span>`)
+            }
         }
+        gridWrapper.insertAdjacentHTML("beforeend", `<br/>`)
     }
-    gridWrapper.insertAdjacentHTML("beforeend", `<br/>`)
 }
 
 function bruteforce(board) {
@@ -72,42 +95,7 @@ function bruteforce(board) {
                 i -= 2
                 break
             }
-        } while (!(tiles[i].validValue()))
+        } while (!(tiles[i].validValue()));
     }
+    displayBoard()
 }
-
-function roughSizeOfObject( object ) {
-
-    var objectList = [];
-    var stack = [ object ];
-    var bytes = 0;
-
-    while ( stack.length ) {
-        var value = stack.pop();
-
-        if ( typeof value === 'boolean' ) {
-            bytes += 4;
-        }
-        else if ( typeof value === 'string' ) {
-            bytes += value.length * 2;
-        }
-        else if ( typeof value === 'number' ) {
-            bytes += 8;
-        }
-        else if
-        (
-            typeof value === 'object'
-            && objectList.indexOf( value ) === -1
-        )
-        {
-            objectList.push( value );
-
-            for( var i in value ) {
-                stack.push( value[ i ] );
-            }
-        }
-    }
-    return bytes;
-}
-
-//console.log(roughSizeOfObject(arr1[0]))

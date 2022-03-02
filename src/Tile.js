@@ -10,10 +10,10 @@ class Tile {
     }
 
     validValue() {
-        this.relatedTiles.forEach(tile => {
+        for (const tile of this.relatedTiles) {
             if (this.value === tile.value)
                 return false
-        });
+        }
         return true
     }
 
