@@ -1,5 +1,5 @@
 class Tile {
-    constructor(x, y, value, note, canidate,){
+    constructor(x, y, value, note, canidate){
         this.value=value
         this.note=note
         this.canidate=canidate
