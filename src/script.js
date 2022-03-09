@@ -12,18 +12,19 @@ let grid = [
     [3, 0, 0, 0, 0, 6, 0, 5, 7],
     [7, 0, 0, 1, 3, 0, 9, 8, 4]
 ]
-/*[
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0]
-]*/
 
 /*[
     [3, 0, 4, 0],
     [0, 1, 0, 2],
     [0, 4, 0, 3],
     [2, 0, 1, 0]
+]*/
+
+/*[
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0]
 ]*/
 
 /*[
@@ -41,19 +42,18 @@ let grid = [
 for (let r = 0; r < grid.length; r++){
     for (let c = 0; c < grid.length; c++){
         if (grid[r][c] === 0)
-            grid[r][c] = new Tile(r, c, null, "", "", true)
+            grid[r][c] = new Tile(r, c, null, "", "", true, grid.length)
         else
-            grid[r][c] = new Tile(r, c, grid[r][c], "", "", false)
+            grid[r][c] = new Tile(r, c, grid[r][c], "", "", false, grid.length)
     }
 }
-
 
 function displayBoard() {
     const board = new Board(grid)
     board.generateRelatedTiles()
     let gridWrapper = document.getElementById("grid-wrapper");
-    for (let i = 0; i<9; i++){
-        for (let j = 0; j<9; j++){
+    for (let i = 0; i < grid.length; i++){
+        for (let j = 0; j < grid.length; j++){
             if (board.getBoard()[i][j].getValue()===null)
                 gridWrapper.insertAdjacentHTML("beforeend", `<input value="" type="text"/>`)
             else {

@@ -3,7 +3,7 @@ class Board {
         this.board = board
         this.solutions = []
     }
-     getInputTiles() {
+    getInputTiles() {
         const board = this.board
         let inputTilesList = []
         for (let r = 0; r < board.length; r++){
@@ -14,7 +14,6 @@ class Board {
         }
         return inputTilesList
     }
-
     generateRelatedTiles() {
         const board = this.board
         for (let r = 0; r < board.length; r++){
@@ -29,7 +28,6 @@ class Board {
                             relatedTilesList.push(board[boxRCoord][boxCCoord])
                     }
                 }
-    
                 for (let i=0; i<board.length; i++) {
                     if (!((r == i) || relatedTilesList.includes(board[i][c])))
                         relatedTilesList.push(board[i][c])
@@ -87,7 +85,5 @@ class Board {
     getBoard(){
         return this.board;
     }
-
 }
-
 export default Board
