@@ -1,4 +1,5 @@
 import  Tile from  "./Tile.js"
+let solutions = []
 
 let grid = [
     [5, 0, 7, 6, 9, 0, 0, 0, 2],
@@ -11,6 +12,20 @@ let grid = [
     [3, 0, 0, 0, 0, 6, 0, 5, 7],
     [7, 0, 0, 1, 3, 0, 9, 8, 4]
 ]
+/*[
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0]
+]*/
+
+/*[
+    [3, 0, 4, 0],
+    [0, 1, 0, 2],
+    [0, 4, 0, 3],
+    [2, 0, 1, 0]
+]*/
+
 /*[
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -38,8 +53,8 @@ btn.addEventListener("click", ()=>bruteforce(grid))
 
 function getInputTiles(board) {
     let inputTilesList = []
-    for (let r = 0; r<9; r++){
-        for (let c = 0; c<9; c++){
+    for (let r = 0; r < board.length; r++){
+        for (let c = 0; c < board.length; c++){
             if (board[r][c].getIsTextfield())
                 inputTilesList.push(board[r][c])
         }
@@ -48,11 +63,11 @@ function getInputTiles(board) {
 }
 
 function generateRelatedTiles(board) {
-    for (let r = 0; r<9; r++){
-        for (let c = 0; c<9; c++){
+    for (let r = 0; r < board.length; r++){
+        for (let c = 0; c< board.length; c++){
             let relatedTilesList = []
-            for (let i=0; i<3; i++) {
-                for (let l=0; l<3; l++) {
+            for (let i=0; i< Math.sqrt(board.length); i++) {
+                for (let l=0; l < Math.sqrt(board.length); l++) {
                     let boxRCoord = r - (r % (Math.sqrt(board.length))) + i
                     let boxCCoord = c - (c % (Math.sqrt(board.length))) + l
 
@@ -73,10 +88,10 @@ function generateRelatedTiles(board) {
 }
 generateRelatedTiles(grid)
 
-function displayBoard() {
+function displayBoard(board) {
     let gridWrapper = document.getElementById("grid-wrapper");
-    for (let i = 0; i<9; i++){
-        for (let j = 0; j<9; j++){
+    for (let i = 0; i < board.length; i++){
+        for (let j = 0; j < board.length; j++){
             if (grid[i][j].getValue()===null)
                 gridWrapper.insertAdjacentHTML("beforeend", `<input value="" type="text"/>`)
             else {
@@ -87,15 +102,48 @@ function displayBoard() {
     }
 }
 
+function checkBoard(board){
+    for (let r = 0; r < board.length; r++){
+        for (let c = 0; c < board.length; c++){
+            if (!board[r][c].validValue())
+                return false
+        }
+    }
+    return true
+}
+
+function boardToString(board){
+    let output = "" + Math.sqrt(board.length) + ";" + Math.sqrt(board.length) + "\n"
+    for (let r = 0; r < board.length; r++){
+        output += board[r][0].value
+        for (let c = 1; c < board.length; c++){
+            output += ";" + board[r][c].value
+        }
+        output += "\n"
+    }
+    return output
+}
+
 function bruteforce(board) {
     let tiles = getInputTiles(board)
-    for (let i=0; i<tiles.length; i++) {
+    let i = 0
+    while (true) {
+        if (i === -1)
+            break
         do {
             if (!(tiles[i].increaseValue())) {
                 i -= 2
                 break
             }
-        } while (!(tiles[i].validValue()));
+        } while (!tiles[i].validValue());
+        if (checkBoard(board)) {
+            solutions[solutions.length] = boardToString(board)
+            i--
+        }
+        i++
     }
-    displayBoard()
+    console.log("Amount of solutions: " + solutions.length)
+    console.log(solutions)
+    displayBoard(board)
 }
+

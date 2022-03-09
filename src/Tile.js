@@ -10,6 +10,9 @@ class Tile {
     }
 
     validValue() {
+        //console.log("this.value: " + this.value)
+        if (this.value === null || this.value === 0)
+            return false
         for (const tile of this.relatedTiles) {
             if (this.value === tile.value)
                 return false
