@@ -58,7 +58,10 @@ class Tile {
     getNote(){
         return this.note
     }
-    getCandidateList(){
+    setCandidateList(list) {
+        this.candidates = list
+    }
+     getCandidateList() {
         return this.candidates
     }
     getCoordiante(){

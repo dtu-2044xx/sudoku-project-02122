@@ -139,6 +139,26 @@ class Board {
         console.log("Amount of solutions: " + this.solutions.length)
         console.log(this.solutions)
     }
+    fillOneOptionTiles() {
+        const board = this.board
+        let tiles = this.getInputTiles()
+        for (let i=0; i<tiles.length; i++) {
+            let relatedTiles = tiles[i].getRelatedTiles()
+            let MissingNumbers = [1,2,3,4,5,6,7,8,9]
+            for (let j=0; j<relatedTiles.length; j++) {
+                let value = relatedTiles[j].getValue()
+                if (MissingNumbers.includes(value)) {
+                   MissingNumbers.splice(MissingNumbers.indexOf(value),1)
+                }
+            }
+            if (MissingNumbers.length == 1) {
+                tiles[i].setValue(MissingNumbers.pop())
+            } else {
+                tiles[i].setCandidateList(MissingNumbers)
+            }
+            console.log(tiles[i].getCandidateList())
+        }
+    }
     getBoard(){
         return this.board;
     }
