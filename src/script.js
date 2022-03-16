@@ -2,6 +2,18 @@ import  Tile from  "./Tile.js"
 import Board from "./Board.js"
 
 let grid = [
+    [4, 0, 0, 0, 0, 0, 9, 3, 8],
+    [0, 3, 2, 0, 9, 4, 1, 0, 0],
+    [0, 9, 5, 3, 0, 0, 2, 4, 0],
+    [3, 7, 0, 6, 0, 9, 0, 0, 4],
+    [5, 2, 9, 0, 0, 1, 6, 7, 3],
+    [6, 0, 4, 7, 0, 3, 0, 9, 0],
+    [9, 5, 7, 0, 0, 8, 3, 0, 0],
+    [0, 0, 3, 9, 0, 0, 4, 0, 0],
+    [2, 4, 0, 0, 3, 0, 7, 0, 9]
+]
+
+/*[
     [5, 0, 7, 6, 9, 0, 0, 0, 2],
     [9, 3, 0, 0, 0, 2, 7, 4, 5],
     [0, 0, 0, 3, 0, 7, 1, 0, 0],
@@ -11,7 +23,7 @@ let grid = [
     [0, 0, 9, 0, 2, 0, 0, 1, 3],
     [3, 0, 0, 0, 0, 6, 0, 5, 7],
     [7, 0, 0, 1, 3, 0, 9, 8, 4]
-]
+]*/
 
 /*[
     [3, 0, 4, 0],
@@ -42,9 +54,9 @@ let grid = [
 for (let r = 0; r < grid.length; r++){
     for (let c = 0; c < grid.length; c++){
         if (grid[r][c] === 0)
-            grid[r][c] = new Tile(r, c, null, "", "", true, grid.length)
+            grid[r][c] = new Tile(r, c, null, "", true, grid.length)
         else
-            grid[r][c] = new Tile(r, c, grid[r][c], "", "", false, grid.length)
+            grid[r][c] = new Tile(r, c, grid[r][c], "", false, grid.length)
     }
 }
 
@@ -64,8 +76,9 @@ function displayBoard() {
     }
     let btn = document.getElementById("solveForMe")
     btn.addEventListener("click", ()=>{
-        board.bruteforce()
-        displayBoard()
+        //board.bruteforce()
+        board.nakedCandidates()
+        //displayBoard()
     })
 }
 displayBoard()

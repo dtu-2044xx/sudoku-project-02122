@@ -1,8 +1,8 @@
 class Tile {
-    constructor(r, c, value, note, candidate, isTextfield, boardSize){
+    constructor(r, c, value, note, isTextfield, boardSize){
         this.value=value
         this.note=note
-        this.candidate=candidate
+        this.candidates=[]
         this.c=c
         this.r=r
         this.relatedTiles=null
@@ -17,6 +17,23 @@ class Tile {
                 return false
         }
         return true
+    }
+    getColumn(){
+        return this.c
+    }
+    getRow() {
+        return this.r
+    }
+    isInSameBox(tile){
+        let rowBool = this.getRow() - this.getRow() % Math.sqrt(board.length) === tile.getRow() - tile.getRow() % Math.sqrt(board.length)
+        let columnBool = this.getColumn() - this.getColumn() % Math.sqrt(board.length) === tile.getColumn() - tile.getColumn() % Math.sqrt(board.length)
+        return rowBool && columnBool
+    }
+    isInSameRow(tile){
+        return this.getRow() === tile.getRow()
+    }
+    isInSameColumn(tile){
+        return this.getColumn() === tile.getColumn()
     }
     getIsTextfield() {
         return this.isTextfield
@@ -35,16 +52,16 @@ class Tile {
     getRelatedTiles() {
         return this.relatedTiles;
     }
-     getValue(){
+    getValue(){
         return this.value
     }
-     getNote(){
+    getNote(){
         return this.note
     }
-     getCandidate(){
-        return this.candidate
+    getCandidateList(){
+        return this.candidates
     }
-     getCoordiante(){
+    getCoordiante(){
         return this.coordiante
     }
     setValue(val){

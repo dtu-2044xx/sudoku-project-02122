@@ -60,6 +60,63 @@ class Board {
         }
         return output
     }
+
+    nakedCandidates() {
+        //strategy 2
+        const board = this.board
+        let tiles = this.getInputTiles()
+        for (let i = 0; i < tiles.length; i++){
+            if (tiles[i].getCandidateList().length === 2){
+                let relatedTiles = tiles[i].getRelatedTiles()
+                for (let j = 0; j < relatedTiles.length; j++){
+                    if (relatedTiles.getCandidateList.length === 2 && tiles[i].getCandidateList[0] === relatedTiles[j].getCandidateList[0] && tiles[i].getCandidateList[1] === relatedTiles[j].getCandidateList[1]){
+                        if (tiles[i].isInSameRow(relatedTiles[j])) {
+                            for (let k = 0; k < board.length; k++){
+                                let currentTile = board[tiles[i].getRow()][k]
+                                if (currentTile != tiles[i] && currentTile != relatedTiles[j]){
+                                    const index0 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[0])
+                                    const index1 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[1])
+                                    if (index0 != -1)
+                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[0], 1)
+                                    if (index1 != -1)
+                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[1], 1)
+                                }
+                            }
+                        }
+                        else if (tiles[i].isInSameColumn(relatedTiles[j])) {
+                            for (let k = 0; k < board.length; k++){
+                                let currentTile = board[k][tiles[i].getColumn()]
+                                if (currentTile != tiles[i] && currentTile != relatedTiles[j]){
+                                    const index0 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[0])
+                                    const index1 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[1])
+                                    if (index0 != -1)
+                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[0], 1)
+                                    if (index1 != -1)
+                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[1], 1)
+                                }
+                            }
+                        }
+                        if (tiles[i].isInSameBox(relatedTiles[j])) {
+                            for (let i=0; i< Math.sqrt(board.length); i++) {
+                                for (let l=0; l < Math.sqrt(board.length); l++) {
+                                    let boxRCoord = tiles[i].getRow() - (tiles[i].getRow() % (Math.sqrt(board.length))) + i
+                                    let boxCCoord = tiles[i].getColumn() - (tiles[i].getColumn() % (Math.sqrt(board.length))) + l
+                                let currentTile = board[boxRCoord][boxCCord]
+                                if (currentTile != tiles[i] && currentTile != relatedTiles[j]){
+                                    const index0 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[0])
+                                    const index1 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[1])
+                                    if (index0 != -1)
+                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[0], 1)
+                                    if (index1 != -1)
+                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[1], 1)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }console.log(board)}
     bruteforce() {
         const board = this.board
         let tiles = this.getInputTiles()
