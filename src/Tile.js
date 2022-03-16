@@ -25,8 +25,8 @@ class Tile {
         return this.r
     }
     isInSameBox(tile){
-        let rowBool = this.getRow() - this.getRow() % Math.sqrt(board.length) === tile.getRow() - tile.getRow() % Math.sqrt(board.length)
-        let columnBool = this.getColumn() - this.getColumn() % Math.sqrt(board.length) === tile.getColumn() - tile.getColumn() % Math.sqrt(board.length)
+        let rowBool = this.getRow() - this.getRow() % Math.sqrt(this.boardSize) === tile.getRow() - tile.getRow() % Math.sqrt(tile.boardSize)
+        let columnBool = this.getColumn() - this.getColumn() % Math.sqrt(this.boardSize) === tile.getColumn() - tile.getColumn() % Math.sqrt(tile.boardSize)
         return rowBool && columnBool
     }
     isInSameRow(tile){

@@ -63,52 +63,135 @@ class Board {
 
     nakedCandidates() {
         //strategy 2
+        // Consider changing the function so it doesn't check every pair twice
+        // Implement the rest of the strategy (more candidates and more fields
+        
+        // console.log("Entering function.")
+        let didSomething = false
         const board = this.board
         let tiles = this.getInputTiles()
         for (let i = 0; i < tiles.length; i++){
             if (tiles[i].getCandidateList().length === 2){
                 let relatedTiles = tiles[i].getRelatedTiles()
                 for (let j = 0; j < relatedTiles.length; j++){
-                    if (relatedTiles.getCandidateList.length === 2 && tiles[i].getCandidateList[0] === relatedTiles[j].getCandidateList[0] && tiles[i].getCandidateList[1] === relatedTiles[j].getCandidateList[1]){
+                    if (relatedTiles[j].getCandidateList().length === 2 && tiles[i].getCandidateList()[0] === relatedTiles[j].getCandidateList()[0] && tiles[i].getCandidateList()[1] === relatedTiles[j].getCandidateList()[1]){
+                        // console.log("Found a match (tiles[i].r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn() + ", relatedTiles[j].r,c = " + relatedTiles[j].getRow() + "," + relatedTiles[j].getColumn() + ").")
+                        // console.log("tiles[i] candidate list: " + tiles[i].getCandidateList())
+                        // console.log("relatedTiles[j] candidate list: " + relatedTiles[j].getCandidateList())
                         if (tiles[i].isInSameRow(relatedTiles[j])) {
+                            // console.log("inSameRow: tile.r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn() + ". relatedTiles[j].r,c = " + relatedTiles[j].getRow() + "," + relatedTiles[j].getColumn() + ".")
                             for (let k = 0; k < board.length; k++){
                                 let currentTile = board[tiles[i].getRow()][k]
                                 if (currentTile != tiles[i] && currentTile != relatedTiles[j]){
-                                    const index0 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[0])
-                                    const index1 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[1])
-                                    if (index0 != -1)
-                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[0], 1)
-                                    if (index1 != -1)
-                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[1], 1)
+                                    // console.log("cTile.r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".\ncTile CandidateList Start = " + currentTile.getCandidateList())
+                                    const index0 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList()[0])
+                                    if (index0 != -1) {
+                                        // console.log("Removing " + currentTile.getCandidateList()[0] + " from tile: r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".")
+                                        // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
+                                        //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                        //     console.log("Removing index: " + index0)
+                                        // }
+                                        // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
+                                        //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                        //     console.log("Removing index: " + index0)
+                                        // }
+                                        currentTile.getCandidateList().splice(index0, 1)
+                                        didSomething = true
+                                        // console.log("new CandidateList " + currentTile.getCandidateList())
+                                    }
+                                    const index1 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList()[1])
+                                    
+                                    if (index1 != -1) {
+                                        // console.log("Removing " + currentTile.getCandidateList()[1] + " from tile: r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".")
+                                        // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
+                                        //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                        //     console.log("Removing index: " + index1)
+                                        // }
+                                        // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
+                                        //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                        //     console.log("Removing index: " + index1)
+                                        // }
+                                        currentTile.getCandidateList().splice(index1, 1)
+                                        didSomething = true
+                                        // console.log("new CandidateList " + currentTile.getCandidateList())
+                                    }
                                 }
                             }
                         }
                         else if (tiles[i].isInSameColumn(relatedTiles[j])) {
+                            // console.log("inSameColumn: tile.r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn() + ". relatedTiles[j].r,c = " + relatedTiles[j].getRow() + "," + relatedTiles[j].getColumn() + ".")
                             for (let k = 0; k < board.length; k++){
                                 let currentTile = board[k][tiles[i].getColumn()]
                                 if (currentTile != tiles[i] && currentTile != relatedTiles[j]){
-                                    const index0 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[0])
-                                    const index1 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[1])
-                                    if (index0 != -1)
-                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[0], 1)
-                                    if (index1 != -1)
-                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[1], 1)
+                                    const index0 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList()[0])
+                                    if (index0 != -1) {
+                                        // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
+                                        //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                        //     console.log("Removing index: " + index0)
+                                        // }
+                                        // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
+                                        //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                        //     console.log("Removing index: " + index0)
+                                        // }
+                                        currentTile.getCandidateList().splice(index0, 1)
+                                        didSomething = true
+                                    }
+                                    const index1 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList()[1])
+                                    if (index1 != -1) {
+                                        // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
+                                        //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                        //     console.log("Removing index: " + index1)
+                                        // }
+                                        // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
+                                        //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                        //     console.log("Removing index: " + index1)
+                                        // }
+                                        currentTile.getCandidateList().splice(index1, 1)
+                                        didSomething = true
+                                    }
                                 }
                             }
                         }
                         if (tiles[i].isInSameBox(relatedTiles[j])) {
-                            for (let i=0; i< Math.sqrt(board.length); i++) {
-                                for (let l=0; l < Math.sqrt(board.length); l++) {
-                                    let boxRCoord = tiles[i].getRow() - (tiles[i].getRow() % (Math.sqrt(board.length))) + i
-                                    let boxCCoord = tiles[i].getColumn() - (tiles[i].getColumn() % (Math.sqrt(board.length))) + l
-                                let currentTile = board[boxRCoord][boxCCord]
-                                if (currentTile != tiles[i] && currentTile != relatedTiles[j]){
-                                    const index0 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[0])
-                                    const index1 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList[1])
-                                    if (index0 != -1)
-                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[0], 1)
-                                    if (index1 != -1)
-                                        currentTile.getCandidateList().splice(tiles[i].getCandidateList[1], 1)
+                            // console.log("inSameBox: tile.r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn() + ". relatedTiles[j].r,c = " + relatedTiles[j].getRow() + "," + relatedTiles[j].getColumn() + ".")
+                            for (let l=0; l< Math.sqrt(board.length); l++) {
+                                for (let m=0; m < Math.sqrt(board.length); m++) {
+                                    let boxRCoord = tiles[i].getRow() - (tiles[i].getRow() % (Math.sqrt(board.length))) + l
+                                    let boxCCoord = tiles[i].getColumn() - (tiles[i].getColumn() % (Math.sqrt(board.length))) + m
+                                    let currentTile = board[boxRCoord][boxCCoord]
+                                    if (currentTile != tiles[i] && currentTile != relatedTiles[j]){
+                                        // console.log("inBox, cTile.r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".\ncTile CandidateList Start = " + currentTile.getCandidateList())
+                                        const index0 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList()[0])
+                                        if (index0 != -1) {
+                                            // console.log("Removing " + currentTile.getCandidateList()[0] + " from tile: r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".")
+                                            // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
+                                            //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                            //     console.log("Removing index: " + index0)
+                                            // }
+                                            // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
+                                            //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                            //     console.log("Removing index: " + index0)
+                                            // }
+                                            currentTile.getCandidateList().splice(index0, 1)
+                                            didSomething = true
+                                            // console.log("new CandidateList " + currentTile.getCandidateList())
+                                        }
+                                        const index1 = currentTile.getCandidateList().indexOf(tiles[i].getCandidateList()[1])
+                                       if (index1 != -1) {
+                                            // console.log("Removing " + currentTile.getCandidateList()[1] + " from tile: r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".")
+                                            // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
+                                            //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                            //     console.log("Removing index: " + index1)
+                                            // }
+                                            // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
+                                            //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
+                                            //     console.log("Removing index: " + index1)
+                                            // }
+                                            currentTile.getCandidateList().splice(index1, 1)
+                                            didSomething = true
+                                            //console.log("new CandidateList " + currentTile.getCandidateList())
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -116,7 +199,9 @@ class Board {
                 }
             }
         }
-    }console.log(board)}
+        console.log(board)
+        return didSomething
+    }
     bruteforce() {
         const board = this.board
         let tiles = this.getInputTiles()
@@ -156,7 +241,7 @@ class Board {
             } else {
                 tiles[i].setCandidateList(MissingNumbers)
             }
-            console.log(tiles[i].getCandidateList())
+            //console.log(tiles[i].getCandidateList())
         }
     }
     getBoard(){
