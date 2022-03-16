@@ -1,8 +1,8 @@
 class Tile {
-    constructor(r, c, value, note, candidate, isTextfield, boardSize){
+    constructor(r, c, value, note, isTextfield, boardSize){
         this.value=value
         this.note=note
-        this.candidate=candidate
+        this.candidates=[]
         this.c=c
         this.r=r
         this.relatedTiles=null
@@ -41,8 +41,11 @@ class Tile {
      getNote(){
         return this.note
     }
-     getCandidate(){
-        return this.candidate
+    setCandidateList(list) {
+        this.candidates = list
+    }
+     getCandidateList() {
+        return this.candidates
     }
      getCoordiante(){
         return this.coordiante
