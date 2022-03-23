@@ -2,17 +2,17 @@ import  Tile from  "./Tile.js"
 import Board from "./Board.js"
 
 let grid = [
-    [4, 0, 0, 0, 0, 0, 9, 3, 8],
-    [0, 3, 2, 0, 9, 4, 1, 0, 0],
-    [0, 9, 5, 3, 0, 0, 2, 4, 0],
-    [3, 7, 0, 6, 0, 9, 0, 0, 4],
-    [5, 2, 9, 0, 0, 1, 6, 7, 3],
-    [6, 0, 4, 7, 0, 3, 0, 9, 0],
-    [9, 5, 7, 0, 0, 8, 3, 0, 0],
-    [0, 0, 3, 9, 0, 0, 4, 0, 0],
-    [2, 4, 0, 0, 3, 0, 7, 0, 9]
+    [5, 0, 7, 6, 9, 0, 0, 0, 2],
+    [9, 3, 0, 0, 0, 2, 7, 4, 5],
+    [0, 0, 0, 3, 0, 7, 1, 0, 0],
+    [0, 4, 5, 0, 6, 0, 3, 0, 8],
+    [2, 0, 0, 4, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 8, 1, 0, 2, 0],
+    [0, 0, 9, 0, 2, 0, 0, 1, 3],
+    [3, 0, 0, 0, 0, 6, 0, 5, 7],
+    [7, 0, 0, 1, 3, 0, 9, 8, 4]
 ]
-/*nakedQuadsBoard[
+/*nakedQuadsBoard(not solvable)[
     [0, 0, 0, 0, 3, 0, 0, 8, 6],
     [0, 0, 0, 0, 2, 0, 0, 4, 0],
     [0, 9, 0, 0, 7, 8, 5, 2, 0],
@@ -23,7 +23,7 @@ let grid = [
     [0, 3, 9, 2, 0, 5, 4, 6, 7],
     [7, 0, 0, 9, 0, 4, 1, 3, 2]
 ]*/
-/*nakedTripleBoard[
+/*nakedTripleBoard(solvable)[
     [0, 7, 0, 4, 0, 8, 0, 2, 9],
     [0, 0, 2, 0, 0, 0, 0, 0, 4],
     [8, 5, 4, 0, 2, 0, 0, 0, 7],
@@ -35,7 +35,7 @@ let grid = [
     [1, 3, 0, 6, 4, 2, 0, 7, 0]
 ]*/
 
-/*nakedPairBoard[
+/*nakedPairBoard(solvable)[
     [4, 0, 0, 0, 0, 0, 9, 3, 8],
     [0, 3, 2, 0, 9, 4, 1, 0, 0],
     [0, 9, 5, 3, 0, 0, 2, 4, 0],
@@ -47,7 +47,7 @@ let grid = [
     [2, 4, 0, 0, 3, 0, 7, 0, 9]
 ]*/
 
-/*[
+/*solvable[
     [5, 0, 7, 6, 9, 0, 0, 0, 2],
     [9, 3, 0, 0, 0, 2, 7, 4, 5],
     [0, 0, 0, 3, 0, 7, 1, 0, 0],
@@ -59,7 +59,8 @@ let grid = [
     [7, 0, 0, 1, 3, 0, 9, 8, 4]
 ]*/
 
-/*    [0, 0, 5, 4, 0, 0, 0, 0, 0],
+/*not solvable but makes progress[
+    [0, 0, 5, 4, 0, 0, 0, 0, 0],
     [0, 3, 0, 0, 0, 5, 0, 7, 6],
     [0, 0, 0, 0, 0, 0, 0, 2, 0],
     [7, 0, 0, 8, 0, 0, 0, 6, 1],
@@ -67,9 +68,10 @@ let grid = [
     [0, 1, 0, 0, 0, 0, 4, 0, 0],
     [0, 7, 0, 0, 0, 4, 0, 5, 3],
     [0, 0, 0, 0, 0, 0, 1, 0, 0],
-    [8, 0, 0, 0, 9, 0, 0, 0, 0]*/
-
-/*    [3, 7, 0, 0, 6, 2, 0, 0, 0],
+    [8, 0, 0, 0, 9, 0, 0, 0, 0]
+]*/
+/*solvable[
+    [3, 7, 0, 0, 6, 2, 0, 0, 0],
     [0, 2, 9, 1, 0, 0, 7, 0 ,0],
     [5, 0, 1, 0, 0, 0, 9, 2, 8],
     [8, 0, 0, 4, 9, 6, 1, 0, 7],
@@ -77,23 +79,23 @@ let grid = [
     [1, 0, 6, 7, 5, 3, 0, 0, 4],
     [9, 8, 4, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 3, 0],
-    [6, 1, 0, 0, 2, 0, 5, 4, 0]*/
-
-/*[
+    [6, 1, 0, 0, 2, 0, 5, 4, 0]
+]*/
+/*solvable[
     [3, 0, 4, 0],
     [0, 1, 0, 2],
     [0, 4, 0, 3],
     [2, 0, 1, 0]
 ]*/
 
-/*[
+/*not solvable at all[
     [0, 0, 0, 0],
     [0, 0, 0, 0],
     [0, 0, 0, 0],
     [0, 0, 0, 0]
 ]*/
 
-/*[
+/*not solvable at all[
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -131,29 +133,21 @@ function displayBoard() {
     console.log(board.initialBoardValidation().toString())
     let btn = document.getElementById("solveForMe")
     btn.addEventListener("click", ()=>{
-        //board.bruteforce()
-        board.fillOneOptionTiles()
-        // let tileUnderInvestigation =  board.board[3][4]
-        // console.log("HEREQQ: tile.r,c" + tileUnderInvestigation.getRow() + "," + tileUnderInvestigation.getColumn() + "\nCandidate list: " + tileUnderInvestigation.getCandidateList())
-        
-        // Running it the second time doesn't make a difference, but it might on a different board and when not checking everything twice?
-        // while (true) {
-        //     let a = false
-        //     let b = false
-        //     if (board.nakedCandidatesPair())
-        //         a = true
-        //     if (board.nakedCandidatesTriple())
-        //         b = true
-        //     if (!a && !b)
-        //         break
-        // }
-        while(board.nakedCandidatesPair()){
-        
+        // board.bruteforce()
+        // board.fillOneOptionTiles()
+        board.assignCandidateListWithoutFillOneOptionTiles()
+        while (true) {
+            if (board.fillOneOptionTilesWithoutAssigningCandidateList())
+                continue
+            if (board.nakedCandidatesPair())
+                continue
+            if (board.nakedCandidatesTriple())
+                continue
+            if (board.nakedCandidatesQuads())
+                continue
+            break
         }
         console.log(board)
-        // while(board.nakedCandidatesQuads()) {
-
-        // }
         console.log("Done with strategy 2: nakedCandidates.")
         displayBoard()
     })

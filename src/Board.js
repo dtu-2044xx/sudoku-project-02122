@@ -109,6 +109,7 @@ class Board {
                 }
             }
         }
+        console.log("nakedCandidatesPair():")
         console.log(board)
         return didSomething
     }
@@ -174,6 +175,7 @@ class Board {
                 }
             }
         }
+        console.log("nakedCandidatesTriple():")
         console.log(board)
         return didSomething
     }
@@ -247,6 +249,7 @@ class Board {
                 }
             }
         }
+        console.log("nakedCandidatesQuads():")
         console.log(board)
         return didSomething
     }
@@ -272,26 +275,63 @@ class Board {
         console.log("Amount of solutions: " + this.solutions.length)
         console.log(this.solutions)
     }
-    fillOneOptionTiles() {
+    fillOneOptionTilesWithoutAssigningCandidateList() {
+        let didSomething = false
         const board = this.board
         let tiles = this.getInputTiles()
-        for (let i=0; i<tiles.length; i++) {
+        for (let i = 0; i < tiles.length; i++){
+            if (tiles[i].getCandidateList().length === 1){
+                let value = tiles[i].getCandidateList().pop()
+                tiles[i].setValue(value)
+                let relatedTiles = tiles[i].getRelatedTiles()
+                for (let j = 0; j < relatedTiles.length; j++){
+                    relatedTiles[j].removeFromCandidateList(value)
+                }
+                didSomething = true
+            }
+        }
+        console.log("fillOneOptionTilesWithoutAssigningCandidateList():")
+        console.log(board)
+        return didSomething
+    }
+    assignCandidateListWithoutFillOneOptionTiles() {
+        const board = this.board
+        let tiles = this.getInputTiles()
+        for (let i = 0; i < tiles.length; i++){
             let relatedTiles = tiles[i].getRelatedTiles()
-            let MissingNumbers = [1,2,3,4,5,6,7,8,9]
-            for (let j=0; j<relatedTiles.length; j++) {
+            let candidateList = []
+            for (let j = 0; j < board.length; j++)
+                candidateList.push(j + 1)
+            for (let j = 0; j < relatedTiles.length; j++) {
                 let value = relatedTiles[j].getValue()
-                if (MissingNumbers.includes(value)) {
-                   MissingNumbers.splice(MissingNumbers.indexOf(value),1)
+                if (candidateList.includes(value)) {
+                    candidateList.splice(candidateList.indexOf(value),1)
                 }
             }
-            if (MissingNumbers.length == 1) {
-                tiles[i].setValue(MissingNumbers.pop())
-            } else {
-                tiles[i].setCandidateList(MissingNumbers)
-            }
-            //console.log(tiles[i].getCandidateList())
+            tiles[i].setCandidateList(candidateList)
         }
     }
+    // fillOneOptionTiles() {
+    //     const board = this.board
+    //     let tiles = this.getInputTiles()
+    //     for (let i=0; i<tiles.length; i++) {
+    //         let relatedTiles = tiles[i].getRelatedTiles()
+    //         // Consider making this work with all board sizes
+    //         let MissingNumbers = [1,2,3,4,5,6,7,8,9]
+    //         for (let j=0; j<relatedTiles.length; j++) {
+    //             let value = relatedTiles[j].getValue()
+    //             if (MissingNumbers.includes(value)) {
+    //                MissingNumbers.splice(MissingNumbers.indexOf(value),1)
+    //             }
+    //         }
+    //         if (MissingNumbers.length == 1) {
+    //             tiles[i].setValue(MissingNumbers.pop())
+    //         } else {
+    //             tiles[i].setCandidateList(MissingNumbers)
+    //         }
+    //         //console.log(tiles[i].getCandidateList())
+    //     }
+    // }
     getBoard(){
         return this.board;
     }
