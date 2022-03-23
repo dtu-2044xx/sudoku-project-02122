@@ -1,11 +1,6 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow } = require("electron");
 const path = require("path");
 
-ipcMain.on("msg", (event, data) => {
-  console.warn("from main");
-  event.reply("msg", "reply from main");
-  event.sender.send("msg", "send from main");
-});
 const createWindow = () => {
   const mainWindow = new BrowserWindow({
     width: 800,

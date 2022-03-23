@@ -2,16 +2,28 @@ import Tile from "../../Tile.js";
 import Board from "../../Board.js";
 
 let grid = [
-  [5, 0, 7, 6, 9, 0, 0, 0, 2],
-  [9, 3, 0, 0, 0, 2, 7, 4, 5],
-  [0, 0, 0, 3, 0, 7, 1, 0, 0],
-  [0, 4, 5, 0, 6, 0, 3, 0, 8],
-  [2, 0, 0, 4, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 8, 1, 0, 2, 0],
-  [0, 0, 9, 0, 2, 0, 0, 1, 3],
-  [3, 0, 0, 0, 0, 6, 0, 5, 7],
-  [7, 0, 0, 1, 3, 0, 9, 8, 4],
+  [4, 0, 0, 0, 0, 0, 9, 3, 8],
+  [0, 3, 2, 0, 9, 4, 1, 0, 0],
+  [0, 9, 5, 3, 0, 0, 2, 4, 0],
+  [3, 7, 0, 6, 0, 9, 0, 0, 4],
+  [5, 2, 9, 0, 0, 1, 6, 7, 3],
+  [6, 0, 4, 7, 0, 3, 0, 9, 0],
+  [9, 5, 7, 0, 0, 8, 3, 0, 0],
+  [0, 0, 3, 9, 0, 0, 4, 0, 0],
+  [2, 4, 0, 0, 3, 0, 7, 0, 9],
 ];
+
+/*[
+    [5, 0, 7, 6, 9, 0, 0, 0, 2],
+    [9, 3, 0, 0, 0, 2, 7, 4, 5],
+    [0, 0, 0, 3, 0, 7, 1, 0, 0],
+    [0, 4, 5, 0, 6, 0, 3, 0, 8],
+    [2, 0, 0, 4, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 8, 1, 0, 2, 0],
+    [0, 0, 9, 0, 2, 0, 0, 1, 3],
+    [3, 0, 0, 0, 0, 6, 0, 5, 7],
+    [7, 0, 0, 1, 3, 0, 9, 8, 4]
+]*/
 
 /*    [0, 0, 5, 4, 0, 0, 0, 0, 0],
     [0, 3, 0, 0, 0, 5, 0, 7, 6],
@@ -87,9 +99,17 @@ function displayBoard() {
     }
     gridWrapper.insertAdjacentHTML("beforeend", `<br/>`);
   }
+  console.log(board.initialBoardValidation().toString());
   let btn = document.getElementById("solveForMe");
   btn.addEventListener("click", () => {
-    board.bruteforce();
+    //board.bruteforce()
+    board.fillOneOptionTiles();
+    // let tileUnderInvestigation =  board.board[3][4]
+    // console.log("HEREQQ: tile.r,c" + tileUnderInvestigation.getRow() + "," + tileUnderInvestigation.getColumn() + "\nCandidate list: " + tileUnderInvestigation.getCandidateList())
+
+    // Running it the second time doesn't make a difference, but it might on a different board and when not checking everything twice?
+    while (board.nakedCandidates()) {}
+    console.log("Done with strategy 2: nakedCandidates.");
     displayBoard();
   });
 }
