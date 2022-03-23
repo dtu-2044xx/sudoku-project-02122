@@ -1,6 +1,6 @@
-import { readFileToBoard } from "./helpers/readFileToBoard.js";
-import Board from "./Board.js";
-import Tile from "./Tile.js";
+import { readFileToBoard } from "../../helpers/readFileToBoard.js";
+import Board from "../../Board.js";
+import Tile from "../../Tile.js";
 
 const grid = readFileToBoard();
 
