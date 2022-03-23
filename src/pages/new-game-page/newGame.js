@@ -103,13 +103,13 @@ function displayBoard() {
   let btn = document.getElementById("solveForMe");
   btn.addEventListener("click", () => {
     //board.bruteforce()
-    board.fillOneOptionTiles();
+    board.bruteforce();
     // let tileUnderInvestigation =  board.board[3][4]
     // console.log("HEREQQ: tile.r,c" + tileUnderInvestigation.getRow() + "," + tileUnderInvestigation.getColumn() + "\nCandidate list: " + tileUnderInvestigation.getCandidateList())
 
     // Running it the second time doesn't make a difference, but it might on a different board and when not checking everything twice?
-    while (board.nakedCandidates()) {}
-    console.log("Done with strategy 2: nakedCandidates.");
+    //while (board.nakedCandidates()) {}
+    //console.log("Done with strategy 2: nakedCandidates.");
     displayBoard();
   });
 }

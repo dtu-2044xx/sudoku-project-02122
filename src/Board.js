@@ -1,5 +1,7 @@
 import Tile from "./Tile.js";
 
+// TODO: change bruteforce so that it only runs one time, instead of indefinitely, possibly add a boolean as a parameter. Use bruteforce to generate a solution, then randomly remove x amount, depending on difficulty. 17 is the minimum amount of values that should be left, and is the hardest diffuclty.
+
 class Board {
     constructor(){
         this.board = []

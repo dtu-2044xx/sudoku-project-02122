@@ -40,6 +40,9 @@ class Tile {
   getIsTextfield() {
     return this.isTextfield;
   }
+  setIsTextfield(bool) {
+    this.isTextfield = bool;
+  }
   increaseValue() {
     this.value++;
     if (this.value === this.boardSize + 1) {
