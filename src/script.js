@@ -94,6 +94,7 @@ function displayBoard() {
         }
         gridWrapper.insertAdjacentHTML("beforeend", `<br/>`)
     }
+    console.log(board.initialBoardValidation().toString())
     let btn = document.getElementById("solveForMe")
     btn.addEventListener("click", ()=>{
         //board.bruteforce()

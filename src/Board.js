@@ -48,6 +48,18 @@ class Board {
         }
         return true
     }
+    initialBoardValidation() {
+        const board = this.board
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c < board.length; c++){
+                let tile = board[r][c]
+                if (!(tile.value === null || tile.value === 0))
+                    if (!tile.validValue())
+                        return false
+            }
+        }
+        return true
+    }
     boardToString(){
         const board = this.board
         let output = "" + Math.sqrt(board.length) + ";" + Math.sqrt(board.length) + "\n"
