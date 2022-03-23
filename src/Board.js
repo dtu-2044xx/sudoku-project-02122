@@ -1,7 +1,44 @@
+import Tile from "./Tile.js";
+
 class Board {
-    constructor(board){
-        this.board = board
+    constructor(){
+        this.board = []
         this.solutions = []
+    }
+    generateBoard() {
+        let size = 9 // Amount of tiles in each row and column.
+        this.board = 
+        [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ];
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                this.board[r][c] = new Tile(r, c, null, "", true, size);
+            }
+        }
+        this.generateRelatedTiles();
+        for (let r = 0; r < size; r++) {
+            console.log("r"+r)
+            for (let c = 0; c < size; c++) {
+                console.log("c"+c)
+                if (Math.random() < 0.5) {
+                    do {
+                        
+        console.log("Here1")
+                        this.board[r][c].increaseValue();
+                    } while (!this.initialBoardValidation())
+                }
+            }
+        }
+        console.log("Here1")
     }
     getInputTiles() {
         const board = this.board
