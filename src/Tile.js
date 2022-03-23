@@ -52,6 +52,38 @@ class Tile {
     getRelatedTiles() {
         return this.relatedTiles;
     }
+    getRowTiles() {
+        let returnTiles = []
+        for (let i = 0; i < this.relatedTiles.length; i++){
+            if (this.isInSameRow(this.relatedTiles[i]))
+                returnTiles.push(this.relatedTiles[i])
+        }
+        return returnTiles
+    }
+    getColumnTiles() {
+        let returnTiles = []
+        for (let i = 0; i < this.relatedTiles.length; i++){
+            if (this.isInSameColumn(this.relatedTiles[i]))
+                returnTiles.push(this.relatedTiles[i])
+        }
+        return returnTiles
+    }
+    getBoxTiles() {
+        let returnTiles = []
+        for (let i = 0; i < this.relatedTiles.length; i++){
+            if (this.isInSameBox(this.relatedTiles[i]))
+                returnTiles.push(this.relatedTiles[i])
+        }
+        return returnTiles
+    }
+    removeFromCandidateList(candidate){
+        const index = this.candidates.indexOf(candidate)
+        if (index != -1) {
+            this.candidates.splice(index, 1)
+            return true
+        }
+        return false
+    }
     getValue(){
         return this.value
     }
@@ -61,7 +93,7 @@ class Tile {
     setCandidateList(list) {
         this.candidates = list
     }
-     getCandidateList() {
+    getCandidateList() {
         return this.candidates
     }
     getCoordiante(){
