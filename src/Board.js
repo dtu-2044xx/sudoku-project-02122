@@ -76,7 +76,6 @@ class Board {
     nakedCandidatesPair() {
         //strategy 2
         // Consider changing the function so it doesn't check every pair twice
-        // Implement the rest of the strategy (more candidates and more fields
         
         let didSomething = false
         const board = this.board
@@ -86,41 +85,24 @@ class Board {
                 let relatedTiles = tiles[i].getRelatedTiles()
                 for (let j = 0; j < relatedTiles.length; j++){
                     if (relatedTiles[j].getCandidateList().length === 2 && tiles[i].getCandidateList()[0] === relatedTiles[j].getCandidateList()[0] && tiles[i].getCandidateList()[1] === relatedTiles[j].getCandidateList()[1]){
-                        if (tiles[i].isInSameRow(relatedTiles[j])) {
-                            for (let k = 0; k < board.length; k++){
-                                let currentTile = board[tiles[i].getRow()][k]
-                                if (currentTile != tiles[i] && currentTile != relatedTiles[j]){
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
-                                        didSomething = true
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
-                                        didSomething = true
-                                }
-                            }
-                        }
-                        else if (tiles[i].isInSameColumn(relatedTiles[j])) {
-                            for (let k = 0; k < board.length; k++){
-                                let currentTile = board[k][tiles[i].getColumn()]
-                                if (currentTile != tiles[i] && currentTile != relatedTiles[j]){
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
-                                        didSomething = true
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
-                                        didSomething = true
-                                }
-                            }
-                        }
-                        if (tiles[i].isInSameBox(relatedTiles[j])) {
-                            for (let l=0; l< Math.sqrt(board.length); l++) {
-                                for (let m=0; m < Math.sqrt(board.length); m++) {
-                                    let boxRCoord = tiles[i].getRow() - (tiles[i].getRow() % (Math.sqrt(board.length))) + l
-                                    let boxCCoord = tiles[i].getColumn() - (tiles[i].getColumn() % (Math.sqrt(board.length))) + m
-                                    let currentTile = board[boxRCoord][boxCCoord]
-                                    if (currentTile != tiles[i] && currentTile != relatedTiles[j]){
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
-                                        didSomething = true
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
-                                        didSomething = true
-                                    }
-                                }
+                        let tilesToModify = null
+                        if (tiles[i].isInSameRow(relatedTiles[j]))
+                            tilesToModify = tiles[i].getRowTiles()
+                        else if (tiles[i].isInSameColumn(relatedTiles[j]))
+                            tilesToModify = tiles[i].getColumnTiles()
+                        if (tiles[i].isInSameBox(relatedTiles[j]))
+                            if (tilesToModify === null)
+                                tilesToModify = tiles[i].getBoxTiles()
+                            else
+                                tilesToModify = tilesToModify.concat(tiles[i].getBoxTiles())
+
+                        for (let k = 0; k < tilesToModify.length; k++){
+                            let currentTile = tilesToModify[k]
+                            if (currentTile != relatedTiles[j]){
+                                if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
+                                    didSomething = true
+                                if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
+                                    didSomething = true
                             }
                         }
                     }
@@ -133,7 +115,6 @@ class Board {
     nakedCandidatesTriple() {
         //strategy 2
         // Consider changing the function so it doesn't check every pair twice
-        // Implement the rest of the strategy (more candidates and more fields
         
         let didSomething = false
         const board = this.board
@@ -153,6 +134,7 @@ class Board {
                     let tile1 = null
                     let tile2 = null
                     for (let j = 0; j < relatedTiles.length; j++){
+                        // Consider doing using the for-loop like it is done in nakedCandidatesQuads() to not have if-statements twice
                         if (relatedTiles[j].getCandidateList().length === 3 && tiles[i].getCandidateList()[0] === relatedTiles[j].getCandidateList()[0] && tiles[i].getCandidateList()[1] === relatedTiles[j].getCandidateList()[1] && tiles[i].getCandidateList()[2] === relatedTiles[j].getCandidateList()[2]) {
                             if (!foundOne) {
                                 tile1 = relatedTiles[j]
@@ -176,46 +158,88 @@ class Board {
                             }
                         }
                         if (foundTwo) {
-                            if (z === 0) {
-                                // Checking row
-                                for (let k = 0; k < relatedTiles.length; k++){
-                                    let currentTile = relatedTiles[k]
-                                    if (currentTile != tile1 && currentTile != tile2){
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
-                                            didSomething = true
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
-                                            didSomething = true
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[2]))
-                                            didSomething = true
-                                    }
+                            for (let k = 0; k < relatedTiles.length; k++){
+                                let currentTile = relatedTiles[k]
+                                if (currentTile != tile1 && currentTile != tile2){
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
+                                        didSomething = true
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
+                                        didSomething = true
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[2]))
+                                        didSomething = true
                                 }
                             }
-                            else if (z === 1) {
-                                // Checking column
-                                for (let k = 0; k < relatedTiles.length; k++){
-                                    let currentTile = relatedTiles[k]
-                                    if (currentTile != tile1 && currentTile != tile2){
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
-                                            didSomething = true
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
-                                            didSomething = true
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[2]))
-                                            didSomething = true
-                                    }
-                                }
+                        }
+                    }
+                }
+            }
+        }
+        console.log(board)
+        return didSomething
+    }
+
+    nakedCandidatesQuads() {
+        //strategy 2
+        // Consider changing the function so it doesn't check every pair twice
+        
+        let didSomething = false
+        const board = this.board
+        let tiles = this.getInputTiles()
+        for (let i = 0; i < tiles.length; i++){
+            if (tiles[i].getCandidateList().length === 4){
+                // console.log("Found tileMain: r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn())
+                for (let z = 0; z < 3; z++) {
+                    let foundOne = false
+                    let foundTwo = false
+                    let foundThree = false
+                    let relatedTiles = null
+                    if (z === 0)
+                        relatedTiles = tiles[i].getRowTiles()
+                    else if (z === 1)
+                        relatedTiles = tiles[i].getColumnTiles()
+                    else if (z === 2)
+                        relatedTiles = tiles[i].getBoxTiles()
+                    let tile1 = null
+                    let tile2 = null
+                    let tile3 = null
+                    for (let j = 0; j < relatedTiles.length; j++){
+                        let includesAll = true
+                        if (relatedTiles[j].getCandidateList().length < 2)
+                            continue
+                        for (let candidateIndex = 0; candidateIndex < relatedTiles[j].getCandidateList().length; candidateIndex++){
+                            if (!tiles[i].getCandidateList().includes(relatedTiles[j].getCandidateList()[candidateIndex])) {
+                                includesAll = false
+                                break
                             }
-                            else if (z === 2) {
-                                // Checking box
-                                for (let k = 0; k < relatedTiles.length; k++){
-                                    let currentTile = relatedTiles[k]
-                                    if (currentTile != tile1 && currentTile != tile2){
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
-                                            didSomething = true
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
-                                            didSomething = true
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[2]))
-                                            didSomething = true
-                                    }
+                        }
+                        if (!includesAll)
+                            continue
+                        if (!foundOne) {
+                            tile1 = relatedTiles[j]
+                            foundOne = true
+                            continue
+                        } else if (!foundTwo) {
+                            tile2 = relatedTiles[j]
+                            foundTwo = true
+                            continue
+                        }
+                        else {
+                            tile3 = relatedTiles[j]
+                            foundThree = true
+                        }
+                        
+                        if (foundThree) {
+                            for (let k = 0; k < relatedTiles.length; k++){
+                                let currentTile = relatedTiles[k]
+                                if (currentTile != tile1 && currentTile != tile2 && currentTile != tile3){
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
+                                        didSomething = true
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
+                                        didSomething = true
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[2]))
+                                        didSomething = true
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[3]))
+                                        didSomething = true
                                 }
                             }
                         }
