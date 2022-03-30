@@ -283,4 +283,4 @@ class Board {
     return this.board;
   }
 }
-export default Board;
+exports.Board = Board;

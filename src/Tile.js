@@ -73,4 +73,4 @@ class Tile {
     this.value = val;
   }
 }
-export default Tile;
+exports.Tile = Tile;
