@@ -115,23 +115,47 @@ function displayBoard() {
 
     // From nakedCandidates branch
     // board.bruteforce()
-        // board.fillOneOptionTiles()
-        board.assignCandidateListWithoutFillOneOptionTiles()
-        while (true) {
-            if (board.fillOneOptionTilesWithoutAssigningCandidateList())
-                continue
-            if (board.nakedCandidatesPair())
-                continue
-            if (board.nakedCandidatesTriple())
-                continue
-            if (board.nakedCandidatesQuads())
-                continue
-            break
-        }
-        console.log(board)
-        console.log("Done with strategy 2: nakedCandidates.")
-        displayBoard()
+    board.assignCandidateListWithoutFillOneOptionTiles()
+    while (true) {
+        if (board.fillOneOptionTilesWithoutAssigningCandidateList())
+            continue
+        if (board.nakedCandidatesPair())
+            continue
+        if (board.nakedCandidatesTriple())
+            continue
+        if (board.nakedCandidatesQuads())
+            continue
+        break
+    }
+    console.log(board)
+    console.log("Done with strategy 2: nakedCandidates.")
+    displayBoard()
 
   });
 }
+
+function initSaveGameBtn(){
+  // Only saves the board (doesn't save what is written in the text fields). (Perhaps set textfield values to the tile's value?)
+  let saveGameBtn = document.getElementById("saveGame")
+  saveGameBtn.addEventListener("click", ()=>{
+      const board = new Board(grid)
+      const fs = require("fs")
+      const file = "savedGame.dat"
+      let fileData = ""
+      for (let r = 0; r < board.board.length; r++){
+        for (let c = 0; c < board.board.length; c++){
+          fileData += JSON.stringify( board.board[r][c], function( key, value) {
+            if(key == 'relatedTiles') { return 0;}
+            else {return value;}
+          })
+          fileData += "\n"
+        }
+      }
+      fs.writeFile(file, fileData, function(err) {
+          if (err) throw err;
+      })
+  })
+}
+
+initSaveGameBtn()
 displayBoard();
