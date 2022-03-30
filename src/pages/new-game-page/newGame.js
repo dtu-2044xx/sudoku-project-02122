@@ -102,6 +102,7 @@ function displayBoard() {
   console.log(board.initialBoardValidation().toString());
   let btn = document.getElementById("solveForMe");
   btn.addEventListener("click", () => {
+    /*Before merging with nakedCandidates branch:
     //board.bruteforce()
     board.fillOneOptionTiles();
     // let tileUnderInvestigation =  board.board[3][4]
@@ -110,7 +111,27 @@ function displayBoard() {
     // Running it the second time doesn't make a difference, but it might on a different board and when not checking everything twice?
     while (board.nakedCandidates()) {}
     console.log("Done with strategy 2: nakedCandidates.");
-    displayBoard();
+    displayBoard();*/
+
+    // From nakedCandidates branch
+    // board.bruteforce()
+        // board.fillOneOptionTiles()
+        board.assignCandidateListWithoutFillOneOptionTiles()
+        while (true) {
+            if (board.fillOneOptionTilesWithoutAssigningCandidateList())
+                continue
+            if (board.nakedCandidatesPair())
+                continue
+            if (board.nakedCandidatesTriple())
+                continue
+            if (board.nakedCandidatesQuads())
+                continue
+            break
+        }
+        console.log(board)
+        console.log("Done with strategy 2: nakedCandidates.")
+        displayBoard()
+
   });
 }
 displayBoard();
