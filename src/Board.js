@@ -1,286 +1,339 @@
 class Board {
-  constructor(board) {
-    this.board = board;
-    this.solutions = [];
-  }
-  getInputTiles() {
-    const board = this.board;
-    let inputTilesList = [];
-    for (let r = 0; r < board.length; r++) {
-      for (let c = 0; c < board.length; c++) {
-        if (board[r][c].getIsTextfield()) inputTilesList.push(board[r][c]);
-      }
+    constructor(board){
+        this.board = board
+        this.solutions = []
     }
-    return inputTilesList;
-  }
-  generateRelatedTiles() {
-    const board = this.board;
-    for (let r = 0; r < board.length; r++) {
-      for (let c = 0; c < board.length; c++) {
-        let relatedTilesList = [];
-        for (let i = 0; i < Math.sqrt(board.length); i++) {
-          for (let l = 0; l < Math.sqrt(board.length); l++) {
-            let boxRCoord = r - (r % Math.sqrt(board.length)) + i;
-            let boxCCoord = c - (c % Math.sqrt(board.length)) + l;
-
-            if (!(c === boxCCoord && r === boxRCoord))
-              relatedTilesList.push(board[boxRCoord][boxCCoord]);
-          }
-        }
-        for (let i = 0; i < board.length; i++) {
-          if (!(r == i || relatedTilesList.includes(board[i][c])))
-            relatedTilesList.push(board[i][c]);
-          if (!(c == i || relatedTilesList.includes(board[r][i])))
-            relatedTilesList.push(board[r][i]);
-        }
-        board[r][c].setRelatedTiles(relatedTilesList);
-      }
-    }
-  }
-  checkBoard() {
-    const board = this.board;
-    for (let r = 0; r < board.length; r++) {
-      for (let c = 0; c < board.length; c++) {
-        if (!board[r][c].validValue()) return false;
-      }
-    }
-    return true;
-  }
-  initialBoardValidation() {
-    const board = this.board;
-    for (let r = 0; r < board.length; r++) {
-      for (let c = 0; c < board.length; c++) {
-        let tile = board[r][c];
-        if (!(tile.value === null || tile.value === 0))
-          if (!tile.validValue()) return false;
-      }
-    }
-    return true;
-  }
-  boardToString() {
-    const board = this.board;
-    let output =
-      "" + Math.sqrt(board.length) + ";" + Math.sqrt(board.length) + "\n";
-    for (let r = 0; r < board.length; r++) {
-      output += board[r][0].value;
-      for (let c = 1; c < board.length; c++) {
-        output += ";" + board[r][c].value;
-      }
-      output += "\n";
-    }
-    return output;
-  }
-
-  nakedCandidates() {
-    //strategy 2
-    // Consider changing the function so it doesn't check every pair twice
-    // Implement the rest of the strategy (more candidates and more fields
-
-    // console.log("Entering function.")
-    let didSomething = false;
-    const board = this.board;
-    let tiles = this.getInputTiles();
-    for (let i = 0; i < tiles.length; i++) {
-      if (tiles[i].getCandidateList().length === 2) {
-        let relatedTiles = tiles[i].getRelatedTiles();
-        for (let j = 0; j < relatedTiles.length; j++) {
-          if (
-            relatedTiles[j].getCandidateList().length === 2 &&
-            tiles[i].getCandidateList()[0] ===
-              relatedTiles[j].getCandidateList()[0] &&
-            tiles[i].getCandidateList()[1] ===
-              relatedTiles[j].getCandidateList()[1]
-          ) {
-            // console.log("Found a match (tiles[i].r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn() + ", relatedTiles[j].r,c = " + relatedTiles[j].getRow() + "," + relatedTiles[j].getColumn() + ").")
-            // console.log("tiles[i] candidate list: " + tiles[i].getCandidateList())
-            // console.log("relatedTiles[j] candidate list: " + relatedTiles[j].getCandidateList())
-            if (tiles[i].isInSameRow(relatedTiles[j])) {
-              // console.log("inSameRow: tile.r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn() + ". relatedTiles[j].r,c = " + relatedTiles[j].getRow() + "," + relatedTiles[j].getColumn() + ".")
-              for (let k = 0; k < board.length; k++) {
-                let currentTile = board[tiles[i].getRow()][k];
-                if (currentTile != tiles[i] && currentTile != relatedTiles[j]) {
-                  // console.log("cTile.r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".\ncTile CandidateList Start = " + currentTile.getCandidateList())
-                  const index0 = currentTile
-                    .getCandidateList()
-                    .indexOf(tiles[i].getCandidateList()[0]);
-                  if (index0 != -1) {
-                    // console.log("Removing " + currentTile.getCandidateList()[0] + " from tile: r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".")
-                    // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
-                    //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                    //     console.log("Removing index: " + index0)
-                    // }
-                    // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
-                    //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                    //     console.log("Removing index: " + index0)
-                    // }
-                    currentTile.getCandidateList().splice(index0, 1);
-                    didSomething = true;
-                    // console.log("new CandidateList " + currentTile.getCandidateList())
-                  }
-                  const index1 = currentTile
-                    .getCandidateList()
-                    .indexOf(tiles[i].getCandidateList()[1]);
-
-                  if (index1 != -1) {
-                    // console.log("Removing " + currentTile.getCandidateList()[1] + " from tile: r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".")
-                    // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
-                    //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                    //     console.log("Removing index: " + index1)
-                    // }
-                    // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
-                    //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                    //     console.log("Removing index: " + index1)
-                    // }
-                    currentTile.getCandidateList().splice(index1, 1);
-                    didSomething = true;
-                    // console.log("new CandidateList " + currentTile.getCandidateList())
-                  }
-                }
-              }
-            } else if (tiles[i].isInSameColumn(relatedTiles[j])) {
-              // console.log("inSameColumn: tile.r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn() + ". relatedTiles[j].r,c = " + relatedTiles[j].getRow() + "," + relatedTiles[j].getColumn() + ".")
-              for (let k = 0; k < board.length; k++) {
-                let currentTile = board[k][tiles[i].getColumn()];
-                if (currentTile != tiles[i] && currentTile != relatedTiles[j]) {
-                  const index0 = currentTile
-                    .getCandidateList()
-                    .indexOf(tiles[i].getCandidateList()[0]);
-                  if (index0 != -1) {
-                    // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
-                    //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                    //     console.log("Removing index: " + index0)
-                    // }
-                    // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
-                    //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                    //     console.log("Removing index: " + index0)
-                    // }
-                    currentTile.getCandidateList().splice(index0, 1);
-                    didSomething = true;
-                  }
-                  const index1 = currentTile
-                    .getCandidateList()
-                    .indexOf(tiles[i].getCandidateList()[1]);
-                  if (index1 != -1) {
-                    // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
-                    //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                    //     console.log("Removing index: " + index1)
-                    // }
-                    // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
-                    //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                    //     console.log("Removing index: " + index1)
-                    // }
-                    currentTile.getCandidateList().splice(index1, 1);
-                    didSomething = true;
-                  }
-                }
-              }
+    getInputTiles() {
+        const board = this.board
+        let inputTilesList = []
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c < board.length; c++){
+                if (board[r][c].getIsTextfield())
+                    inputTilesList.push(board[r][c])
             }
-            if (tiles[i].isInSameBox(relatedTiles[j])) {
-              // console.log("inSameBox: tile.r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn() + ". relatedTiles[j].r,c = " + relatedTiles[j].getRow() + "," + relatedTiles[j].getColumn() + ".")
-              for (let l = 0; l < Math.sqrt(board.length); l++) {
-                for (let m = 0; m < Math.sqrt(board.length); m++) {
-                  let boxRCoord =
-                    tiles[i].getRow() -
-                    (tiles[i].getRow() % Math.sqrt(board.length)) +
-                    l;
-                  let boxCCoord =
-                    tiles[i].getColumn() -
-                    (tiles[i].getColumn() % Math.sqrt(board.length)) +
-                    m;
-                  let currentTile = board[boxRCoord][boxCCoord];
-                  if (
-                    currentTile != tiles[i] &&
-                    currentTile != relatedTiles[j]
-                  ) {
-                    // console.log("inBox, cTile.r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".\ncTile CandidateList Start = " + currentTile.getCandidateList())
-                    const index0 = currentTile
-                      .getCandidateList()
-                      .indexOf(tiles[i].getCandidateList()[0]);
-                    if (index0 != -1) {
-                      // console.log("Removing " + currentTile.getCandidateList()[0] + " from tile: r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".")
-                      // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
-                      //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                      //     console.log("Removing index: " + index0)
-                      // }
-                      // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
-                      //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                      //     console.log("Removing index: " + index0)
-                      // }
-                      currentTile.getCandidateList().splice(index0, 1);
-                      didSomething = true;
-                      // console.log("new CandidateList " + currentTile.getCandidateList())
+        }
+        return inputTilesList
+    }
+    generateRelatedTiles() {
+        const board = this.board
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c< board.length; c++){
+                let relatedTilesList = []
+                for (let i=0; i< Math.sqrt(board.length); i++) {
+                    for (let l=0; l < Math.sqrt(board.length); l++) {
+                        let boxRCoord = r - (r % (Math.sqrt(board.length))) + i
+                        let boxCCoord = c - (c % (Math.sqrt(board.length))) + l
+    
+                        if (!(c === boxCCoord && r === boxRCoord)) 
+                            relatedTilesList.push(board[boxRCoord][boxCCoord])
                     }
-                    const index1 = currentTile
-                      .getCandidateList()
-                      .indexOf(tiles[i].getCandidateList()[1]);
-                    if (index1 != -1) {
-                      // console.log("Removing " + currentTile.getCandidateList()[1] + " from tile: r,c = " + currentTile.getRow() + "," + currentTile.getColumn() + ".")
-                      // if (currentTile.getRow() === 0 && currentTile.getColumn() === 4) {
-                      //     console.log("MOD0,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                      //     console.log("Removing index: " + index1)
-                      // }
-                      // if (currentTile.getRow() === 3 && currentTile.getColumn() === 4) {
-                      //     console.log("MOD3,4: Candiate list before modifying: " + currentTile.getCandidateList())
-                      //     console.log("Removing index: " + index1)
-                      // }
-                      currentTile.getCandidateList().splice(index1, 1);
-                      didSomething = true;
-                      //console.log("new CandidateList " + currentTile.getCandidateList())
-                    }
-                  }
                 }
-              }
+                for (let i=0; i<board.length; i++) {
+                    if (!((r == i) || relatedTilesList.includes(board[i][c])))
+                        relatedTilesList.push(board[i][c])
+                    if (!((c == i) || relatedTilesList.includes(board[r][i])))
+                        relatedTilesList.push(board[r][i])
+                }
+                board[r][c].setRelatedTiles(relatedTilesList)
             }
-          }
         }
-      }
     }
-    console.log(board);
-    return didSomething;
-  }
-  bruteforce() {
-    const board = this.board;
-    let tiles = this.getInputTiles();
-    let i = 0;
-    while (true) {
-      if (i === -1) break;
-      do {
-        if (!tiles[i].increaseValue()) {
-          i -= 2;
-          break;
+    checkBoard(){
+        const board = this.board
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c < board.length; c++){
+                if (!board[r][c].validValue())
+                    return false
+            }
         }
-      } while (!tiles[i].validValue());
-      if (this.checkBoard()) {
-        this.solutions[this.solutions.length] = this.boardToString();
-        i--;
-      }
-      i++;
+        return true
     }
-    console.log("Amount of solutions: " + this.solutions.length);
-    console.log(this.solutions);
-  }
-  fillOneOptionTiles() {
-    const board = this.board;
-    let tiles = this.getInputTiles();
-    for (let i = 0; i < tiles.length; i++) {
-      let relatedTiles = tiles[i].getRelatedTiles();
-      let MissingNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-      for (let j = 0; j < relatedTiles.length; j++) {
-        let value = relatedTiles[j].getValue();
-        if (MissingNumbers.includes(value)) {
-          MissingNumbers.splice(MissingNumbers.indexOf(value), 1);
+    initialBoardValidation() {
+        const board = this.board
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c < board.length; c++){
+                let tile = board[r][c]
+                if (!(tile.value === null || tile.value === 0))
+                    if (!tile.validValue())
+                        return false
+            }
         }
-      }
-      if (MissingNumbers.length == 1) {
-        tiles[i].setValue(MissingNumbers.pop());
-      } else {
-        tiles[i].setCandidateList(MissingNumbers);
-      }
-      //console.log(tiles[i].getCandidateList())
+        return true
     }
-  }
-  getBoard() {
-    return this.board;
-  }
+    boardToString(){
+        const board = this.board
+        let output = "" + Math.sqrt(board.length) + ";" + Math.sqrt(board.length) + "\n"
+        for (let r = 0; r < board.length; r++){
+            output += board[r][0].value
+            for (let c = 1; c < board.length; c++){
+                output += ";" + board[r][c].value
+            }
+            output += "\n"
+        }
+        return output
+    }
+
+    nakedCandidatesPair() {
+        //strategy 2
+        // Consider changing the function so it doesn't check every pair twice
+        
+        let didSomething = false
+        const board = this.board
+        let tiles = this.getInputTiles()
+        for (let i = 0; i < tiles.length; i++){
+            if (tiles[i].getCandidateList().length === 2){
+                let relatedTiles = tiles[i].getRelatedTiles()
+                for (let j = 0; j < relatedTiles.length; j++){
+                    if (relatedTiles[j].getCandidateList().length === 2 && tiles[i].getCandidateList()[0] === relatedTiles[j].getCandidateList()[0] && tiles[i].getCandidateList()[1] === relatedTiles[j].getCandidateList()[1]){
+                        let tilesToModify = null
+                        if (tiles[i].isInSameRow(relatedTiles[j]))
+                            tilesToModify = tiles[i].getRowTiles()
+                        else if (tiles[i].isInSameColumn(relatedTiles[j]))
+                            tilesToModify = tiles[i].getColumnTiles()
+                        if (tiles[i].isInSameBox(relatedTiles[j]))
+                            if (tilesToModify === null)
+                                tilesToModify = tiles[i].getBoxTiles()
+                            else
+                                tilesToModify = tilesToModify.concat(tiles[i].getBoxTiles())
+
+                        for (let k = 0; k < tilesToModify.length; k++){
+                            let currentTile = tilesToModify[k]
+                            if (currentTile != relatedTiles[j]){
+                                if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
+                                    didSomething = true
+                                if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
+                                    didSomething = true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        console.log("nakedCandidatesPair():")
+        console.log(board)
+        return didSomething
+    }
+    nakedCandidatesTriple() {
+        //strategy 2
+        // Consider changing the function so it doesn't check every pair twice
+        
+        let didSomething = false
+        const board = this.board
+        let tiles = this.getInputTiles()
+        for (let i = 0; i < tiles.length; i++){
+            if (tiles[i].getCandidateList().length === 3){
+                for (let z = 0; z < 3; z++) {
+                    let foundOne = false
+                    let foundTwo = false
+                    let relatedTiles = null
+                    if (z === 0)
+                        relatedTiles = tiles[i].getRowTiles()
+                    else if (z === 1)
+                        relatedTiles = tiles[i].getColumnTiles()
+                    else if (z === 2)
+                        relatedTiles = tiles[i].getBoxTiles()
+                    let tile1 = null
+                    let tile2 = null
+                    for (let j = 0; j < relatedTiles.length; j++){
+                        // Consider doing using the for-loop like it is done in nakedCandidatesQuads() to not have if-statements twice
+                        if (relatedTiles[j].getCandidateList().length === 3 && tiles[i].getCandidateList()[0] === relatedTiles[j].getCandidateList()[0] && tiles[i].getCandidateList()[1] === relatedTiles[j].getCandidateList()[1] && tiles[i].getCandidateList()[2] === relatedTiles[j].getCandidateList()[2]) {
+                            if (!foundOne) {
+                                tile1 = relatedTiles[j]
+                                foundOne = true
+                                continue
+                            }
+                            else {
+                                tile2 = relatedTiles[j]
+                                foundTwo = true
+                            }
+                        }
+                        else if (relatedTiles[j].getCandidateList().length === 2 && tiles[i].getCandidateList().includes(relatedTiles[j].getCandidateList()[0]) && tiles[i].getCandidateList().includes(relatedTiles[j].getCandidateList()[1])) {
+                            if (!foundOne) {
+                                tile1 = relatedTiles[j]
+                                foundOne = true
+                                continue
+                            }
+                            else {
+                                tile2 = relatedTiles[j]
+                                foundTwo = true
+                            }
+                        }
+                        if (foundTwo) {
+                            for (let k = 0; k < relatedTiles.length; k++){
+                                let currentTile = relatedTiles[k]
+                                if (currentTile != tile1 && currentTile != tile2){
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
+                                        didSomething = true
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
+                                        didSomething = true
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[2]))
+                                        didSomething = true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        console.log("nakedCandidatesTriple():")
+        console.log(board)
+        return didSomething
+    }
+
+    nakedCandidatesQuads() {
+        //strategy 2
+        // Consider changing the function so it doesn't check every pair twice
+        
+        let didSomething = false
+        const board = this.board
+        let tiles = this.getInputTiles()
+        for (let i = 0; i < tiles.length; i++){
+            if (tiles[i].getCandidateList().length === 4){
+                // console.log("Found tileMain: r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn())
+                for (let z = 0; z < 3; z++) {
+                    let foundOne = false
+                    let foundTwo = false
+                    let foundThree = false
+                    let relatedTiles = null
+                    if (z === 0)
+                        relatedTiles = tiles[i].getRowTiles()
+                    else if (z === 1)
+                        relatedTiles = tiles[i].getColumnTiles()
+                    else if (z === 2)
+                        relatedTiles = tiles[i].getBoxTiles()
+                    let tile1 = null
+                    let tile2 = null
+                    let tile3 = null
+                    for (let j = 0; j < relatedTiles.length; j++){
+                        let includesAll = true
+                        if (relatedTiles[j].getCandidateList().length < 2)
+                            continue
+                        for (let candidateIndex = 0; candidateIndex < relatedTiles[j].getCandidateList().length; candidateIndex++){
+                            if (!tiles[i].getCandidateList().includes(relatedTiles[j].getCandidateList()[candidateIndex])) {
+                                includesAll = false
+                                break
+                            }
+                        }
+                        if (!includesAll)
+                            continue
+                        if (!foundOne) {
+                            tile1 = relatedTiles[j]
+                            foundOne = true
+                            continue
+                        } else if (!foundTwo) {
+                            tile2 = relatedTiles[j]
+                            foundTwo = true
+                            continue
+                        }
+                        else {
+                            tile3 = relatedTiles[j]
+                            foundThree = true
+                        }
+                        
+                        if (foundThree) {
+                            for (let k = 0; k < relatedTiles.length; k++){
+                                let currentTile = relatedTiles[k]
+                                if (currentTile != tile1 && currentTile != tile2 && currentTile != tile3){
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
+                                        didSomething = true
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
+                                        didSomething = true
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[2]))
+                                        didSomething = true
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[3]))
+                                        didSomething = true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        console.log("nakedCandidatesQuads():")
+        console.log(board)
+        return didSomething
+    }
+    bruteforce() {
+        const board = this.board
+        let tiles = this.getInputTiles()
+        let i = 0
+        while (true) {
+            if (i === -1)
+                break
+            do {
+                if (!(tiles[i].increaseValue())) {
+                    i -= 2
+                    break
+                }
+            } while (!tiles[i].validValue());
+            if (this.checkBoard()) {
+                this.solutions[this.solutions.length] = this.boardToString()
+                i--
+            }
+            i++
+        }
+        console.log("Amount of solutions: " + this.solutions.length)
+        console.log(this.solutions)
+    }
+    fillOneOptionTilesWithoutAssigningCandidateList() {
+        let didSomething = false
+        const board = this.board
+        let tiles = this.getInputTiles()
+        for (let i = 0; i < tiles.length; i++){
+            if (tiles[i].getCandidateList().length === 1){
+                let value = tiles[i].getCandidateList().pop()
+                tiles[i].setValue(value)
+                let relatedTiles = tiles[i].getRelatedTiles()
+                for (let j = 0; j < relatedTiles.length; j++){
+                    relatedTiles[j].removeFromCandidateList(value)
+                }
+                didSomething = true
+            }
+        }
+        console.log("fillOneOptionTilesWithoutAssigningCandidateList():")
+        console.log(board)
+        return didSomething
+    }
+    assignCandidateListWithoutFillOneOptionTiles() {
+        const board = this.board
+        let tiles = this.getInputTiles()
+        for (let i = 0; i < tiles.length; i++){
+            let relatedTiles = tiles[i].getRelatedTiles()
+            let candidateList = []
+            for (let j = 0; j < board.length; j++)
+                candidateList.push(j + 1)
+            for (let j = 0; j < relatedTiles.length; j++) {
+                let value = relatedTiles[j].getValue()
+                if (candidateList.includes(value)) {
+                    candidateList.splice(candidateList.indexOf(value),1)
+                }
+            }
+            tiles[i].setCandidateList(candidateList)
+        }
+    }
+    // fillOneOptionTiles() {
+    //     const board = this.board
+    //     let tiles = this.getInputTiles()
+    //     for (let i=0; i<tiles.length; i++) {
+    //         let relatedTiles = tiles[i].getRelatedTiles()
+    //         // Consider making this work with all board sizes
+    //         let MissingNumbers = [1,2,3,4,5,6,7,8,9]
+    //         for (let j=0; j<relatedTiles.length; j++) {
+    //             let value = relatedTiles[j].getValue()
+    //             if (MissingNumbers.includes(value)) {
+    //                MissingNumbers.splice(MissingNumbers.indexOf(value),1)
+    //             }
+    //         }
+    //         if (MissingNumbers.length == 1) {
+    //             tiles[i].setValue(MissingNumbers.pop())
+    //         } else {
+    //             tiles[i].setCandidateList(MissingNumbers)
+    //         }
+    //         //console.log(tiles[i].getCandidateList())
+    //     }
+    // }
+    getBoard(){
+        return this.board;
+    }
 }
-export default Board;
+export default Board
