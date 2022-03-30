@@ -1,42 +1,53 @@
 import Tile from "./Tile.js";
 
-// TODO: change bruteforce so that it only runs one time, instead of indefinitely, possibly add a boolean as a parameter. Use bruteforce to generate a solution, then randomly remove x amount, depending on difficulty. 17 is the minimum amount of values that should be left, and is the hardest diffuclty.
-
 class Board {
     constructor(){
         this.board = []
         this.solutions = []
     }
-    generateBoard() {
-        let size = 9 // Amount of tiles in each row and column.
-        this.board = 
+    generateBoard(difficulty) {
+      let size = 9 // Amount of tiles in each row and column.
+      this.board = 
         [
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0]
         ];
-        for (let r = 0; r < size; r++) {
-            for (let c = 0; c < size; c++) {
-                this.board[r][c] = new Tile(r, c, null, "", true, size);
-            }
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          this.board[r][c] = new Tile(r, c, null, "", true, size);
         }
-        this.generateRelatedTiles();
+      }
+      this.generateRelatedTiles();
+      this.bruteforce(true)
+
+      const difficulties = new Map();
+      difficulties.set("hard", 17);
+      difficulties.set("medium", 25);
+      difficulties.set("easy", 30);
+
+      let numbersRemoved = 0;
+      let numbersToRemove = size*size-difficulties.get(difficulty);
+
+      while (numbersRemoved != numbersToRemove) {
         for (let r = 0; r < size; r++) {
-            for (let c = 0; c < size; c++) {
-                if (Math.random() < 0.5) {
-                    this.board[r][c].setIsTextfield(false)
-                    do {
-                        this.board[r][c].increaseValue();
-                    } while (!this.initialBoardValidation())
-                }
+          for (let c = 0; c < size; c++) {
+            if (numbersRemoved === numbersToRemove) {
+              break;
+            } else if (Math.random() < 0.5 && this.board[r][c].getValue() != null) {
+              this.board[r][c].setValue(null);
+              numbersRemoved++;
             }
+          }
+          if (numbersRemoved === numbersToRemove) break;
         }
+      }
     }
     getInputTiles() {
         const board = this.board;
@@ -272,20 +283,19 @@ class Board {
     console.log(board);
     return didSomething;
   }
-  bruteforce() {
+  bruteforce(onlyFindOne) {
     const board = this.board;
     let tiles = this.getInputTiles();
     let i = 0;
     while (true) {
-        console.log("i"+i)
-      if (i === -1) break;
+      if (i === -1 || i === tiles.length) break;
       do {
         if (!tiles[i].increaseValue()) {
           i -= 2;
           break;
         }
       } while (!tiles[i].validValue());
-      if (this.checkBoard()) {
+      if (this.checkBoard() && !onlyFindOne) {
         this.solutions[this.solutions.length] = this.boardToString();
         i--;
       }
