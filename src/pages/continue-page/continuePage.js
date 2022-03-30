@@ -1,14 +1,15 @@
 import { readFileToBoard } from "../../helpers/readFileToBoard.js";
 const { Tile } = require("../../Tile");
 const { Board } = require("../../Board");
-
+const fs = require("fs");
+console.log(fs);
 const grid = readFileToBoard();
 
 for (let r = 0; r < grid.length; r++) {
   for (let c = 0; c < grid.length; c++) {
     if (grid[r][c] === 0)
-      grid[r][c] = new Tile(r, c, null, "", "", true, grid.length);
-    else grid[r][c] = new Tile(r, c, grid[r][c], "", "", false, grid.length);
+      grid[r][c] = new Tile(r, c, null, "", true, grid.length);
+    else grid[r][c] = new Tile(r, c, grid[r][c], "", false, grid.length);
   }
 }
 
