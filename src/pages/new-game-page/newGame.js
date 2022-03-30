@@ -80,8 +80,6 @@ for (let r = 0; r < grid.length; r++) {
 }
 
 function displayBoard() {
-  const board = new Board(grid);
-  board.generateRelatedTiles();
   let gridWrapper = document.getElementById("grid-wrapper");
   for (let i = 0; i < grid.length; i++) {
     for (let j = 0; j < grid.length; j++) {
@@ -134,4 +132,6 @@ function displayBoard() {
 
   });
 }
+const board = new Board();
+board.generateBoard(sessionStorage.getItem('difficulty'));
 displayBoard();
