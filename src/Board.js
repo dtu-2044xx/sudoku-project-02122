@@ -28,16 +28,16 @@ class Board {
         }
       }
       this.generateRelatedTiles();
-      this.bruteforce(true)
+      this.randomValidBoard()
 
       const difficulties = new Map();
       difficulties.set("hard", 17);
       difficulties.set("medium", 25);
       difficulties.set("easy", 30);
-
+  
       let numbersRemoved = 0;
       let numbersToRemove = size*size-difficulties.get(difficulty);
-
+  
       while (numbersRemoved != numbersToRemove) {
         for (let r = 0; r < size; r++) {
           for (let c = 0; c < size; c++) {
@@ -45,6 +45,7 @@ class Board {
               break;
             } else if (Math.random() < 0.5 && this.board[r][c].getValue() != null) {
               this.board[r][c].setValue(null);
+              this.board[r][c].setIsTextfield(true)
               numbersRemoved++;
             }
           }
@@ -317,6 +318,34 @@ class Board {
       i++;
     }
   }
+    shuffle(o) {
+        for(var j, x, i = o.length; i; j = parseInt(Math.random() * i), x = o[--i], o[i] = o[j], o[j] = x);
+        return o;
+    }
+    randomValidBoard() {
+        let tiles = this.getInputTiles();
+        let i = 0;
+        let tilesNums = []
+
+        for (let j=0; j<tiles.length; j++) {
+            tilesNums[j] = this.shuffle([1,2,3,4,5,6,7,8,9])
+            tiles[j].setIsTextfield(false)
+        }
+
+        while (true) {
+            if (i === -1 || i === tiles.length) break;
+            do {
+                if (tilesNums[i].length == 0) {
+                    tiles[i].setValue(0)
+                    tilesNums[i] = this.shuffle([1,2,3,4,5,6,7,8,9])
+                    i -= 2
+                    break
+                }
+                tiles[i].setValue(tilesNums[i].pop())
+            } while (!tiles[i].validValue())
+            i++
+        }
+    }
     fillOneOptionTilesWithoutAssigningCandidateList() {
       let didSomething = false
       const board = this.board
