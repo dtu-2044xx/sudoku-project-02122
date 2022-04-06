@@ -1,5 +1,5 @@
-import Tile from "../../Tile.js";
-import Board from "../../Board.js";
+const { Tile } = require("../../Tile");
+const { Board } = require("../../Board");
 
 let grid = [
   [4, 0, 0, 0, 0, 0, 9, 3, 8],

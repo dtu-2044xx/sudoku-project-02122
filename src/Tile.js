@@ -32,8 +32,11 @@ class Tile {
   isInSameRow(tile){
       return this.getRow() === tile.getRow()
   }
-  isInSameColumn(tile){
-      return this.getColumn() === tile.getColumn()
+  getBoardSize() {
+    return this.boardSize;
+  }
+  isInSameColumn(tile) {
+    return this.getColumn() === tile.getColumn();
   }
   getIsTextfield() {
       return this.isTextfield
@@ -96,11 +99,8 @@ class Tile {
   getCandidateList() {
       return this.candidates
   }
-  getCoordiante(){
-      return this.coordiante
-  }
-  setValue(val){
-      this.value=val
+  setValue(val) {
+    this.value = val;
   }
 }
-export default Tile;
+exports.Tile = Tile;
