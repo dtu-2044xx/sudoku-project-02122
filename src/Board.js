@@ -25,7 +25,7 @@ class Board {
         }
       }
       this.generateRelatedTiles();
-      this.bruteforce(true)
+      this.randomValidBoard()
 
       const difficulties = new Map();
       difficulties.set("hard", 17);
@@ -48,6 +48,7 @@ class Board {
           if (numbersRemoved === numbersToRemove) break;
         }
       }
+      console.log(this.board)
     }
     getInputTiles() {
         const board = this.board;
@@ -284,7 +285,7 @@ class Board {
     return didSomething;
   }
   bruteforce(onlyFindOne) {
-    const board = this.board;
+    console.log(this.board) 
     let tiles = this.getInputTiles();
     let i = 0;
     while (true) {
@@ -304,17 +305,48 @@ class Board {
     console.log("Amount of solutions: " + this.solutions.length);
     console.log(this.solutions);
   }
-  fillOneOptionTiles() {
-    const board = this.board;
+  shuffle(o) {
+    for(var j, x, i = o.length; i; j = parseInt(Math.random() * i), x = o[--i], o[i] = o[j], o[j] = x);
+    return o;
+}
+randomValidBoard() {
     let tiles = this.getInputTiles();
-    for (let i = 0; i < tiles.length; i++) {
-      let relatedTiles = tiles[i].getRelatedTiles();
-      let MissingNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-      for (let j = 0; j < relatedTiles.length; j++) {
-        let value = relatedTiles[j].getValue();
-        if (MissingNumbers.includes(value)) {
-          MissingNumbers.splice(MissingNumbers.indexOf(value), 1);
-        }
+    let i = 0;
+    let tilesNums = []
+
+    for (let j=0; j<tiles.length; j++) {
+        tilesNums[j] = this.shuffle([1,2,3,4,5,6,7,8,9])
+    }
+
+    while (true) {
+        if (i === -1 || i === tiles.length) break;
+        do {
+            if (tilesNums[i].length == 0) {
+                tiles[i].setValue(0)
+                tilesNums[i] = this.shuffle([1,2,3,4,5,6,7,8,9])
+                i -= 2
+                break
+            }
+            tiles[i].setValue(tilesNums[i].pop())
+        } while (!tiles[i].validValue())
+        i++
+    }
+
+  }
+    fillOneOptionTilesWithoutAssigningCandidateList() {
+      let didSomething = false
+      const board = this.board
+      let tiles = this.getInputTiles()
+      for (let i = 0; i < tiles.length; i++){
+          if (tiles[i].getCandidateList().length === 1){
+              let value = tiles[i].getCandidateList().pop()
+              tiles[i].setValue(value)
+              let relatedTiles = tiles[i].getRelatedTiles()
+              for (let j = 0; j < relatedTiles.length; j++){
+                  relatedTiles[j].removeFromCandidateList(value)
+              }
+              didSomething = true
+          }
       }
       if (MissingNumbers.length == 1) {
         tiles[i].setValue(MissingNumbers.pop());
@@ -323,7 +355,6 @@ class Board {
       }
       //console.log(tiles[i].getCandidateList())
     }
-  }
   getBoard() {
     return this.board;
   }
