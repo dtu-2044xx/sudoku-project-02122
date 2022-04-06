@@ -105,7 +105,6 @@ function displayBoard() {
     // console.log("HEREQQ: tile.r,c" + tileUnderInvestigation.getRow() + "," + tileUnderInvestigation.getColumn() + "\nCandidate list: " + tileUnderInvestigation.getCandidateList()
 
     // From nakedCandidates branch
-    console.log(board) 
     board.bruteforce(true)
         // board.fillOneOptionTiles()
        /* board.assignCandidateListWithoutFillOneOptionTiles()
@@ -120,7 +119,6 @@ function displayBoard() {
                 continue
             break
         }*/
-        console.log(board)
         console.log("Done with strategy 2: nakedCandidates.")
         displayBoard()
 

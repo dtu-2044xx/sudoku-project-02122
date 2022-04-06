@@ -42,13 +42,13 @@ class Board {
               break;
             } else if (Math.random() < 0.5 && this.board[r][c].getValue() != null) {
               this.board[r][c].setValue(null);
+              this.board[r][c].setIsTextfield(true)
               numbersRemoved++;
             }
           }
           if (numbersRemoved === numbersToRemove) break;
         }
       }
-      console.log(this.board)
     }
     getInputTiles() {
         const board = this.board;
@@ -284,8 +284,7 @@ class Board {
     console.log(board);
     return didSomething;
   }
-  bruteforce(onlyFindOne) {
-    console.log(this.board) 
+  bruteforce(onlyFindOne) { 
     let tiles = this.getInputTiles();
     let i = 0;
     while (true) {
@@ -316,6 +315,7 @@ randomValidBoard() {
 
     for (let j=0; j<tiles.length; j++) {
         tilesNums[j] = this.shuffle([1,2,3,4,5,6,7,8,9])
+        tiles[j].setIsTextfield(false)
     }
 
     while (true) {
