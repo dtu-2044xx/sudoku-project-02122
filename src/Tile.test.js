@@ -11,6 +11,13 @@ describe("Tile", () => {
     expect(tile.getIsTextfield()).toBe(true);
     expect(tile.getCandidateList().length).toBe(0);
   });
+  it("increaseValue()  should increase value", () => {
+    const tile = new Tile(0, 0, 8, "1", true, 9);
+    expect(tile.increaseValue()).toBeTruthy();
+    expect(tile.getValue()).toBe(9);
+    expect(tile.increaseValue()).toBeFalsy();
+    expect(tile.getValue()).toBe(0);
+  });
   it("isInSameRow() should set correct values", () => {
     const tile1 = new Tile(0, 0, 4, "1", true, 9);
     const tile2 = new Tile(0, 8, 5, "4", false, 9);
@@ -38,9 +45,11 @@ describe("Tile", () => {
     expect(tile1.isInSameBox(tile3)).not.toBeTruthy();
   });
   it("validValue() should retrun correct values", () => {
+    const tileWithZeroValue = new Tile(0, 3, 0, "1", true, 9);
     const tile1 = new Tile(0, 0, 4, "1", true, 9);
     const tile2 = new Tile(2, 2, 4, "1", true, 9);
     const tile3 = new Tile(1, 1, 7, "1", true, 9);
+    expect(tileWithZeroValue.validValue()).toBeFalsy();
     tile1.setRelatedTiles([tile2]);
     expect(tile1.validValue()).not.toBeTruthy();
     tile1.setRelatedTiles([tile3]);
