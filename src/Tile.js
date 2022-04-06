@@ -8,6 +8,10 @@ class Tile {
         this.relatedTiles=null
         this.isTextfield=isTextfield
         this.boardSize = boardSize
+        this.userValue = null
+    }
+    setUserValue(value) {
+        this.userValue = value
     }
     validValue() {
         if (this.value === null || this.value === 0)
