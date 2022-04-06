@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-export const readFileToBoard = () => {
+const readFileToBoard = () => {
   let data = [];
   try {
     const textData = fs.readFileSync("src/data/Puzzle_6_01.dat", "utf8");
@@ -24,3 +24,5 @@ export const readFileToBoard = () => {
   }
   return data;
 };
+
+exports.readFileToBoard = readFileToBoard;

@@ -1,4 +1,4 @@
-import { readFileToBoard } from "../../helpers/readFileToBoard.js";
+const { readFileToBoard } = require("../../helpers/readFileToBoard.js");
 const { Tile } = require("../../Tile");
 const { Board } = require("../../Board");
 const fs = require("fs");

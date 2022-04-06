@@ -1,4 +1,4 @@
-import Tile from "./Tile.js";
+const {Tile} = require("./Tile.js")
 
 class Board {
     constructor(){
