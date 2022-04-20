@@ -8,6 +8,13 @@ class Tile {
 		this.relatedTiles=null
 		this.isTextfield=isTextfield
 		this.boardSize = boardSize
+		this.userValue = null
+	}
+	setUserValue(value) {
+		this.userValue = value
+	}
+	getUserValue(){
+		return this.userValue
 	}
 	validValue() {
 		if (this.value === null || this.value === 0)
@@ -33,10 +40,10 @@ class Tile {
 		return this.getRow() === tile.getRow()
 	}
 	getBoardSize() {
-	return this.boardSize;
+	    return this.boardSize;
 	}
 	isInSameColumn(tile) {
-	return this.getColumn() === tile.getColumn();
+	    return this.getColumn() === tile.getColumn()
 	}
 	getIsTextfield() {
 		return this.isTextfield
@@ -102,8 +109,8 @@ class Tile {
 	getCandidateList() {
 		return this.candidates
 	}
-	setValue(val) {
-	this.value = val;
+	setValue(value) {
+	    this.value = value;
 	}
 }
 exports.Tile = Tile;
