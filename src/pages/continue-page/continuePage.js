@@ -3,7 +3,7 @@ const { Tile } = require("../../Tile");
 const { Board } = require("../../Board");
 const fs = require("fs");
 console.log(fs);
-const grid = readFileToBoard();
+const grid = readFileToBoard("src/data/Puzzle_6_01.dat");
 
 for (let r = 0; r < grid.length; r++) {
   for (let c = 0; c < grid.length; c++) {
