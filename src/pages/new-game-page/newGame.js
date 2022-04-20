@@ -53,6 +53,7 @@ function displayBoard() {
                 continue
             break
 		}
+        board.bruteforce(true)
 		console.log(board)
 		displayBoard()
 	});

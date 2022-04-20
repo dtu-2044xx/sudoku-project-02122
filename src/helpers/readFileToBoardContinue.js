@@ -1,9 +1,9 @@
-import Tile from "../Tile.js";
+const { Tile } = require("../Tile.js")
 
 const fs = require("fs");
 const path = require("path");
 
-export const readFileToBoardContinue = () => {
+const readFileToBoardContinue = () => {
     let grid
 	try {
 		const textData = fs.readFileSync("src/data/savedGame.dat", "utf8");
@@ -29,3 +29,5 @@ export const readFileToBoardContinue = () => {
 	}
 	return grid;
 };
+
+exports.readFileToBoardContinue = readFileToBoardContinue

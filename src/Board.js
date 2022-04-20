@@ -37,7 +37,6 @@ class Board {
   
       let numbersRemoved = 0;
       let numbersToRemove = size*size-difficulties.get(difficulty);
-  
       while (numbersRemoved != numbersToRemove) {
         for (let r = 0; r < size; r++) {
           for (let c = 0; c < size; c++) {
