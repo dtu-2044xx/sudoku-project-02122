@@ -1,3 +1,4 @@
+import { readFileToBoardContinue } from "../../helpers/readFileToBoardContinue.js";
 import Tile from "../../Tile.js";
 import Board from "../../Board.js";
 const fs = require("fs")
@@ -83,14 +84,7 @@ if (gameCreationMode == "New Game") {
         }
     }
 } else if (gameCreationMode == "Continue Game"){
-    // Reading from file is done "../helpers.readFileToBoard.js" 
-    let fileData = fs.readFileSync("savedGame.dat")
-    console.log(rows)
-    //let grid = new Array(amountOfTilesBeforeFirstBRInFile)
-    // for (let i = 0; i < amountOfTilesBeforeFirstBRInFile; i++){
-    //     grid[i] = new Array(amountOfTilesBeforeFirstBRInFile)
-    // }
-    // console.log(fileData[0])
+    grid = readFileToBoardContinue()
 }
 function displayBoard() {
 	const board = new Board(grid);
@@ -98,10 +92,14 @@ function displayBoard() {
 	let gridWrapper = document.getElementById("grid-wrapper");
 	for (let i = 0; i < grid.length; i++) {
 		for (let j = 0; j < grid.length; j++) {
+            console.log(board.getBoard()[i][j])
+            let value = board.getBoard()[i][j].getUserValue()
+            if (value == null)
+                value = ""
 			if (board.getBoard()[i][j].getValue() === null)
 				gridWrapper.insertAdjacentHTML(
 					"beforeend",
-					`<input value="" type="text"/>`
+					`<input value="${value}" type="text"/>`
 				);
 			else {
 				gridWrapper.insertAdjacentHTML(
@@ -159,7 +157,7 @@ function initSaveGameBtn(){
                     board.board[row][column].setUserValue(parseInt(div[i].value))
                 }
             }
-			const file = "savedGame.dat"
+			const file = "src/data/savedGame.dat"
 			let fileData = ""
 			for (let r = 0; r < board.board.length; r++){
 				for (let c = 0; c < board.board.length; c++){

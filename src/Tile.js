@@ -13,6 +13,9 @@ class Tile {
     setUserValue(value) {
         this.userValue = value
     }
+    getUserValue(){
+        return this.userValue
+    }
     validValue() {
         if (this.value === null || this.value === 0)
             return false
