@@ -349,6 +349,7 @@ class Board {
           if (tiles[i].getCandidateList().length === 1){
               let value = tiles[i].getCandidateList().pop()
               tiles[i].setValue(value)
+              tiles[i].setIsTextfield(false)
               let relatedTiles = tiles[i].getRelatedTiles()
               for (let j = 0; j < relatedTiles.length; j++){
                   relatedTiles[j].removeFromCandidateList(value)
