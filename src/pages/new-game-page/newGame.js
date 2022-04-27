@@ -28,31 +28,8 @@ function displayBoard() {
 	console.log(board.initialBoardValidation().toString());
 	let btn = document.getElementById("solveForMe");
 	btn.addEventListener("click", () => {
-		/*Before merging with nakedCandidates branch:
-		//board.bruteforce()
-		board.fillOneOptionTiles();
-		// let tileUnderInvestigation =  board.board[3][4]
-		// console.log("HEREQQ: tile.r,c" + tileUnderInvestigation.getRow() + "," + tileUnderInvestigation.getColumn() + "\nCandidate list: " + tileUnderInvestigation.getCandidateList())
-
-		// Running it the second time doesn't make a difference, but it might on a different board and when not checking everything twice?
-		while (board.nakedCandidates()) {}
-		console.log("Done with strategy 2: nakedCandidates.");
-		displayBoard();*/
-
-		// From nakedCandidates branch
-		// board.bruteforce()
-		board.assignCandidateListWithoutFillOneOptionTiles()
-		while (true) {
-            if (board.fillOneOptionTilesWithoutAssigningCandidateList())
-                continue
-            if (board.nakedCandidatesPair())
-                continue
-            if (board.nakedCandidatesTriple())
-                continue
-            if (board.nakedCandidatesQuads())
-                continue
-            break
-		}
+		board.assignCandidateLists()
+		while (board.fillOneOptionTiles() || board.nakedCandidatesPair() || board.nakedCandidatesTriple() || board.nakedCandidatesQuads()) {}
         board.bruteforce(true)
 		console.log(board)
 		displayBoard()
@@ -92,8 +69,10 @@ const board = new Board();
 let gameCreationMode = sessionStorage.getItem("GameCreationMode")
 if (gameCreationMode == "New Game")
 	board.generateBoard(sessionStorage.getItem('difficulty'));
-else if (gameCreationMode == "Continue Game")
+else if (gameCreationMode == "Continue Game") {
 	board.setBoard(readFileToBoardContinue())
+	board.generateRelatedTiles()
+}
 
 initSaveGameBtn()
 displayBoard();
