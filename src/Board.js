@@ -37,7 +37,6 @@ class Board {
   
       let numbersRemoved = 0;
       let numbersToRemove = size*size-difficulties.get(difficulty);
-  
       while (numbersRemoved != numbersToRemove) {
         for (let r = 0; r < size; r++) {
           for (let c = 0; c < size; c++) {
@@ -136,14 +135,12 @@ class Board {
                             tilesToModify = tiles[i].getRowTiles()
                         else if (tiles[i].isInSameColumn(relatedTiles[j]))
                             tilesToModify = tiles[i].getColumnTiles()
-                        else if (tiles[i].isInSameBox(relatedTiles[j]))
+                        if (tiles[i].isInSameBox(relatedTiles[j]))
                             if (tilesToModify === null)
                                 tilesToModify = tiles[i].getBoxTiles()
                             else
                                 tilesToModify = tilesToModify.concat(tiles[i].getBoxTiles())
-                        else 
-                            tilesToModify = 0
-
+                      
                         for (let k = 0; k < tilesToModify.length; k++){
                             let currentTile = tilesToModify[k]
                             if (currentTile != relatedTiles[j]){
@@ -158,7 +155,7 @@ class Board {
             }
         }
         console.log("nakedCandidatesPair():")
-        console.log(board)
+        //console.log(board)
         return didSomething
     }
     nakedCandidatesTriple() {
@@ -320,17 +317,13 @@ class Board {
       i++;
     }
   }
-    shuffle(o) {
-        for(var j, x, i = o.length; i; j = parseInt(Math.random() * i), x = o[--i], o[i] = o[j], o[j] = x);
-        return o;
-    }
     randomValidBoard() {
         let tiles = this.getInputTiles();
         let i = 0;
         let tilesNums = []
 
         for (let j=0; j<tiles.length; j++) {
-            tilesNums[j] = this.shuffle([1,2,3,4,5,6,7,8,9])
+            tilesNums[j] = [1,2,3,4,5,6,7,8,9].sort(()=>Math.random() - 0.5)
             tiles[j].setIsTextfield(false)
         }
 
@@ -339,7 +332,7 @@ class Board {
             do {
                 if (tilesNums[i].length == 0) {
                     tiles[i].setValue(0)
-                    tilesNums[i] = this.shuffle([1,2,3,4,5,6,7,8,9])
+                    tilesNums[i] = [1,2,3,4,5,6,7,8,9].sort(()=>Math.random() - 0.5)
                     i -= 2
                     break
                 }
@@ -407,6 +400,9 @@ class Board {
   // }
   getBoard(){
       return this.board;
+  }
+  getSolutions() {
+      return this.solutions;
   }
 }
 exports.Board = Board;
