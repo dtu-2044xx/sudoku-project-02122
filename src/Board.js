@@ -317,17 +317,13 @@ class Board {
       i++;
     }
   }
-    shuffle(o) {
-        for(var j, x, i = o.length; i; j = parseInt(Math.random() * i), x = o[--i], o[i] = o[j], o[j] = x);
-        return o;
-    }
     randomValidBoard() {
         let tiles = this.getInputTiles();
         let i = 0;
         let tilesNums = []
 
         for (let j=0; j<tiles.length; j++) {
-            tilesNums[j] = this.shuffle([1,2,3,4,5,6,7,8,9])
+            tilesNums[j] = [1,2,3,4,5,6,7,8,9].sort(()=>Math.random() - 0.5)
             tiles[j].setIsTextfield(false)
         }
 
@@ -336,7 +332,7 @@ class Board {
             do {
                 if (tilesNums[i].length == 0) {
                     tiles[i].setValue(0)
-                    tilesNums[i] = this.shuffle([1,2,3,4,5,6,7,8,9])
+                    tilesNums[i] = [1,2,3,4,5,6,7,8,9].sort(()=>Math.random() - 0.5)
                     i -= 2
                     break
                 }
@@ -404,6 +400,9 @@ class Board {
   // }
   getBoard(){
       return this.board;
+  }
+  getSolutions() {
+      return this.solutions;
   }
 }
 exports.Board = Board;
