@@ -166,8 +166,7 @@ describe("Board", () => {
         candidateList = boardObj.getBoard()[1][0].getCandidateList() // row = 1, column = 0
         expect(candidateList.length).toBe(1);expect(candidateList.includes(4)).toBeTruthy()
         candidateList = boardObj.getBoard()[0][1].getCandidateList() // row = 0, column = 1
-        expect(candidateList.length).toBe(1);expect(candidateList.includes(6)).toBeTruthy()
-        
+        expect(candidateList.length).toBe(1);expect(candidateList.includes(6)).toBeTruthy() 
     })
     it("fillOneOptionTiles() should set the value of all tiles with one candidate to that value", () => {
         const board = new Board()
@@ -198,6 +197,74 @@ describe("Board", () => {
         expect(board.getBoard()[0][2].getValue()).toBe(3)
         expect(board.getBoard()[1][0].getValue()).toBe(4)
         expect(board.getBoard()[8][0].getValue()).toBe(9)
-       
+    })
+    it("nakedCandidatesPair() should remove numbers from candidateLists according to the strategy", () => {
+        const board = new Board()
+        var boardNumbers = [
+            [4, 0, 0, 0, 0, 0, 9, 3, 8],
+            [0, 3, 2, 0, 9, 4, 1, 0, 0],
+            [0, 9, 5, 3, 0, 0, 2, 4, 0],
+            [3, 7, 0, 6, 0, 9, 0, 0, 4],
+            [5, 2, 9, 0, 0, 1, 6, 7, 3],
+            [6, 0, 4, 7, 0, 3, 0, 9, 0],
+            [9, 5, 7, 0, 0, 8, 3, 0, 0],
+            [0, 0, 3, 9, 0, 0, 4, 0, 0],
+            [2, 4, 0, 0, 3, 0, 7, 0, 9]
+        ]
+        for (let r = 0; r < boardNumbers.length; r++) {
+            for (let c = 0; c < boardNumbers.length; c++) {
+                if (boardNumbers[r][c] == 0)
+                    boardNumbers[r][c] = new Tile(r, c, null, "", true, boardNumbers.length)
+                else if (boardNumbers[r][c] != 0)
+                    boardNumbers[r][c] = new Tile(r, c, boardNumbers[r][c], "", false, boardNumbers.length)
+            }
+        }
+        board.setBoard(boardNumbers)
+        board.generateRelatedTiles()
+        board.assignCandidateLists()
+        const b = board.getBoard()
+        let t = null
+        // BEFORE CALLING NAKEDCANDIDATESPAIR
+
+        // tiles [r,c] = [0,1], [0,2]
+        t = b[0][1].getCandidateList()
+        expect(t.length).toBe(2);expect(t.includes(1)).toBeTruthy();expect(t.includes(6)).toBeTruthy()
+        t = b[0][2].getCandidateList()
+        expect(t.length).toBe(2);expect(t.includes(1)).toBeTruthy();expect(t.includes(6)).toBeTruthy()
+
+        // tiles [r,c] = [0,3], [0,4], [0,5]
+        t = b[0][3].getCandidateList()
+        expect(t.length).toBe(3);expect(t.includes(1)).toBeTruthy();expect(t.includes(2)).toBeTruthy();expect(t.includes(5)).toBeTruthy()
+        t = b[0][4].getCandidateList()
+        expect(t.length).toBe(5);expect(t.includes(1)).toBeTruthy();expect(t.includes(2)).toBeTruthy();expect(t.includes(5)).toBeTruthy();expect(t.includes(6)).toBeTruthy();expect(t.includes(7)).toBeTruthy()
+        t = b[0][5].getCandidateList()
+        expect(t.length).toBe(4);expect(t.includes(2)).toBeTruthy();expect(t.includes(5)).toBeTruthy();expect(t.includes(6)).toBeTruthy();expect(t.includes(7)).toBeTruthy()
+
+        // tile [r,c] = [2,0]
+        t = b[2][0].getCandidateList()
+        expect(t.length).toBe(3);expect(t.includes(1)).toBeTruthy();expect(t.includes(7)).toBeTruthy();expect(t.includes(8)).toBeTruthy()
+
+        board.nakedCandidatesPair()
+        
+        // AFTER CALLING NAKEDCANDIDATESPAIR
+        expect(b[0][0].getValue()).toBe(4)
+        // tiles [r,c] = [0,1], [0,2]
+        t = b[0][1].getCandidateList()
+        expect(t.length).toBe(2);expect(t.includes(1)).toBeTruthy();expect(t.includes(6)).toBeTruthy()
+        t = b[0][2].getCandidateList()
+        expect(t.length).toBe(2);expect(t.includes(1)).toBeTruthy();expect(t.includes(6)).toBeTruthy()
+        
+        // tiles [r,c] = [0,3], [0,4], [0,5]
+        t = b[0][3].getCandidateList()
+        expect(t.length).toBe(2);expect(t.includes(2)).toBeTruthy();expect(t.includes(5)).toBeTruthy()
+        t = b[0][4].getCandidateList()
+        expect(t.length).toBe(1);expect(t.includes(7)).toBeTruthy()
+        t = b[0][5].getCandidateList()
+        expect(t.length).toBe(3);expect(t.includes(2)).toBeTruthy();expect(t.includes(5)).toBeTruthy();expect(t.includes(7)).toBeTruthy()
+
+        // tile [r,c] = [2,0]
+        t = b[2][0].getCandidateList()
+        expect(t.length).toBe(1);expect(t.includes(8)).toBeTruthy()
+
     })
 });

@@ -153,8 +153,6 @@ class Board {
                 }
             }
         }
-        console.log("nakedCandidatesPair():")
-        console.log(board)
         return didSomething
     }
     nakedCandidatesTriple() {
