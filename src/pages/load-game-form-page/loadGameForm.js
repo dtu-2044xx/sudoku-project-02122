@@ -7,7 +7,7 @@ try{
     reader.onload = ()=>{
       console.log(reader.result)
       writeStringToFile(reader.result)
-      window.location.replace("../loaded-game-page/index.html");
+      window.location.replace("../game-page/index.html");
 
     }
     reader.readAsText(fileInput.files[0])

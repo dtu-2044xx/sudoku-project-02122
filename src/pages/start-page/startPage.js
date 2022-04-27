@@ -5,10 +5,11 @@ newGameBtn.addEventListener("click", () => {
 });
 const loadGameBtn = document.getElementById("load-game-btn");
 loadGameBtn.addEventListener("click", () => {
+	sessionStorage.setItem("GameCreationMode", "Load Game");
 	window.location.replace("../load-game-form-page/index.html");
 });
 const continueBtn = document.getElementById("continue-btn");
 continueBtn.addEventListener("click", () => {
 	sessionStorage.setItem("GameCreationMode", "Continue Game");
-	window.location.replace("../new-game-page/index.html");
+	window.location.replace("../game-page/index.html");
 })
