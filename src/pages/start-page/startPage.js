@@ -5,7 +5,8 @@ newGameBtn.addEventListener("click", () => {
 });
 const loadGameBtn = document.getElementById("load-game-btn");
 loadGameBtn.addEventListener("click", () => {
-	window.location.replace("../load-game-form-page/index.html");
+	sessionStorage.setItem("GameCreationMode", "Load Game");
+	window.location.replace("../index.html");
 });
 const continueBtn = document.getElementById("continue-btn");
 continueBtn.addEventListener("click", () => {
