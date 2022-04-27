@@ -139,4 +139,65 @@ describe("Board", () => {
         expect(boardObj.getBoard().length).toBe(0);
         expect(boardObj.getBoard().length).toBe(0);
     });
+    it("assignCandidateList() should assign the candidate list for all tiles", () => {
+        const boardObj = new Board();
+        var board = 
+        [
+          [0, 0, 0, 0, 0, 8, 4, 2, 9],
+          [0, 1, 5, 9, 2, 6, 3, 7, 8],
+          [0, 2, 8, 3, 4, 7, 5, 6, 1],
+          [0, 7, 2, 0, 1, 3, 9, 8, 4],
+          [8, 3, 1, 6, 9, 4, 2, 5, 7],
+          [5, 4, 9, 8, 7, 2, 6, 1, 3],
+          [1, 5, 7, 4, 6, 9, 8, 3, 2],
+          [3, 9, 6, 2, 8, 1, 7, 4, 5],
+          [2, 8, 4, 7, 3, 5, 1, 9, 6]
+        ];
+        for (let r = 0; r < board.length; r++) {
+            for (let c = 0; c < board.length; c++) {
+                board[r][c] = new Tile(r, c, board[r][c], "", true, board.length);
+            }
+        }
+        boardObj.setBoard(board);
+        boardObj.generateRelatedTiles()
+        boardObj.assignCandidateLists()
+        let candidateList = boardObj.getBoard()[0][0].getCandidateList()
+        expect(candidateList.length).toBe(2);expect(candidateList.includes(6)).toBeTruthy();expect(candidateList.includes(7)).toBeTruthy()
+        candidateList = boardObj.getBoard()[1][0].getCandidateList() // row = 1, column = 0
+        expect(candidateList.length).toBe(1);expect(candidateList.includes(4)).toBeTruthy()
+        candidateList = boardObj.getBoard()[0][1].getCandidateList() // row = 0, column = 1
+        expect(candidateList.length).toBe(1);expect(candidateList.includes(6)).toBeTruthy()
+        
+    })
+    it("fillOneOptionTiles() should set the value of all tiles with one candidate to that value", () => {
+        const board = new Board()
+        var boardNumbers = [
+            [1, 2, 0, 4, 5, 6, 7, 8, 9],
+            [0, 5, 6, 0, 0, 0, 0, 0, 0],
+            [7, 8, 9, 0, 0, 0, 0, 0, 0],
+            [2, 0, 0, 0, 0, 0, 0, 0, 0],
+            [3, 0, 0, 0, 0, 0, 0, 0, 0],
+            [5, 0, 0, 0, 0, 0, 0, 0, 0],
+            [6, 0, 0, 0, 0, 0, 0, 0, 0],
+            [8, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0]
+        ]
+        for (let r = 0; r < boardNumbers.length; r++) {
+            for (let c = 0; c < boardNumbers.length; c++) {
+                if (boardNumbers[r][c] == 0)
+                    boardNumbers[r][c] = new Tile(r, c, null, "", true, boardNumbers.length)
+                else if (boardNumbers[r][c] != 0)
+                    boardNumbers[r][c] = new Tile(r, c, boardNumbers[r][c], "", false, boardNumbers.length)
+            }
+        }
+        board.setBoard(boardNumbers)
+        board.generateRelatedTiles()
+        board.assignCandidateLists()
+        while(board.fillOneOptionTiles()) {}
+        expect(board.getBoard()[2][0].getValue()).toBe(7)
+        expect(board.getBoard()[0][2].getValue()).toBe(3)
+        expect(board.getBoard()[1][0].getValue()).toBe(4)
+        expect(board.getBoard()[8][0].getValue()).toBe(9)
+       
+    })
 });
