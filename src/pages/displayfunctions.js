@@ -1,31 +1,9 @@
-const { Tile } = require("../Tile");
-const { Board } = require("../Board");
-const { readFileToBoardContinue } = require("../helpers/readFileToBoardContinue.js");
+const { writeBoardToFile } = require("../helpers/writeToFile")
 
-const board = new Board();
-let gameCreationMode = sessionStorage.getItem("GameCreationMode")
-if (gameCreationMode == "New Game")
-	board.generateBoard(sessionStorage.getItem('difficulty'));
-else if (gameCreationMode == "Continue Game")
-	board.setBoard(readFileToBoardContinue())
-
-
-switch (gameCreationMode) {
-    case "New Game":
-        board.generateBoard(sessionStorage.getItem('difficulty'));
-        break;
-    case "Continue Game":
-        board.setBoard(readFileToBoardContinue())
-        break;
-    default: 
-    throw new Error("Error while loading page :/")
-}
-
-function displayBoard() {
+function displayBoard(board) {
 	let gridWrapper = document.getElementById("grid-wrapper");
 	for (let i = 0; i < board.board.length; i++) {
 		for (let j = 0; j < board.board.length; j++) {
-            console.log(board.getBoard()[i][j])
             let value = board.getBoard()[i][j].getUserValue()
             if (value == null)
                 value = ""
@@ -43,7 +21,6 @@ function displayBoard() {
 		}
 		gridWrapper.insertAdjacentHTML("beforeend", `<br/>`);
 	}
-	console.log(board.initialBoardValidation().toString());
 	let btn = document.getElementById("solveForMe");
 	btn.addEventListener("click", () => {
 		board.assignCandidateListWithoutFillOneOptionTiles()
@@ -59,9 +36,25 @@ function displayBoard() {
             break
 		}
         board.bruteforce(true)
-		console.log(board)
-		displayBoard()
+		displayBoard(board)
 	});
+
 }
 
-displayBoard()
+function saveGameHandler(board){
+	let saveGameBtn = document.getElementById("saveGame")
+	saveGameBtn.addEventListener("click", ()=>{
+        let div = document.getElementById("grid-wrapper").childNodes;
+        for(let i = 0; i < div.length; i++){
+            if (div[i].nodeName == "INPUT"){
+                let column = i % (board.board.length + 1)
+                let row = Math.floor(i / (board.board.length + 1))
+                board.board[row][column].setUserValue(parseInt(div[i].value))
+            }
+        }
+		writeBoardToFile(board)
+	})
+}
+
+exports.saveGameHandler = saveGameHandler;
+exports.displayBoard = displayBoard;

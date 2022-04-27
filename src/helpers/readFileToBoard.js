@@ -1,5 +1,5 @@
 const fs = require("fs");
-
+const {Tile} = require("../Tile")
 const rawTextDataToBoard = (textData) =>{
   let data = [];
   const rows = textData.trim().split(/\r?\n/);
@@ -22,10 +22,17 @@ const rawTextDataToBoard = (textData) =>{
 const readFileToBoard = (path) => {
   try {
     const textData = fs.readFileSync(path, "utf8");
-    console.log(textData)
-    return rawTextDataToBoard(textData)
+    let grid = rawTextDataToBoard(textData)
+    for (let r = 0; r < grid.length; r++) {
+      for (let c = 0; c < grid.length; c++) {
+        if (grid[r][c] === 0)
+          grid[r][c] = new Tile(r, c, null, "", true, grid.length);
+        else grid[r][c] = new Tile(r, c, grid[r][c], "", false, grid.length);
+      }
+    }
+    return grid
   } catch (err) {
-    throw new Error ("Error reading file")
+    throw new Error (err)
   }
 };
 
