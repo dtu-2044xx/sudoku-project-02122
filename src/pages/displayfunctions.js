@@ -23,9 +23,9 @@ function displayBoard(board) {
 	}
 	let btn = document.getElementById("solveForMe");
 	btn.addEventListener("click", () => {
-		board.assignCandidateListWithoutFillOneOptionTiles()
+		board.assignCandidateLists()
 		while (true) {
-            if (board.fillOneOptionTilesWithoutAssigningCandidateList())
+            if (board.fillOneOptionTiles())
                 continue
             if (board.nakedCandidatesPair())
                 continue
