@@ -136,11 +136,13 @@ class Board {
                             tilesToModify = tiles[i].getRowTiles()
                         else if (tiles[i].isInSameColumn(relatedTiles[j]))
                             tilesToModify = tiles[i].getColumnTiles()
-                        if (tiles[i].isInSameBox(relatedTiles[j]))
+                        else if (tiles[i].isInSameBox(relatedTiles[j]))
                             if (tilesToModify === null)
                                 tilesToModify = tiles[i].getBoxTiles()
                             else
                                 tilesToModify = tilesToModify.concat(tiles[i].getBoxTiles())
+                        else 
+                            tilesToModify = 0
 
                         for (let k = 0; k < tilesToModify.length; k++){
                             let currentTile = tilesToModify[k]
@@ -222,7 +224,7 @@ class Board {
             }
         }
         console.log("nakedCandidatesTriple():")
-        console.log(board)
+        //console.log(board)
         return didSomething
     }
 
@@ -296,7 +298,7 @@ class Board {
             }
         }
         console.log("nakedCandidatesQuads():")
-        console.log(board)
+        //console.log(board)
         return didSomething
     }
   bruteforce(onlyFindOne) {
