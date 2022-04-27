@@ -63,7 +63,7 @@ describe("Board", () => {
         ];
         for (let r = 0; r < board.length; r++) {
             for (let c = 0; c < board.length; c++) {
-                board[r][c] = new Tile(r, c, board[r][c], "", true, board.length);
+                board[r][c] = new Tile(r, c, board[r][c], "", false, board.length);
             }
         }
         boardObj.setBoard(board);
@@ -137,6 +137,50 @@ describe("Board", () => {
     it("constructor(): should initialize the board and solution variables to an empty list", () => {
         var boardObj = new Board();
         expect(boardObj.getBoard().length).toBe(0);
-        expect(boardObj.getBoard().length).toBe(0);
+        expect(boardObj.getSolutions().length).toBe(0);
+    });
+    it("bruteforce(): should find a solution to a board, by trying all possible combinations, with backtracking.", () => {
+        const boardObj = new Board();
+        var board = 
+        [
+          [5, 3, 0, 0, 7, 0, 0, 0, 0],
+          [6, 0, 0, 1, 9, 5, 0, 0, 0],
+          [0, 9, 8, 0, 0, 0, 0, 6, 0],
+          [8, 0, 0, 0, 6, 0, 0, 0, 3],
+          [4, 0, 0, 8, 0, 3, 0, 0, 1],
+          [7, 0, 0, 0, 2, 0, 0, 0, 6],
+          [0, 6, 0, 0, 0, 0, 2, 8, 0],
+          [0, 0, 0, 4, 1, 9, 0, 0, 5],
+          [0, 0, 0, 0, 8, 0, 0, 7, 9]
+        ];
+        for (let r = 0; r < board.length; r++) {
+            for (let c = 0; c < board.length; c++) {
+                if (board[r][c] == 0) {
+                    board[r][c] = new Tile(r, c, null, "", true, board.length);
+                } else {
+                    board[r][c] = new Tile(r, c, board[r][c], "", false, board.length);
+                }
+            }
+        }
+        boardObj.setBoard(board);
+        boardObj.generateRelatedTiles();
+        boardObj.bruteforce(true)
+        var solution = 
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 5, 3, 4, 8],
+          [1, 9, 8, 3, 4, 2, 5, 6, 7],
+          [8, 5, 9, 7, 6, 1, 4, 2, 3],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 6, 1, 5, 3, 7, 2, 8, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 4, 5, 2, 8, 6, 1, 7, 9]
+        ]
+        for (let r = 0; r < solution.length; r++) {
+            for (let c = 0; c < solution.length; c++) {
+                expect(boardObj.getBoard()[r][c].getValue()).toBe(solution[r][c])
+            }
+        }
     });
 });
