@@ -3,16 +3,19 @@
   <body>
     <meta charset="UTF-8">
     <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
-
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
     <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'">
     <link rel="stylesheet" href="../../../index.css">
 
 
-    <title>Loaded game page</title>
-    <h1>Loaded game page</h1>
+    <title>Sudoku</title>
+    <h3 id="page"></h3>
+
+    <h1>Sudoku</h1>
+    <h2>Combined page</h2>
     <div id="grid-wrapper"></div>
     <button id="solveForMe">Solve</button>
+    <button id="saveGame">Save Game</button>
   </body>
-  <script type="module" src="./loadedGamePage.js"></script>
+  <script type="module" src="./gamePage.js"></script>
 </html>
