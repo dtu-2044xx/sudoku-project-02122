@@ -13,10 +13,14 @@
 
         <h1>Sudoku</h1>
         <h2>Combined page</h2>
-        <div id="grid-wrapper"></div>
-        <button id="solveForMe">Solve</button>
-        <button id="saveGame">Save Game</button>
-        <div id="solutions-wrapper"></div>
+        <div class="game-container">
+          <div id="grid-wrapper" class="grid-game"></div>
+          <div class="btn-container">
+            <button id="solveForMe" class="game-page-btn">Solve</button>
+            <button id="saveGame" class="game-page-btn">Save Game</button>
+          </div>
+          <div id="solutions-wrapper"></div>
+        </div>
     </body>
     <script type="module" src="./gamePage.js"></script>
 </html>
