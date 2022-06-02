@@ -298,6 +298,68 @@ class Board {
         //console.log(board)
         return didSomething
     }
+    xWing() {
+        let didSomething = false
+        let pairs = []
+
+        let tiles = this.getInputTiles()
+        console.log(tiles)
+       
+        // Find all of the pairs of tiles that have both row number an a candidate in common.
+        for (let i=0; i<tiles.length-1; i++) {
+            let curRow = tiles[i].getRow()
+            let curCol = tiles[i].getColumn()
+            let candidateList = tiles[i].getCandidateList()
+            for (const candidate of candidateList) {
+                let addToPairs = true
+                // If another tile has a candidate in common with the current tile, and shares the same row.
+                // They also need to be the only tiles in that row to have that candidate. <--
+                for (let j=1; curRow+j<9; j++) { 
+                    if (tiles[i+j].getCandidateList().includes(candidate) && tiles[i+j].getRow() == curRow) {
+                        let rowTiles = tiles[i].getRowTiles()
+                        for (const tile of rowTiles) {
+                            if (tile === tiles[i+1]) continue
+                            if (tile.getCandidateList().includes(candidate)) addToPairs = false
+                        }
+                        if (addToPairs) pairs.push([curRow, curCol, tiles[i+j].getColumn(), candidate])
+                    }
+                }
+            }
+        }
+
+        console.log(pairs)
+
+        // Find four tiles that form a rectangle that share a candidate
+        let rectangles = []
+
+        for (const pair of pairs) {
+            const [row, col1, col2, candidate] = pair
+            for (let i=1; row+i<9; i++) {
+                let comparison = pairs.filter(pair => pair[0]==(row+i) && pair[1]==col1 && pair[2]==col2 && pair[3]==candidate)
+                if (comparison.length > 0) {
+                    rectangles.push([row+i].concat(pair))
+                }
+            }
+        }
+
+        console.log(rectangles)
+
+        if (rectangles.length > 0) {
+            for (const rectangle of rectangles) {
+                let col1 = rectangle[2]
+                let col2 = rectangle[3]
+
+                for (const tile of tiles) {
+                    if (tile.getColumn() == col1 || tile.getColumn() == col2) {
+                        tile.removeFromCandidateList(rectangle[4])
+                        didSomething = true
+                    }
+                }
+
+            }
+        }
+        return didSomething
+    }
     bruteforce(onlyFindOne) {
         const board = this.board;
         let tiles = this.getInputTiles();
