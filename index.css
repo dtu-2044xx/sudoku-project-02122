@@ -28,10 +28,10 @@ input:focus{
     width: max-content;
 }
 .row-border{
-    border-bottom:1.5px solid #344861 !important;
+    border-bottom:2.5px solid #344861 !important;
 }
 .column-border{
-    border-right:1.5px solid #344861 !important;
+    border-right:2.5px solid #344861 !important;
 }
 .grid-element{
     color: #344861;
@@ -45,10 +45,15 @@ input:focus{
     height:40px;
     text-align: center;
 }
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 .grid-game{
     padding:0;
     width: max-content;
-    border: 1.5px solid #344861;
+    border: 3px solid #344861;
 }
 .menu-wrapper{
     display: flex;

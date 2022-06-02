@@ -17,7 +17,7 @@ class UI{
 				if (tile.getIsTextfield()){
 					rowWrapper.insertAdjacentHTML(
 						"beforeend",
-						`<input type="text" id="${i},${j}" class="grid-element ${this.getPositionClass(i, j)}"/>`
+						`<input min="1" max=${board.board.length} type="number" id="${i},${j}" class="grid-element ${this.getPositionClass(i, j)}"/>`
 						);
 					}
 					else{
