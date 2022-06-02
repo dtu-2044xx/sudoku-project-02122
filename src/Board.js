@@ -153,8 +153,6 @@ class Board {
                 }
             }
         }
-        console.log("nakedCandidatesPair():")
-        //console.log(board)
         return didSomething
     }
     nakedCandidatesTriple() {
@@ -219,8 +217,6 @@ class Board {
                 }
             }
         }
-        console.log("nakedCandidatesTriple():")
-        //console.log(board)
         return didSomething
     }
 
@@ -233,7 +229,6 @@ class Board {
         let tiles = this.getInputTiles()
         for (let i = 0; i < tiles.length; i++){
             if (tiles[i].getCandidateList().length === 4){
-                // console.log("Found tileMain: r,c = " + tiles[i].getRow() + "," + tiles[i].getColumn())
                 for (let z = 0; z < 3; z++) {
                     let foundOne = false
                     let foundTwo = false
@@ -293,14 +288,18 @@ class Board {
                 }
             }
         }
-        console.log("nakedCandidatesQuads():")
-        //console.log(board)
         return didSomething
     }
-    bruteforce(onlyFindOne) {
+    bruteforce() {
+        console.log("bruteforce...")
         const board = this.board;
         let tiles = this.getInputTiles();
+
         let i = 0;
+        if(this.checkBoard()){
+            if (!this.solutions.includes( this.boardToString())) this.solutions.push(this);
+            return 
+        }
         while (true) {
             if (i === -1 || i === tiles.length) break;
             do {
@@ -309,8 +308,11 @@ class Board {
                     break;
                 }
             } while (!tiles[i].validValue());
-            if (this.checkBoard() && !onlyFindOne) {
-                this.solutions[this.solutions.length] = this.boardToString();
+            if (this.checkBoard()) {
+                if (!this.solutions.includes( this.boardToString())){ 
+                    this.solutions.push(this); 
+                    break;
+                }
                 i--;
             }
             i++;

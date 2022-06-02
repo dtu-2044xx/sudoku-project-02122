@@ -1,6 +1,7 @@
 const fs = require("fs");
 const {Tile} = require("../Tile")
-const rawTextDataToBoard = (textData) =>{
+
+const rawTextDataToGrid = (textData) =>{
   let data = [];
   const rows = textData.trim().split(/\r?\n/);
   for (let i = 0; i < rows.length; i++) {
@@ -22,7 +23,7 @@ const rawTextDataToBoard = (textData) =>{
 const readFileToBoard = (path) => {
   try {
     const textData = fs.readFileSync(path, "utf8");
-    let grid = rawTextDataToBoard(textData)
+    let grid = rawTextDataToGrid(textData)
     for (let r = 0; r < grid.length; r++) {
       for (let c = 0; c < grid.length; c++) {
         if (grid[r][c] === 0)
@@ -36,5 +37,5 @@ const readFileToBoard = (path) => {
   }
 };
 
-exports.rawTextDataToBoard = rawTextDataToBoard;
+exports.rawTextDataToGrid = rawTextDataToGrid;
 exports.readFileToBoard = readFileToBoard;

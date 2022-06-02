@@ -1,7 +1,7 @@
 const { Board } = require("../../Board");
+const { UI } = require("../../UI.js");
 const { readFileToBoardContinue } = require("../../helpers/readFileToBoardContinue.js");
 const { readFileToBoard } = require("../../helpers/readFileToBoard.js");
-const { displayBoard, saveGameHandler } = require("../displayfunctions")
 
 
 const board = new Board();
@@ -30,6 +30,5 @@ switch (gameCreationMode) {
     default: 
     throw new Error("Error while loading page :/")
 }
-
-saveGameHandler(board)
-displayBoard(board)
+const ui = new UI(board)
+ui.display()
