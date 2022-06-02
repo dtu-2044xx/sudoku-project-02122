@@ -1,3 +1,9 @@
+h1{
+    text-align: center;
+}
+#home-button-div{
+    text-align: left;
+}
 input{
     outline: none;
     border:none;
