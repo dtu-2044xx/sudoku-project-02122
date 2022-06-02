@@ -25,7 +25,7 @@ class UI{
 		}
 	}
 
-	displayBoardElements() {
+	displayBoardElements(boardGame, type) {
 		const board = this.board
 		for (let i = 0; i < board.board.length; i++) {
 			for (let j = 0; j < board.board.length; j++) {
@@ -53,22 +53,20 @@ class UI{
 			break
 		}
 		board.bruteforce()
-		this.displaySolutionBoard(board.solutions)
+		this.displaySolutionBoard(board.solutions[0], "solution")
 	}
-	displaySolutionBoard(){
-		const solutions = this.board.solutions
-		const  solutionsWrapper = document.getElementById("solutions-wrapper");
-		solutions.forEach((solutionBoard, index) =>{
-			const board = solutionBoard.board
-			for (let i = 0; i < board.length; i++) {
-				for (let j = 0; j < board.length; j++) {
-						solutionsWrapper.insertAdjacentHTML(
-							"beforeend",
-							`<span  id="s(${index})${i},${j}">${board[i][j].getValue()}</span>`)
-					}
-					solutionsWrapper.insertAdjacentHTML("beforeend", `<br/>`);
-				}
-		})
+
+	displaySolutionBoard(boardGame){
+		const board = boardGame
+
+		for (let i = 0; i < board.board.length; i++) {
+			for (let j = 0; j < board.board.length; j++) {
+				const node = document.getElementById(`${i},${j}`)
+				const element  = document.createElement('span')
+				element.innerText = board.board[i][j].getValue()
+				node.replaceWith(element)
+			}
+		}
 	}
 	saveGameHandler(){
 		const board = this.board
@@ -87,7 +85,7 @@ class UI{
 	}
 	display(){
 		this.initBoard()
-		this.displayBoardElements()
+		this.displayBoardElements(this.board, "game")
 		this.saveGameHandler()
 	}
 }
