@@ -61,11 +61,14 @@ class UI{
 		while (true) {
 			if (board.fillOneOptionTiles())
 				continue
-			if (board.nakedCandidates(2))
-				continue
-			if (board.nakedCandidates(3))
-				continue
-			if (board.nakedCandidates(4))
+			let shouldContinue = false
+			for (let i = 2; i <= board.board.length / 2; i++) {
+				if (board.nakedCandidates(i)) {
+					shouldContinue = true
+					break
+				}
+			}
+			if (shouldContinue)
 				continue
 			break
 		}
