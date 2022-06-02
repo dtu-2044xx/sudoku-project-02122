@@ -43,13 +43,13 @@ class UI{
 		board.assignCandidateLists()
 		while (true) {
 			if (board.fillOneOptionTiles())
-			continue
-			if (board.nakedCandidatesPair())
-			continue
-			if (board.nakedCandidatesTriple())
-			continue
-			if (board.nakedCandidatesQuads())
-			continue
+				continue
+			if (board.nakedCandidates(2))
+				continue
+			if (board.nakedCandidates(3))
+				continue
+			if (board.nakedCandidates(4))
+				continue
 			break
 		}
 		board.bruteforce()
