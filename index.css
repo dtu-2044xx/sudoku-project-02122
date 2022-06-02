@@ -1,12 +1,49 @@
-input, span{
-    width: 0.5rem;
-    margin:2px;
+input{
+    outline: none;
+    border:none;
+    background-image:none;
+    background-color:transparent;
+    -webkit-box-shadow: none;
+    -moz-box-shadow: none;
+    box-shadow: none;  
+    margin:0;
+    padding:0;
+    caret-color: transparent;
+    color:#0072e3 !important;  
 }
-span {
-    margin:6px;
-    width:1rem;
+input:hover{
+    background-color: #e2ebf3;
 }
-
+input:focus{
+    background-color: #bbdefb;
+}
+.row-wrapper{
+    display: flex;
+    width: max-content;
+}
+.row-border{
+    border-bottom:1.5px solid #344861 !important;
+}
+.column-border{
+    border-right:1.5px solid #344861 !important;
+}
+.grid-element{
+    color: #344861;
+    font-size: 24px;
+    font-family: Arial;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border:0.5px solid #344861;
+    width:40px;
+    height:40px;
+    text-align: center;
+}
+.grid-game{
+    padding:0;
+    width: max-content;
+    border: 1.5px solid #344861;
+}
 .menu-wrapper{
     display: flex;
     flex-direction: column;
@@ -14,5 +51,17 @@ span {
     gap:4px;
 }
 .menu-button{
-    width:200px
+    margin-top:20px;
+    width:200px;
+}
+.btn-container{
+    margin-top: 20px;
+}
+.game-page-btn{
+    background-color: #0072e3;
+    border: none;
+    border-radius: 5px;
+    height:24px;
+    font-size: small;
+    color:#fff;
 }
