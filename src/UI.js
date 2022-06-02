@@ -127,12 +127,34 @@ class UI{
 			}
 		})
 	}
+	initValidateSolutionButton() {
+		// Make this function not use bruteforce and access the solution instead
+		this.board.bruteforce()
+		let _this = this
+		let inputTiles = this.board.getInputTiles()
+		document.getElementById("validate-solution-button").addEventListener("click", function() {
+			let isDone = true
+			for (let i = 0; i < inputTiles.length; i++){
+				let tile =  _this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn())
+				if (inputTiles[i].value == tile.value) {
+					inputTiles[i].setIsTextfield(false)
+					tile.disabled = true
+				}
+				else {
+					isDone = false
+				}
+			}
+			if (isDone)
+				alert("Congratulations!")
+		})
+	}
 	display(){
 		this.initBoard()
 		this.displayBoardElements(this.board, "game")
 		this.saveGameHandler()
 		this.initRandomHintButton()
 		this.initTileHTML()
+		this.initValidateSolutionButton()
 	}
 }
 
