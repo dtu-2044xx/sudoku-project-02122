@@ -60,13 +60,13 @@ class UI{
 		board.assignCandidateLists()
 		while (true) {
 			if (board.fillOneOptionTiles())
-			continue
-			if (board.nakedCandidatesPair())
-			continue
-			if (board.nakedCandidatesTriple())
-			continue
-			if (board.nakedCandidatesQuads())
-			continue
+				continue
+			if (board.nakedCandidates(2))
+				continue
+			if (board.nakedCandidates(3))
+				continue
+			if (board.nakedCandidates(4))
+				continue
 			break
 		}
 		board.bruteforce()
@@ -101,10 +101,78 @@ class UI{
 			writeBoardToFile(board)
 		})
 	}
+	initTileHTML() {
+		let size = this.board.board.length
+		for (let i = 0; i < size; i++) {
+			for (let j = 0; j < size; j++){
+				this.getTileHTML(i, j).addEventListener("input", function() {
+					let value = parseInt(this.value)
+					if (isNaN(value))
+						this.value = ""
+					else if (!(value > 0 && value < size + 1))
+						this.value = value.toString().substring(0,value.toString().length - 1)
+				})
+			}
+		}
+	}
+	getTileHTML(row, column) {
+		return document.getElementById("" + row + "," + column)
+	}
+	initRandomHintButton() {
+		// Make this function not use bruteforce and access the solution instead
+		const board = this.board
+		let _this = this
+		document.getElementById("random-hint-button").addEventListener("click", function() {
+			board.bruteforce() // if the solution is saved when the game is generated or when it is imported and the solutions is saved, this is unneccessary
+			let inputTiles = board.getInputTiles()
+			while(true){
+				let index = Math.floor(Math.random() * inputTiles.length)
+				if (inputTiles.length === 0 || _this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).value == "") {
+					if (inputTiles.length === 0) {
+						inputTiles = board.getInputTiles()
+						if (inputTiles.length === 0)
+							break
+						index = Math.floor(Math.random() * inputTiles.length)
+					}
+					_this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).value = inputTiles[index].value //should use the solution instead
+					inputTiles[index].setIsTextfield(false)
+					_this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).disabled = true
+					
+					break
+				} else {
+					inputTiles.splice(index, 1)
+				}
+			}
+		})
+	}
+	initValidateSolutionButton() {
+		// Make this function not use bruteforce and access the solution instead
+		this.board.bruteforce()
+		let _this = this
+		let inputTiles = this.board.getInputTiles()
+		document.getElementById("validate-solution-button").addEventListener("click", function() {
+			let isDone = true
+			for (let i = 0; i < inputTiles.length; i++){
+				let tile =  _this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn())
+				if (inputTiles[i].value == tile.value) {
+					inputTiles[i].setIsTextfield(false)
+					tile.disabled = true
+				}
+				else {
+					isDone = false
+				}
+			}
+			if (isDone)
+				alert("Congratulations!")
+		})
+	}
 	display(){
 		this.initBoard()
 		this.displayBoardElements(this.board, "game")
 		this.saveGameHandler()
+		this.initRandomHintButton()
+		this.initTileHTML()
+		this.initValidateSolutionButton()
 	}
 }
 

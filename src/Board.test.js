@@ -288,7 +288,7 @@ describe("Board", () => {
         t = b[2][0].getCandidateList()
         expect(t.length).toBe(3);expect(t.includes(1)).toBeTruthy();expect(t.includes(7)).toBeTruthy();expect(t.includes(8)).toBeTruthy()
 
-        board.nakedCandidatesPair()
+        board.nakedCandidates(2)
         
         // AFTER CALLING NAKEDCANDIDATESPAIR
         expect(b[0][0].getValue()).toBe(4)
@@ -359,7 +359,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[2][4].getCandidateList()).toEqual(expect.arrayContaining([1,6,7,8]))
         expect([1,6,7,8]).toEqual(expect.arrayContaining(boardObj.getBoard()[2][4].getCandidateList()))
         
-        boardObj.nakedCandidatesPair()
+        boardObj.nakedCandidates(2)
         
         expect(boardObj.getBoard()[0][3].getCandidateList()).toEqual(expect.arrayContaining([2,5]))
         expect([2,5]).toEqual(expect.arrayContaining(boardObj.getBoard()[0][3].getCandidateList()))
@@ -414,7 +414,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[4][7].getCandidateList()).toEqual(expect.arrayContaining([3,4,5,6,8,9]))
         expect([3,4,5,6,8,9]).toEqual(expect.arrayContaining(boardObj.getBoard()[4][7].getCandidateList()))
 
-        boardObj.nakedCandidatesTriple()
+        boardObj.nakedCandidates(3)
 
         expect(boardObj.getBoard()[4][0].getCandidateList()).toEqual(expect.arrayContaining([4,6,7]))
         expect([4,6,7]).toEqual(expect.arrayContaining(boardObj.getBoard()[4][0].getCandidateList()))
@@ -466,7 +466,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[2][2].getCandidateList()).toEqual(expect.arrayContaining([3,4,6]))
         expect([3,4,6]).toEqual(expect.arrayContaining(boardObj.getBoard()[2][2].getCandidateList()))
 
-        boardObj.nakedCandidatesQuads()
+        boardObj.nakedCandidates(4)
 
         expect(boardObj.getBoard()[0][1].getCandidateList()).toEqual(expect.arrayContaining([2,4]))
         expect([2,4]).toEqual(expect.arrayContaining(boardObj.getBoard()[0][1].getCandidateList()))
