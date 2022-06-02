@@ -9,11 +9,9 @@ let gameCreationMode = sessionStorage.getItem("GameCreationMode")
 
 const handleContinueGame =() =>{
     board.setBoard(readFileToBoardContinue())
-    board.generateRelatedTiles()
 }
 const handleLoadGame =() =>{
     board.setBoard(readFileToBoard("src/data/uploadedFileData.dat"))
-    board.generateRelatedTiles()
 }
 
 

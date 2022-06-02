@@ -7,6 +7,7 @@ class Board {
     }
     setBoard(board) {
         this.board = board
+        this.generateRelatedTiles()
     }
     generateBoard(difficulty) {
         let size = 9 // Amount of tiles in each row and column.

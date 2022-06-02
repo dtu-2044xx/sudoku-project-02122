@@ -41,7 +41,6 @@ describe("Board", () => {
           [DownL, DownR]
         ];
         boardObj.setBoard(board);
-        boardObj.generateRelatedTiles();
         expect(boardObj.getBoard()[0][0].getRelatedTiles()).toMatchObject([UpR,DownL,DownR])
         expect(boardObj.getBoard()[0][1].getRelatedTiles()).toMatchObject([UpL,DownL,DownR])
         expect(boardObj.getBoard()[1][0].getRelatedTiles()).toMatchObject([UpL,UpR,DownR])
@@ -67,7 +66,6 @@ describe("Board", () => {
             }
         }
         boardObj.setBoard(board);
-        boardObj.generateRelatedTiles();
         expect(boardObj.checkBoard()).toBeTruthy();
     });
     it("randomValidBoard(): should create a random valid board.", () => {
@@ -90,7 +88,6 @@ describe("Board", () => {
             }
         }
         boardObj.setBoard(board);
-        boardObj.generateRelatedTiles();
         boardObj.randomValidBoard();
         expect(boardObj.checkBoard()).toBeTruthy();
     });
@@ -163,7 +160,6 @@ describe("Board", () => {
             }
         }
         boardObj.setBoard(board);
-        boardObj.generateRelatedTiles();
         boardObj.bruteforce(true)
         var solution = 
         [
@@ -203,7 +199,6 @@ describe("Board", () => {
             }
         }
         boardObj.setBoard(board);
-        boardObj.generateRelatedTiles()
         boardObj.assignCandidateLists()
         let candidateList = boardObj.getBoard()[0][0].getCandidateList()
         expect(candidateList.length).toBe(2);expect(candidateList.includes(6)).toBeTruthy();expect(candidateList.includes(7)).toBeTruthy()
@@ -234,7 +229,6 @@ describe("Board", () => {
             }
         }
         board.setBoard(boardNumbers)
-        board.generateRelatedTiles()
         board.assignCandidateLists()
         while(board.fillOneOptionTiles()) {}
         expect(board.getBoard()[2][0].getValue()).toBe(7)
@@ -264,7 +258,6 @@ describe("Board", () => {
             }
         }
         board.setBoard(boardNumbers)
-        board.generateRelatedTiles()
         board.assignCandidateLists()
         const b = board.getBoard()
         let t = null
@@ -344,7 +337,6 @@ describe("Board", () => {
         }
 
         boardObj.setBoard(board)
-        boardObj.generateRelatedTiles()
 
         boardObj.assignCandidateLists()        
         
@@ -401,7 +393,6 @@ describe("Board", () => {
         }
 
         boardObj.setBoard(board)
-        boardObj.generateRelatedTiles()
 
         boardObj.assignCandidateLists()
 
@@ -453,8 +444,7 @@ describe("Board", () => {
         }
 
         boardObj.setBoard(board)
-        boardObj.generateRelatedTiles()
-
+       
         boardObj.assignCandidateLists()
 
         expect(boardObj.getBoard()[0][1].getCandidateList()).toEqual(expect.arrayContaining([1,2,4,5]))
