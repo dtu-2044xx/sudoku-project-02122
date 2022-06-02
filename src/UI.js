@@ -147,10 +147,10 @@ class UI{
 	}
 	initValidateSolutionButton() {
 		// Make this function not use bruteforce and access the solution instead
-		this.board.bruteforce()
 		let _this = this
 		let inputTiles = this.board.getInputTiles()
 		document.getElementById("validate-solution-button").addEventListener("click", function() {
+			this.board.bruteforce()
 			let isDone = true
 			for (let i = 0; i < inputTiles.length; i++){
 				let tile =  _this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn())
