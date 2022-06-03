@@ -300,59 +300,108 @@ class Board {
     }
     xWing() {
         let didSomething = false
-        let pairs = []
+        let rowPairs = []
+        let colPairs = []
 
         let tiles = this.getInputTiles()
         console.log(tiles)
        
         // Find all of the pairs of tiles that have both row number an a candidate in common.
-        for (let i=0; i<tiles.length-1; i++) {
+        for (let i=0; i<tiles.length; i++) {
             let curRow = tiles[i].getRow()
             let curCol = tiles[i].getColumn()
             let candidateList = tiles[i].getCandidateList()
             for (const candidate of candidateList) {
                 let addToPairs = true
                 // If another tile has a candidate in common with the current tile, and shares the same row.
-                // They also need to be the only tiles in that row to have that candidate. <--
-                for (let j=1; curRow+j<9; j++) { 
+                // They also need to be the only tiles in that row to have that candidate.
+                for (let j=1; i+j<tiles.length; j++) {
                     if (tiles[i+j].getCandidateList().includes(candidate) && tiles[i+j].getRow() == curRow) {
                         let rowTiles = tiles[i].getRowTiles()
                         for (const tile of rowTiles) {
-                            if (tile === tiles[i+1]) continue
-                            if (tile.getCandidateList().includes(candidate)) addToPairs = false
+                            if (tile === tiles[i+j]) continue
+                            if (tile.getCandidateList().includes(candidate)) {
+                                addToPairs = false
+                               // break
+                            }
                         }
-                        if (addToPairs) pairs.push([curRow, curCol, tiles[i+j].getColumn(), candidate])
+                        if (addToPairs) rowPairs.push([curRow, curCol, tiles[i+j].getColumn(), candidate])
+                    }
+                }
+                addToPairs = true
+                for (let j=1; i+j<tiles.length; j++) {
+                    if (tiles[i+j].getCandidateList().includes(candidate) && tiles[i+j].getColumn() == curCol) {
+                        let colTiles = tiles[i].getColumnTiles()
+                        for (const tile of colTiles) {
+                            if (tile === tiles[i+j]) continue
+                            if (tile.getCandidateList().includes(candidate)) {
+                                addToPairs = false
+                               // break
+                            }
+                        }
+                        if (addToPairs) colPairs.push([curCol, curRow, tiles[i+j].getRow(), candidate])
                     }
                 }
             }
         }
 
-        console.log(pairs)
-
         // Find four tiles that form a rectangle that share a candidate
-        let rectangles = []
+        let rowRectangles = []
+        let colRectangles = []
 
-        for (const pair of pairs) {
-            const [row, col1, col2, candidate] = pair
-            for (let i=1; row+i<9; i++) {
-                let comparison = pairs.filter(pair => pair[0]==(row+i) && pair[1]==col1 && pair[2]==col2 && pair[3]==candidate)
-                if (comparison.length > 0) {
-                    rectangles.push([row+i].concat(pair))
+        if (rowPairs.length > 0) {
+            for (const pair of rowPairs) {
+                const [row, col1, col2, candidate] = pair
+                for (let i=1; row+i<9; i++) {
+                    let comparison = rowPairs.filter(pair => pair[0]==(row+i) && pair[1]==col1 && pair[2]==col2 && pair[3]==candidate)
+                    if (comparison.length > 0) {
+                        rowRectangles.push([row+i].concat(pair))
+                       // break
+                    }
                 }
+               // if (rowRectangles.length > 0) break
+            }
+        }
+        if (colPairs.length > 0) {
+            for (const pair of colPairs) {
+                const [col, row1, row2, candidate] = pair
+                for (let i=1; col+i<9; i++) {
+                    let comparison = colPairs.filter(pair => pair[0]==(col+i) && pair[1]==row1 && pair[2]==row2 && pair[3]==candidate)
+                    if (comparison.length > 0) {
+                        colRectangles.push([col+i].concat(pair))
+                        //break
+                    }
+                }
+               // if (colRectangles.length > 0) break
             }
         }
 
-        console.log(rectangles)
+        console.log(rowRectangles)
+        console.log(colRectangles)
 
-        if (rectangles.length > 0) {
-            for (const rectangle of rectangles) {
+        if (rowRectangles.length > 0) {
+            for (const rectangle of rowRectangles) {
                 let col1 = rectangle[2]
                 let col2 = rectangle[3]
 
                 for (const tile of tiles) {
                     if (tile.getColumn() == col1 || tile.getColumn() == col2) {
-                        tile.removeFromCandidateList(rectangle[4])
-                        didSomething = true
+                        if (tile.getRow() == rectangle[0] || tile.getRow() == rectangle[1]) continue
+                        if (tile.removeFromCandidateList(rectangle[4])) didSomething = true
+                    }
+                }
+
+            }
+        }
+        if (colRectangles.length > 0) {
+            for (const rectangle of colRectangles) {
+                let row1 = rectangle[2]
+                let row2 = rectangle[3]
+
+                for (const tile of tiles) {
+                    if (tile.getRow() == row1 || tile.getRow() == row2) {
+                        if (tile.getColumn() == rectangle[0] || tile.getColumn() == rectangle[1]) continue
+                        if (tile.removeFromCandidateList(rectangle[4])) didSomething = true
                     }
                 }
 
