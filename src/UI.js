@@ -62,11 +62,11 @@ class UI{
 
 	displaySolutionBoard(boardGame){
 		const board = boardGame
-		for (let i = 0; i < board.board.length; i++) {
-			for (let j = 0; j < board.board.length; j++) {
+		for (let i = 0; i < board.length; i++) {
+			for (let j = 0; j < board.length; j++) {
 				const node = document.getElementById(`${i},${j}`)
 				if (node.nodeName === "INPUT"){
-					node.value = parseInt(board.board[i][j].getValue())
+					node.value = parseInt(board[i][j])
 					node.setAttribute("disabled", "true")
 				}
 			}
@@ -105,11 +105,11 @@ class UI{
 		return document.getElementById("" + row + "," + column)
 	}
 	initRandomHintButton() {
-		// Make this function not use bruteforce and access the solution instead
+		// it should give a hint that fits the user's solution. Not the first, random solution
 		const board = this.board
 		let _this = this
 		document.getElementById("random-hint-button").addEventListener("click", function() {
-			board.bruteforce() // if the solution is saved when the game is generated or when it is imported and the solutions is saved, this is unneccessary
+			if (_this.board.solutions.length === 0) _this.board.bruteforce()
 			let inputTiles = board.getInputTiles()
 			while(true){
 				let index = Math.floor(Math.random() * inputTiles.length)
@@ -120,7 +120,7 @@ class UI{
 							break
 						index = Math.floor(Math.random() * inputTiles.length)
 					}
-					_this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).value = inputTiles[index].value //should use the solution instead
+					_this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).value = _this.board.solutions[0][inputTiles[index].getRow()][inputTiles[index].getColumn()]
 					inputTiles[index].setIsTextfield(false)
 					_this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).disabled = true
 					
@@ -132,15 +132,14 @@ class UI{
 		})
 	}
 	initValidateSolutionButton() {
-		// Make this function not use bruteforce and access the solution instead
 		let _this = this
 		let inputTiles = this.board.getInputTiles()
 		document.getElementById("validate-solution-button").addEventListener("click", function() {
-			this.board.bruteforce()
+			if (_this.board.solutions.length === 0) _this.board.bruteforce()
 			let isDone = true
 			for (let i = 0; i < inputTiles.length; i++){
 				let tile =  _this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn())
-				if (inputTiles[i].value == tile.value) {
+				if (tile.value == _this.board.solutions[0][inputTiles[i].getRow()][inputTiles[i].getColumn()]) {
 					inputTiles[i].setIsTextfield(false)
 					tile.disabled = true
 				}

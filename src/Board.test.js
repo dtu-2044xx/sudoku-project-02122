@@ -139,6 +139,46 @@ describe("Board", () => {
         expect(boardObj.getBoard().length).toBe(0);
         expect(boardObj.getSolutions().length).toBe(0);
     });
+    it("isArrayInSolutions() should return whether or not the array is in solutions", () => {
+        const board = new Board()
+        let solution = 
+            [
+            [5, 3, 4, 6, 7, 8, 9, 1, 2],
+            [6, 7, 2, 1, 9, 5, 3, 4, 8],
+            [1, 9, 8, 3, 4, 2, 5, 6, 7],
+            [8, 5, 9, 7, 6, 1, 4, 2, 3],
+            [4, 2, 6, 8, 5, 3, 7, 9, 1],
+            [7, 1, 3, 9, 2, 4, 8, 5, 6],
+            [9, 6, 1, 5, 3, 7, 2, 8, 4],
+            [2, 8, 7, 4, 1, 9, 6, 3, 5],
+            [3, 4, 5, 2, 8, 6, 1, 7, 9]
+            ]
+        let sol = 
+            [
+                [5, 3, 4, 6, 7, 8, 9, 1, 2],
+                [6, 7, 2, 1, 9, 5, 3, 4, 8],
+                [1, 9, 8, 3, 4, 2, 5, 6, 7],
+                [8, 5, 9, 7, 6, 1, 4, 2, 3],
+                [4, 2, 6, 8, 5, 3, 7, 9, 1],
+                [7, 1, 3, 9, 2, 4, 8, 5, 6],
+                [9, 6, 1, 5, 3, 7, 2, 8, 4],
+                [2, 8, 7, 4, 1, 9, 6, 3, 5],
+                [3, 4, 5, 2, 8, 6, 1, 7, 9]
+            ]
+        board.solutions.push(solution)
+        expect(board.isArrayInSolutions(sol)).toBeTruthy()
+        sol[3][3] = 1
+        expect(board.isArrayInSolutions(sol)).toBeFalsy()
+        sol = [
+            [5, 3, 4, 6],
+            [6, 7, 2, 1],
+            [1, 9, 8, 3],
+            [8, 5, 9, 7]
+        ]
+        expect(board.isArrayInSolutions(sol)).toBeFalsy()
+
+    })
+        
     it("bruteforce(): should find a solution to a board, by trying all possible combinations, with backtracking.", () => {
         const boardObj = new Board();
         var board = 
@@ -180,6 +220,7 @@ describe("Board", () => {
         for (let r = 0; r < solution.length; r++) {
             for (let c = 0; c < solution.length; c++) {
                 expect(boardObj.getBoard()[r][c].getValue()).toBe(solution[r][c])
+                expect(boardObj.getSolutions()[0][r][c]).toBe(solution[r][c])
             }
         }
     });

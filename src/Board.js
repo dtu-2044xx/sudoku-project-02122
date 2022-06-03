@@ -193,7 +193,6 @@ class Board {
         let colPairs = []
 
         let tiles = this.getInputTiles()
-        console.log(tiles)
        
         // Find all of the pairs of tiles that have both row number an a candidate in common.
         for (let i=0; i<tiles.length; i++) {
@@ -265,9 +264,6 @@ class Board {
             }
         }
 
-        console.log(rowRectangles)
-        console.log(colRectangles)
-
         if (rowRectangles.length > 0) {
             for (const rectangle of rowRectangles) {
                 let col1 = rectangle[2]
@@ -298,18 +294,48 @@ class Board {
         }
         return didSomething
     }
+    isArrayInSolutions(arr) {
+        for (let k = 0; k < this.solutions.length; k++) {
+            let equalSoFar = true
+            if (this.solutions[k].length != arr.length) continue
+            for (let i = 0; i < arr.length && equalSoFar; i++){
+                for (let j = 0; j < arr.length && equalSoFar; j++){
+                    if (this.solutions[k][i][j] != arr[i][j]) {
+                        equalSoFar = false
+                    }
+                }
+            }
+            if (equalSoFar)
+                return true
+        }
+        return false
+    }
+    boardValueToArray() {
+        let arr = []
+        for (let row = 0; row < this.board.length; row++){
+            let innerArray = []
+            for (let column = 0; column < this.board.length; column++){
+                innerArray.push(this.board[row][column].getValue())
+            }
+            arr.push(innerArray)
+        }
+        return arr
+    }
     bruteforce() {
-        console.log("bruteforce...")
-        const board = this.board;
+        let amountOfSolutionsToFind = 1
+        this.assignCandidateLists();
+        console.log("bruteforce...");
         let tiles = this.getInputTiles();
 
-        let i = 0;
         if(this.checkBoard()){
-            if (!this.solutions.includes( this.boardToString())) this.solutions.push(this);
-            return 
+            if (!this.isArrayInSolutions( this.boardValueToArray())) this.solutions.push(this.boardValueToArray());
         }
+        if (this.solutions.length === amountOfSolutionsToFind)
+            return;
+        let i = 0;
         while (true) {
-            if (i === -1 || i === tiles.length) break;
+            if (i === -1) break;
+            if (i === tiles.length)  i--;
             do {
                 if (!tiles[i].increaseValue()) {
                     i -= 2;
@@ -317,9 +343,10 @@ class Board {
                 }
             } while (!tiles[i].validValue());
             if (this.checkBoard()) {
-                if (!this.solutions.includes( this.boardToString())){ 
-                    this.solutions.push(this); 
-                    break;
+                if (!this.isArrayInSolutions(this.boardValueToArray())){ 
+                    this.solutions.push(this.boardValueToArray()); 
+                    if (this.solutions.length === amountOfSolutionsToFind)
+                        break;
                 }
                 i--;
             }
