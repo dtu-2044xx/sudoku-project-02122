@@ -391,5 +391,25 @@ class Board {
     getSolutions() {
         return this.solutions;
     }
+    solve(){
+        this.assignCandidateLists()
+		while (true) {
+			if (this.fillOneOptionTiles())
+				continue
+			let shouldContinue = false
+			for (let i = 2; i <= this.board.length / 2; i++) {
+				if (this.nakedCandidates(i)) {
+					shouldContinue = true
+					break
+				}
+			}
+			if (shouldContinue)
+				continue
+			if (this.xWing())
+				continue
+			break
+		}
+		this.bruteforce()
+    }
 }
 exports.Board = Board;

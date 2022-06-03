@@ -20,6 +20,9 @@ input{
 input:hover{
     background-color: #e2ebf3;
 }
+button:disabled{
+    background-color: #344861;
+}
 input:focus{
     background-color: #bbdefb;
 }
