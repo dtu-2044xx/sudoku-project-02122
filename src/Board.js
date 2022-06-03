@@ -170,14 +170,9 @@ class Board {
                             for (let k = 0; k < relatedTiles.length; k++) {
                                 let currentTile = relatedTiles[k]
                                 if (!tile.includes(currentTile)) {
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
-                                        didSomething = true
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
-                                        didSomething = true
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[2]))
-                                        didSomething = true
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[3]))
-                                        didSomething = true
+                                    for (let l = 0; l < tiles[i].getCandidateList().length; l++)
+                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l]))
+                                            didSomething = true
                                 }
                             }
                         }
