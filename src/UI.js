@@ -70,6 +70,8 @@ class UI{
 			}
 			if (shouldContinue)
 				continue
+			if (board.xWing())
+				continue
 			break
 		}
 		board.bruteforce()
