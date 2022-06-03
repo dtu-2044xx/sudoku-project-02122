@@ -187,6 +187,21 @@ class Board {
         }
         return didSomething
     }
+    solve(){
+        this.assignCandidateLists()
+		while (true) {
+			if (this.fillOneOptionTiles())
+				continue
+			if (this.nakedCandidates(2))
+				continue
+			if (this.nakedCandidates(3))
+				continue
+			if (this.nakedCandidates(4))
+				continue
+			break
+		}
+		this.bruteforce()
+    }
     bruteforce() {
         console.log("bruteforce...")
         const board = this.board;
