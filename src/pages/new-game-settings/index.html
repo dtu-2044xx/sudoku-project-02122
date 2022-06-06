@@ -14,9 +14,17 @@
         <h1>Sudoku</h1>
         <h2>Choose difficulty</h2>
         <div class="menu-wrapper">
-                <button class="menu-button" id="easy-game">Easy</button>
-                <button class="menu-button" id="medium-game">Medium</button>
-                <button class="menu-button" id="hard-game">Hard</button>
+            <p>Board size:</p>
+            <select id = "sizeList" >  
+                <option> 9 </option>  
+                <option> 4 </option>  
+                <option> 16 </option>  
+                <option> 25 </option>  
+            </select>
+            <p>Difficulty:</p>
+            <button class="menu-button" id="easy-game">Easy</button>
+            <button class="menu-button" id="medium-game">Medium</button>
+            <button class="menu-button" id="hard-game">Hard</button>
         </div>
     </body>
     <script type="module" src="./newGameSettings.js"></script>

@@ -9,31 +9,21 @@ class Board {
         this.board = board
         this.generateRelatedTiles()
     }
-    generateBoard(difficulty) {
-        let size = 9 // Amount of tiles in each row and column.
-        this.board = [
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0]
-        ];
+    generateBoard(difficulty, sizeP) {
+        let size = parseInt(sizeP.valueOf())
+        this.board = Array.from(Array(size), _ => Array(size).fill(0))
         for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {
                 this.board[r][c] = new Tile(r, c, null, "", true, size);
             }
         }
         this.generateRelatedTiles();
-        this.randomValidBoard()
+        this.randomValidBoard(size)
 
         const difficulties = new Map();
-        difficulties.set("hard", 17);
-        difficulties.set("medium", 25);
-        difficulties.set("easy", 30);
+        difficulties.set("hard", parseInt((17*size*size)/81))
+        difficulties.set("medium", parseInt((25*size*size)/81))
+        difficulties.set("easy", parseInt((30*size*size)/81))
     
         let numbersRemoved = 0;
         let numbersToRemove = size*size-difficulties.get(difficulty);
@@ -48,7 +38,7 @@ class Board {
                         numbersRemoved++;
                     }
                 }
-            if (numbersRemoved === numbersToRemove) break;
+                if (numbersRemoved === numbersToRemove) break;
             }
         }
     }
@@ -119,6 +109,7 @@ class Board {
         return output;
     }
     nakedCandidates(int) {
+        console.log("Solver: Finding naked candidates")
         let didSomething = false
         const board = this.board
         let tiles = this.getInputTiles()
@@ -180,9 +171,11 @@ class Board {
                 }
             }
         }
+        console.log("Solver: Found naked candidates = ", didSomething)
         return didSomething
     }
     xWing() {
+        console.log("Solver: Finding X-Wings")
         let didSomething = false
         let rowPairs = []
         let colPairs = []
@@ -287,6 +280,7 @@ class Board {
 
             }
         }
+        console.log("Solver: Found X-Wings = ", didSomething)
         return didSomething
     }
     isArrayInSolutions(arr) {
@@ -317,9 +311,9 @@ class Board {
         return arr
     }
     bruteforce() {
+        console.log("Solver: Starting bruteforce")
         let amountOfSolutionsToFind = 1
         this.assignCandidateLists();
-        console.log("bruteforce...");
         let tiles = this.getInputTiles();
 
         if(this.checkBoard()){
@@ -347,14 +341,16 @@ class Board {
             }
             i++;
         }
+        console.log("Solver: Done bruteforcing")
     }
-    randomValidBoard() {
+    randomValidBoard(size) {
         let tiles = this.getInputTiles();
         let i = 0;
         let tilesNums = []
 
         for (let j=0; j<tiles.length; j++) {
-            tilesNums[j] = [1,2,3,4,5,6,7,8,9].sort(()=>Math.random() - 0.5)
+            let candidates = Array.from(Array(size).keys()).map(x => ++x)
+            tilesNums[j] = candidates.sort(()=>Math.random() - 0.5)
             tiles[j].setIsTextfield(false)
         }
 
@@ -363,7 +359,8 @@ class Board {
             do {
                 if (tilesNums[i].length == 0) {
                     tiles[i].setValue(0)
-                    tilesNums[i] = [1,2,3,4,5,6,7,8,9].sort(()=>Math.random() - 0.5)
+                    let candidates = Array.from(Array(size).keys()).map(x => ++x)
+                    tilesNums[i] = candidates.sort(()=>Math.random() - 0.5)
                     i -= 2
                     break
                 }
@@ -373,6 +370,7 @@ class Board {
         }
     }
     fillOneOptionTiles() {
+        console.log("Solver: Finding single-candidates")
         let didSomething = false
         // Go through each input tile
         let tiles = this.getInputTiles()
@@ -392,9 +390,11 @@ class Board {
             }
         }
         // Signals whether the method changed the board in any way.
+        console.log("Solver: Found single-candidates = ", didSomething)
         return didSomething
     }
     assignCandidateLists() {
+        console.log("Solver: Assigning candidates")
         // Go through each input tile
         const board = this.board
         let tiles = this.getInputTiles()
@@ -414,6 +414,7 @@ class Board {
         // Assign the finished list to the tile
         tiles[i].setCandidateList(candidateList)
         }
+        console.log("Solver: Assigned candidates")
     }
     getBoard(){
         return this.board;
@@ -421,10 +422,10 @@ class Board {
     getSolutions() {
         return this.solutions;
     }
-    solve(){
+    solve() {
         this.assignCandidateLists()
 		while (true) {
-			if (this.fillOneOptionTiles())
+			if (this.fillOneOptionTiles()) 
 				continue
 			let shouldContinue = false
 			for (let i = 2; i <= this.board.length / 2; i++) {

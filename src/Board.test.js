@@ -91,12 +91,12 @@ describe("Board", () => {
         }
         boardObj.setBoard(board);
         boardObj.generateRelatedTiles();
-        boardObj.randomValidBoard();
+        boardObj.randomValidBoard(board.length);
         expect(boardObj.checkBoard()).toBeTruthy();
     });
     it("generateBoard(): should remove a certain amount of numbers from a filled out board.", () => {
         var boardObj = new Board();
-        boardObj.generateBoard("easy");
+        boardObj.generateBoard("easy", 9);
         var board = boardObj.getBoard();
         var nullCount = 0;
         for (let r = 0; r < board.length; r++) {
@@ -106,7 +106,7 @@ describe("Board", () => {
         }
         expect(nullCount).toBe(board.length*board.length-30);
         boardObj = new Board();
-        boardObj.generateBoard("medium");
+        boardObj.generateBoard("medium", 9);
         var board = boardObj.getBoard();
         var nullCount = 0;
         for (let r = 0; r < board.length; r++) {
@@ -116,7 +116,7 @@ describe("Board", () => {
         }
         expect(nullCount).toBe(board.length*board.length-25);
         boardObj = new Board();
-        boardObj.generateBoard("hard");
+        boardObj.generateBoard("hard", 9);
         var board = boardObj.getBoard();
         var nullCount = 0;
         for (let r = 0; r < board.length; r++) {
@@ -128,7 +128,7 @@ describe("Board", () => {
     });
     it("getInputTiles(): should return all tiles that the user can change.", () => {
         var boardObj = new Board();
-        boardObj.generateBoard("easy");
+        boardObj.generateBoard("easy", 9);
         var board = boardObj.getBoard();
         var inputTilesOutput = boardObj.getInputTiles();
         expect(inputTilesOutput.length).toBe(board.length*board.length-30);
@@ -354,7 +354,7 @@ describe("Board", () => {
     })
     it("initalBoardValidation()", () => {
         const board = new Board();
-        board.generateBoard("easy");
+        board.generateBoard("easy", 9);
         expect(board.initialBoardValidation()).toBeTruthy();
     })
 
