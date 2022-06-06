@@ -170,14 +170,9 @@ class Board {
                             for (let k = 0; k < relatedTiles.length; k++) {
                                 let currentTile = relatedTiles[k]
                                 if (!tile.includes(currentTile)) {
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[0]))
-                                        didSomething = true
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[1]))
-                                        didSomething = true
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[2]))
-                                        didSomething = true
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[3]))
-                                        didSomething = true
+                                    for (let l = 0; l < tiles[i].getCandidateList().length; l++)
+                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l]))
+                                            didSomething = true
                                 }
                             }
                         }
@@ -193,7 +188,6 @@ class Board {
         let colPairs = []
 
         let tiles = this.getInputTiles()
-        console.log(tiles)
        
         // Find all of the pairs of tiles that have both row number an a candidate in common.
         for (let i=0; i<tiles.length; i++) {
@@ -265,9 +259,6 @@ class Board {
             }
         }
 
-        console.log(rowRectangles)
-        console.log(colRectangles)
-
         if (rowRectangles.length > 0) {
             for (const rectangle of rowRectangles) {
                 let col1 = rectangle[2]
@@ -298,18 +289,48 @@ class Board {
         }
         return didSomething
     }
+    isArrayInSolutions(arr) {
+        for (let k = 0; k < this.solutions.length; k++) {
+            let equalSoFar = true
+            if (this.solutions[k].length != arr.length) continue
+            for (let i = 0; i < arr.length && equalSoFar; i++){
+                for (let j = 0; j < arr.length && equalSoFar; j++){
+                    if (this.solutions[k][i][j] != arr[i][j]) {
+                        equalSoFar = false
+                    }
+                }
+            }
+            if (equalSoFar)
+                return true
+        }
+        return false
+    }
+    boardValueToArray() {
+        let arr = []
+        for (let row = 0; row < this.board.length; row++){
+            let innerArray = []
+            for (let column = 0; column < this.board.length; column++){
+                innerArray.push(this.board[row][column].getValue())
+            }
+            arr.push(innerArray)
+        }
+        return arr
+    }
     bruteforce() {
-        console.log("bruteforce...")
-        const board = this.board;
+        let amountOfSolutionsToFind = 1
+        this.assignCandidateLists();
+        console.log("bruteforce...");
         let tiles = this.getInputTiles();
 
-        let i = 0;
         if(this.checkBoard()){
-            if (!this.solutions.includes( this.boardToString())) this.solutions.push(this);
-            return 
+            if (!this.isArrayInSolutions( this.boardValueToArray())) this.solutions.push(this.boardValueToArray());
         }
+        if (this.solutions.length === amountOfSolutionsToFind)
+            return;
+        let i = 0;
         while (true) {
-            if (i === -1 || i === tiles.length) break;
+            if (i === -1) break;
+            if (i === tiles.length)  i--;
             do {
                 if (!tiles[i].increaseValue()) {
                     i -= 2;
@@ -317,9 +338,10 @@ class Board {
                 }
             } while (!tiles[i].validValue());
             if (this.checkBoard()) {
-                if (!this.solutions.includes( this.boardToString())){ 
-                    this.solutions.push(this); 
-                    break;
+                if (!this.isArrayInSolutions(this.boardValueToArray())){ 
+                    this.solutions.push(this.boardValueToArray()); 
+                    if (this.solutions.length === amountOfSolutionsToFind)
+                        break;
                 }
                 i--;
             }
@@ -352,36 +374,44 @@ class Board {
     }
     fillOneOptionTiles() {
         let didSomething = false
-        const board = this.board
+        // Go through each input tile
         let tiles = this.getInputTiles()
-        for (let i = 0; i < tiles.length; i++){
-            if (tiles[i].getCandidateList().length === 1){
+        for (let i = 0; i < tiles.length; i++) {
+            // Check if the tile only has one candidate
+            if (tiles[i].getCandidateList().length === 1) {
+                // Remove value from the list, set the tile's value and status to non-textfield
                 let value = tiles[i].getCandidateList().pop()
                 tiles[i].setValue(value)
                 tiles[i].setIsTextfield(false)
+                // The value is also removed from the tile's relatedtile's candidate lists
                 let relatedTiles = tiles[i].getRelatedTiles()
-                for (let j = 0; j < relatedTiles.length; j++){
+                for (let j = 0; j < relatedTiles.length; j++) {
                     relatedTiles[j].removeFromCandidateList(value)
                 }
                 didSomething = true
             }
         }
+        // Signals whether the method changed the board in any way.
         return didSomething
     }
     assignCandidateLists() {
+        // Go through each input tile
         const board = this.board
         let tiles = this.getInputTiles()
         for (let i = 0; i < tiles.length; i++){
             let relatedTiles = tiles[i].getRelatedTiles()
+            // Fill the potential candidate list with all of the possible values
             let candidateList = []
             for (let j = 0; j < board.length; j++)
                 candidateList.push(j + 1)
+            // Go through each of the tile's related tiles and remove their values from the candidate list
             for (let j = 0; j < relatedTiles.length; j++) {
                 let value = relatedTiles[j].getValue()
                 if (candidateList.includes(value)) {
                     candidateList.splice(candidateList.indexOf(value),1)
                 }
             }
+        // Assign the finished list to the tile
         tiles[i].setCandidateList(candidateList)
         }
     }

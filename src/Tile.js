@@ -52,11 +52,16 @@ class Tile {
 		this.isTextfield = bool;
 	}
 	increaseValue() {
-		this.value++
-		if (this.value === this.boardSize + 1) {
-			this.value = 0
+		if (this.value === null) {
+			this.value = this.candidates[0]
+			return true
+		}
+		let index = this.candidates.indexOf(this.value) + 1
+		if (index === this.candidates.length) {
+			this.value = null
 			return false
 		}
+		this.value = this.candidates[index]
 		return true
 	}
 	setRelatedTiles(relatedTiles) {
