@@ -5,6 +5,7 @@ class UI{
 	constructor(board){
 		this.board = board
 		this.isNoteInput = false
+		this.isEraseInput = false
 	}
 	initBoard() {
 		const board = this.board
@@ -71,7 +72,7 @@ class UI{
 			for (let j = 0; j < board.length; j++) {
 				const node = document.getElementById(`${i},${j}`)
 				if (node.nodeName === "TEXTAREA"){
-					node.value = parseInt(board.board[i][j].getValue())
+					node.value = parseInt(board[i][j])
 					node.setAttribute("disabled", "true")
 				}
 			}
@@ -103,7 +104,7 @@ class UI{
 						_this.notesInputHandler(node, e.target.value, size)
 					else{
 						let value = parseInt(e.target.value)
-						if (isNaN(value))
+						if (isNaN(value) || _this.isEraseInput)
 							this.value = ""
 						else if (!(value > 0 && value < size + 1))
 							this.value = value.toString().substring(0,value.toString().length - 1)
@@ -177,6 +178,31 @@ class UI{
 		})
 
 	}
+	eraseButtonToggleHandler(){
+		const node = document.getElementById("erase-btn")
+		node.addEventListener("click", ()=>{
+			this.isEraseInput=!this.isEraseInput
+			this.isNoteInput = false
+
+			node.setAttribute("class", this.isEraseInput ? "notes-button checked": "notes-button")
+		})
+
+	}
+	eraseFieldHandler(){
+		const _this= this
+		const board = this.board.board
+		for (let i = 0; i < board.length; i++) {
+			for (let j = 0; j < board.length; j++) {
+				const node = document.getElementById(`${i},${j}`)
+				node.addEventListener("click", ()=>{
+					if(_this.isEraseInput){
+						node.setAttribute("placeholder", "")	
+						node.value=""	
+					}
+				})
+			}
+		}
+	}
 	display(){
 		this.initBoard()
 		this.displayBoardElements(this.board, "game")
@@ -185,6 +211,8 @@ class UI{
 		this.userInputHandler()
 		this.initValidateSolutionButton()
 		this.noteSwtichButtonHandler()
+		this.eraseButtonToggleHandler()
+		this.eraseFieldHandler()
 	}
 }
 
