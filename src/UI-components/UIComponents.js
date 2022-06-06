@@ -1,6 +1,6 @@
 
 const gridInputField = (attributes)=>{
-    const inputFieldNode = document.createElement("input")
+    const inputFieldNode = document.createElement("textarea")
     Object.keys(attributes).map(attribute=>{
         if (attribute === "className")
             inputFieldNode.setAttribute("class", attributes["className"])

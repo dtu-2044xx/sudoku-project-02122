@@ -4,6 +4,7 @@ const { gridInputField, gridTextField } = require("./UI-components/UIComponents"
 class UI{
 	constructor(board){
 		this.board = board
+		this.isNoteInput = false
 	}
 	initBoard() {
 		const board = this.board
@@ -15,8 +16,12 @@ class UI{
 				const tile = board.getBoard()[i][j]
 				if (tile.getIsTextfield())
 					rowWrapper.insertAdjacentElement("beforeend", gridInputField({
-						id:`${i},${j}`,
-						className: `grid-element ${this.getPositionClass(i, j)}`
+						placeholder:"",
+						id:`${i},${j}`, 
+						className: `grid-element ${this.getPositionClass(i, j)} input-element`,
+						cols:"1",
+						rows:"1"
+						// onChange: ()=>this.notesInputHandler()
 					}))
 					else
 					rowWrapper.insertAdjacentElement(
@@ -65,8 +70,8 @@ class UI{
 		for (let i = 0; i < board.length; i++) {
 			for (let j = 0; j < board.length; j++) {
 				const node = document.getElementById(`${i},${j}`)
-				if (node.nodeName === "INPUT"){
-					node.value = parseInt(board[i][j])
+				if (node.nodeName === "TEXTAREA"){
+					node.value = parseInt(board.board[i][j].getValue())
 					node.setAttribute("disabled", "true")
 				}
 			}
@@ -78,7 +83,7 @@ class UI{
 		saveGameBtn.addEventListener("click", ()=>{
 			let div = document.getElementById("grid-wrapper").childNodes;
 			for(let i = 0; i < div.length; i++){
-				if (div[i].nodeName == "INPUT"){
+				if (div[i].nodeName == "TEXTAREA"){
 					let column = i % (board.board.length + 1)
 					let row = Math.floor(i / (board.board.length + 1))
 					board.board[row][column].setUserValue(parseInt(div[i].value))
@@ -87,16 +92,22 @@ class UI{
 			writeBoardToFile(board)
 		})
 	}
-	initTileHTML() {
+	userInputHandler() {	
+		const _this = this
 		let size = this.board.board.length
 		for (let i = 0; i < size; i++) {
 			for (let j = 0; j < size; j++){
-				this.getTileHTML(i, j).addEventListener("input", function() {
-					let value = parseInt(this.value)
-					if (isNaN(value))
-						this.value = ""
-					else if (!(value > 0 && value < size + 1))
-						this.value = value.toString().substring(0,value.toString().length - 1)
+				const node = this.getTileHTML(i, j)
+				node.addEventListener("input", function(e) {
+					if (_this.isNoteInput)
+						_this.notesInputHandler(node, e.target.value, size)
+					else{
+						let value = parseInt(e.target.value)
+						if (isNaN(value))
+							this.value = ""
+						else if (!(value > 0 && value < size + 1))
+							this.value = value.toString().substring(0,value.toString().length - 1)
+					}
 				})
 			}
 		}
@@ -131,6 +142,13 @@ class UI{
 			}
 		})
 	}
+	notesInputHandler(node, userInput, size){
+		const value = node.getAttribute("placeholder")
+		if (value.length < size*2 -1 && !isNaN(parseInt(userInput)))
+			node.setAttribute("placeholder", `${value.trim()} ${userInput}`)
+		node.value=""
+	}
+
 	initValidateSolutionButton() {
 		let _this = this
 		let inputTiles = this.board.getInputTiles()
@@ -151,13 +169,22 @@ class UI{
 				alert("Congratulations!")
 		})
 	}
+	noteSwtichButtonHandler(){
+		const notesButton = document.getElementById("notes-btn")
+		notesButton.addEventListener("click", (e)=>{
+			this.isNoteInput = !this.isNoteInput
+			notesButton.setAttribute("class", this.isNoteInput ? "notes-button checked": "notes-button")
+		})
+
+	}
 	display(){
 		this.initBoard()
 		this.displayBoardElements(this.board, "game")
 		this.saveGameHandler()
 		this.initRandomHintButton()
-		this.initTileHTML()
+		this.userInputHandler()
 		this.initValidateSolutionButton()
+		this.noteSwtichButtonHandler()
 	}
 }
 
