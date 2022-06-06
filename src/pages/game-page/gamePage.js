@@ -17,7 +17,7 @@ const handleLoadGame =() =>{
 
 switch (gameCreationMode) {
     case "New Game":
-        board.generateBoard(sessionStorage.getItem('difficulty'));
+        board.generateBoard(sessionStorage.getItem('difficulty'), sessionStorage.getItem('boardSize'));
         break;
     case "Continue Game":
         handleContinueGame()
