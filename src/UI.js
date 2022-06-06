@@ -71,7 +71,7 @@ class UI{
 			for (let j = 0; j < board.length; j++) {
 				const node = document.getElementById(`${i},${j}`)
 				if (node.nodeName === "TEXTAREA"){
-					node.value = parseInt(board.board[i][j].getValue())
+					node.value = parseInt(board[i][j])
 					node.setAttribute("disabled", "true")
 				}
 			}
