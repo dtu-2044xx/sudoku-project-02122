@@ -374,36 +374,44 @@ class Board {
     }
     fillOneOptionTiles() {
         let didSomething = false
-        const board = this.board
+        // Go through each input tile
         let tiles = this.getInputTiles()
-        for (let i = 0; i < tiles.length; i++){
-            if (tiles[i].getCandidateList().length === 1){
+        for (let i = 0; i < tiles.length; i++) {
+            // Check if the tile only has one candidate
+            if (tiles[i].getCandidateList().length === 1) {
+                // Remove value from the list, set the tile's value and status to non-textfield
                 let value = tiles[i].getCandidateList().pop()
                 tiles[i].setValue(value)
                 tiles[i].setIsTextfield(false)
+                // The value is also removed from the tile's relatedtile's candidate lists
                 let relatedTiles = tiles[i].getRelatedTiles()
-                for (let j = 0; j < relatedTiles.length; j++){
+                for (let j = 0; j < relatedTiles.length; j++) {
                     relatedTiles[j].removeFromCandidateList(value)
                 }
                 didSomething = true
             }
         }
+        // Signals whether the method changed the board in any way.
         return didSomething
     }
     assignCandidateLists() {
+        // Go through each input tile
         const board = this.board
         let tiles = this.getInputTiles()
         for (let i = 0; i < tiles.length; i++){
             let relatedTiles = tiles[i].getRelatedTiles()
+            // Fill the potential candidate list with all of the possible values
             let candidateList = []
             for (let j = 0; j < board.length; j++)
                 candidateList.push(j + 1)
+            // Go through each of the tile's related tiles and remove their values from the candidate list
             for (let j = 0; j < relatedTiles.length; j++) {
                 let value = relatedTiles[j].getValue()
                 if (candidateList.includes(value)) {
                     candidateList.splice(candidateList.indexOf(value),1)
                 }
             }
+        // Assign the finished list to the tile
         tiles[i].setCandidateList(candidateList)
         }
     }
