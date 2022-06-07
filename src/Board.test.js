@@ -204,7 +204,7 @@ describe("Board", () => {
         }
         boardObj.setBoard(board);
         boardObj.generateRelatedTiles();
-        boardObj.bruteforce()
+        boardObj.bruteforce(1)
         var solution = 
         [
           [5, 3, 4, 6, 7, 8, 9, 1, 2],

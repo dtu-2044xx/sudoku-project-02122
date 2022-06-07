@@ -19,28 +19,75 @@ class Board {
         }
         this.generateRelatedTiles();
         this.randomValidBoard(size)
+        
+        let vBoard = Array.from(Array(size), _ => Array(size).fill(0))
+        let tBoard = Array.from(Array(size), _ => Array(size).fill(0))
 
+        for (let i = 0; i < size; i++) {
+            for (let j = 0; j < size; j++) { 
+                vBoard[i][j] = this.board[i][j].value
+                tBoard[i][j] = this.board[i][j].isTextfield
+            }
+        }
+        
         const difficulties = new Map();
         difficulties.set("hard", parseInt((17*size*size)/81))
         difficulties.set("medium", parseInt((25*size*size)/81))
         difficulties.set("easy", parseInt((30*size*size)/81))
     
+        const numbers = [...Array(size*size).keys()].sort((a, b) => 0.5 - Math.random());
+
+        let count = 0
         let numbersRemoved = 0;
-        let numbersToRemove = size*size-difficulties.get(difficulty);
-        while (numbersRemoved != numbersToRemove) {
-            for (let r = 0; r < size; r++) {
-                for (let c = 0; c < size; c++) {
-                    if (numbersRemoved === numbersToRemove) {
-                        break;
-                    } else if (Math.random() < 0.5 && this.board[r][c].getValue() != null) {
-                        this.board[r][c].setValue(null);
-                        this.board[r][c].setIsTextfield(true)
-                        numbersRemoved++;
+        let numbersToRemove = size*size-difficulties.get(difficulty); 
+
+        for(let i = 0; i < numbers.length; i++){
+
+            let r = Math.floor(numbers[i] / size)
+            let c = numbers[i] % size
+
+            this.board[r][c].setValue(0);
+            this.board[r][c].setIsTextfield(true)
+
+            this.solutions.splice(1)
+            this.bruteforce(2)
+            //this.solve()
+            if(this.solutions.length > 1){
+
+                console.log("More: ")
+                for (let i = 0; i < size; i++) {
+                    for (let j = 0; j < size; j++) { 
+                        this.board[i][j].value = vBoard[i][j]
+                        this.board[i][j].isTextfield = tBoard[i][j]
                     }
                 }
-                if (numbersRemoved === numbersToRemove) break;
+
+            } else{
+                console.log("One: ")
+                numbersRemoved++
+
+                vBoard[r][c] = 0
+                tBoard[r][c] = true
+                
+                for (let i = 0; i < size; i++) {
+                    for (let j = 0; j < size; j++) { 
+                        this.board[i][j].value = vBoard[i][j]
+                        this.board[i][j].isTextfield = tBoard[i][j]
+                    }
+                } 
             }
+            
+            console.log(numbers[i] + ": " + c +"," + r + " = " + this.board[r][c].value)
+
+            console.log("count: " + count++)
+
+            console.log(Object.assign({}, this.solutions));
+         
+            console.log("Numbers left: " + (size * size - numbersRemoved) + "/" + size*size)
+
+            if(numbersRemoved === numbersToRemove) break
         }
+
     }
     getInputTiles() {
         const board = this.board;
@@ -310,9 +357,8 @@ class Board {
         }
         return arr
     }
-    bruteforce() {
+    bruteforce(amountOfSolutionsToFind) {
         console.log("Solver: Starting bruteforce")
-        let amountOfSolutionsToFind = 1
         this.assignCandidateLists();
         let tiles = this.getInputTiles();
 
@@ -440,7 +486,7 @@ class Board {
 				continue
 			break
 		}
-		this.bruteforce()
+		this.bruteforce(1)
     }
 }
 exports.Board = Board;
