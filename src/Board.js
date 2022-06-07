@@ -112,7 +112,6 @@ class Board {
         return this.board[int]
     }
     getColumnTiles(int) {
-        // console.log(this.board[0][int])
         let arr = this.board[0][int].getColumnTiles()
         arr.push(this.board[0][int])
         return arr
@@ -120,7 +119,6 @@ class Board {
     getBoxTiles(int) {
         let a = Math.floor((Math.sqrt(this.board.length) * int) / this.board.length) * Math.sqrt(this.board.length)
         let b = (Math.sqrt(this.board.length) * int) % this.board.length
-        // console.log(this.board[a][b])
         let arr = this.board[a][b].getBoxTiles()
         arr.push(this.board[a][b])
         return arr
@@ -147,22 +145,7 @@ class Board {
                         }
                     }
                     if (amount === 1) {
-                        // let list60 = ""
-                        // let list70 = ""
-                        // for (let q = 0; q < 9; q++) {
-                        //     let can60 = this.board[6][0].getCandidateList()[q]
-                        //     list60 += can60 === undefined ? "" : can60 + ", "
-                        //     let can70 = this.board[7][0].getCandidateList()[q]
-                        //     list70 += can70 === undefined ? "" : can70 + ", "
-                        // }
-                        // console.log("6,0 " + list60)
-                        // console.log("7,0: " + list70)
-                        // console.log("-------------")
-                        // console.log("r, c: " + tiles[tileIndexWithCandidate].getRow() + ", " + tiles[tileIndexWithCandidate].getColumn())
-                        // console.log("Candi: " + candidate + ", index: " + rowColumnBoxIndex + ", z: " + z)
-                        // console.log("-------------")
                         tiles[tileIndexWithCandidate].setValue(candidate)
-                        // this.assignCandidateLists()
                         tiles[tileIndexWithCandidate].setCandidateList([])
                         tiles[tileIndexWithCandidate].removeCandidateFromRelatedTiles(candidate)
                         tiles[tileIndexWithCandidate].setIsTextfield(false)
@@ -171,14 +154,13 @@ class Board {
                 }
             }
         }
-        // console.log(this.board)
-        console.log("Solver: Found hidden singles: " + didSomething)
+        console.log("Solver: Found hidden singles = " + didSomething)
         return didSomething
     }
     nakedCandidates(int) {
+        // I don't think nakedCandidates(3) can find (12) (23) (13)
         console.log("Solver: Finding naked candidates (" + int + ")")
         let didSomething = false
-        const board = this.board
         let tiles = this.getInputTiles()
         for (let i = 0; i < tiles.length; i++){
             if (tiles[i].getCandidateList().length === int){
@@ -223,15 +205,12 @@ class Board {
                             tile[int - 2] = relatedTiles[j]
                             found[int - 2] = true
                         }
-
-                        if (found[int - 2]) {
-                            for (let k = 0; k < relatedTiles.length; k++) {
-                                let currentTile = relatedTiles[k]
-                                if (!tile.includes(currentTile)) {
-                                    for (let l = 0; l < tiles[i].getCandidateList().length; l++)
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l]))
-                                            didSomething = true
-                                }
+                        for (let k = 0; k < relatedTiles.length; k++) {
+                            let currentTile = relatedTiles[k]
+                            if (!tile.includes(currentTile)) {
+                                for (let l = 0; l < tiles[i].getCandidateList().length; l++)
+                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l]))
+                                        didSomething = true
                             }
                         }
                     }
@@ -450,10 +429,6 @@ class Board {
                 tiles[i].setIsTextfield(false)
                 // The value is also removed from the tile's relatedtile's candidate lists
                 tiles[i].removeCandidateFromRelatedTiles(value)
-                // let relatedTiles = tiles[i].getRelatedTiles()
-                // for (let j = 0; j < relatedTiles.length; j++) {
-                //     relatedTiles[j].removeFromCandidateList(value)
-                // }
                 didSomething = true
             }
         }
@@ -491,21 +466,6 @@ class Board {
         return this.solutions;
     }
     solve() {
-        // console.log("r,c" + this.board[7][0].getRow() + "," + this.board[7][0].getColumn())
-        // console.log("relatedTiles: ")
-        // console.log(this.board[7][0].getRelatedTiles())
-        // this.hiddenSingles()
-        // console.log(this.board)
-        // console.log(this.boardValueToArray())
-        // this.bruteforce()
-        // console.log(this.solutions)
-        // this.assignCandidateLists()
-        // console.log(this.getRowTiles(6))
-        // console.log(this.getColumnTiles(6))
-        // console.log(this.getBoxTiles(6))
-        // this.hiddenSingles()
-        // console.log(this.board)
-        // console.log(this.boardValueToArray())
         this.assignCandidateLists()
 		while (true) {
 			if (this.fillOneOptionTiles()) 
