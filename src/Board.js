@@ -222,13 +222,14 @@ class Board {
         }
 
         // Find four tiles that form a rectangle that share a candidate
+        let size = this.board.length
         let rowRectangles = []
         let colRectangles = []
 
         if (rowPairs.length > 0) {
             for (const pair of rowPairs) {
                 const [row, col1, col2, candidate] = pair
-                for (let i=1; row+i<9; i++) {
+                for (let i=1; row+i<size; i++) {
                     let comparison = rowPairs.filter(pair => pair[0]==(row+i) && pair[1]==col1 && pair[2]==col2 && pair[3]==candidate)
                     if (comparison.length > 0) {
                         rowRectangles.push([row+i].concat(pair))
@@ -241,7 +242,7 @@ class Board {
         if (colPairs.length > 0) {
             for (const pair of colPairs) {
                 const [col, row1, row2, candidate] = pair
-                for (let i=1; col+i<9; i++) {
+                for (let i=1; col+i<size; i++) {
                     let comparison = colPairs.filter(pair => pair[0]==(col+i) && pair[1]==row1 && pair[2]==row2 && pair[3]==candidate)
                     if (comparison.length > 0) {
                         colRectangles.push([col+i].concat(pair))
