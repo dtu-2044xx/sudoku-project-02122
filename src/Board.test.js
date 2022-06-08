@@ -660,4 +660,44 @@ describe("Board", () => {
         expect(boardObj.getBoard()[8][3].getCandidateList()).toEqual(expect.arrayContaining([3,4,5,6,8]))
         expect(boardObj.getBoard()[8][8].getCandidateList()).toEqual(expect.arrayContaining([3,6,8]))
     })
+    it("pointingRemoval() should remove numbers from candidateLists according to the strategy", () => {
+        const boardObj = new Board();
+        let board =
+        [
+            [0, 3, 2, 0, 0, 6, 1, 0, 0],
+            [4, 1, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 9, 0, 1, 0, 0, 0],
+            [5, 0, 0, 0, 9, 0, 0, 0, 4],
+            [0, 6, 0, 0, 0, 0, 0, 7, 1],
+            [3, 0, 0, 0, 2, 0, 0, 0, 5],
+            [0, 0, 0, 5, 0, 8, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 5, 1, 9],
+            [0, 5, 7, 0, 0, 9, 8, 6, 0]
+        ]
+     
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c < board.length; c++){
+                if(board[r][c] === 0 ){
+                    board[r][c] = new Tile(r, c, 0, "", true, board.length)
+                } else {
+                    board[r][c] = new Tile(r, c, board[r][c], "", false, board.length) 
+                }
+            }
+        }
+
+        boardObj.setBoard(board)
+       
+        boardObj.assignCandidateLists()
+        expect(boardObj.getBoard()[1][6].getCandidateList()).toEqual(expect.arrayContaining([2,3,6,7,9]))
+        expect(boardObj.getBoard()[1][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,5,8,9]))
+        expect(boardObj.getBoard()[1][8].getCandidateList()).toEqual(expect.arrayContaining([2,3,6,7,8]))
+        expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,5,8,9]))
+        expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5,8]))
+        boardObj.pointingRemoval()
+        expect(boardObj.getBoard()[1][6].getCandidateList()).toEqual(expect.arrayContaining([3,7,9]))
+        expect(boardObj.getBoard()[1][7].getCandidateList()).toEqual(expect.arrayContaining([3,5,9]))
+        expect(boardObj.getBoard()[1][8].getCandidateList()).toEqual(expect.arrayContaining([3,6,7,8]))
+        expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,5,9]))
+        expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5]))
+    })
 });

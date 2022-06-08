@@ -460,6 +460,106 @@ class Board {
         }
         console.log("Solver: Assigned candidates")
     }
+    pointingRemoval() {
+        console.log("Solver: Pointing removal start")
+        let didSomething = false
+        let tiles = this.getInputTiles()
+        let size = this.board.length
+        let boxes = []
+        let deleteCandidateRows = []
+        let deleteCandidateCols = []
+
+        // Fill boxes array with each box' tiles
+        for (const tile of tiles) {
+            let skipTile = false
+            let box = tile.getBoxTiles()
+            box.push(tile)
+
+            if (boxes.length == 0) {
+                boxes.push(box)
+            } else {
+                for (let boxI=0; boxI<boxes.length; boxI++) {
+                    if (boxes[boxI].includes(tile)) {
+                        skipTile = true
+                        break
+                    }
+                }
+                if (!skipTile) boxes.push(box)
+                else continue
+            }
+        }
+        // For every box
+        for (let boxI=0; boxI<boxes.length; boxI++) {
+            // For every candidate
+            for (const candidate of Array.from(Array(size).keys()).map(x => ++x)) {
+                // Same row pairs
+                let rowPartner = null
+                for (const tile of boxes[boxI]) {
+                    if (tile.getCandidateList().length == 0) continue
+                    if (rowPartner == null && tile.getCandidateList().includes(candidate)) {
+                        rowPartner = tile
+                    }
+                    if (rowPartner != null && tile.getCandidateList().includes(candidate) && tile.getRow() != rowPartner.getRow()) {
+                       //console.log(structuredClone(boxI), structuredClone(tile), structuredClone(rowPartner), structuredClone(candidate))
+                        rowPartner = null
+                        break
+                    }   
+                }
+                if (rowPartner != null) {
+                    deleteCandidateRows.push([candidate, rowPartner])
+                }
+
+                // Same column pairs
+                let colPartner = null
+                for (const tile of boxes[boxI]) {
+                    if (tile.getCandidateList().length == 0) continue
+                    if (colPartner == null && tile.getCandidateList().includes(candidate)) {
+                        colPartner = tile
+                    }
+                    if (colPartner != null && tile.getCandidateList().includes(candidate) && tile.getColumn() != colPartner.getColumn()) {
+                        //console.log(structuredClone(boxI), structuredClone(tile), structuredClone(colPartner), structuredClone(candidate))
+                        colPartner = null
+                        break
+                    }   
+                }
+                if (colPartner != null) {
+                    deleteCandidateCols.push([candidate, colPartner])
+                }
+            }
+        }
+        // Remove candidates
+        if (deleteCandidateRows.length > 0) {
+            for (const toDelete of deleteCandidateRows) {
+                let candidate = toDelete[0]
+                let referenceTile =  toDelete[1]
+                let box = referenceTile.getBoxTiles()
+                let row = referenceTile.getRowTiles()
+                for (const tile of row) {
+                    if (!(box.includes(tile))) {
+                        if (tile.removeFromCandidateList(candidate)) didSomething = true
+                    }
+                }
+            }
+        }
+        if (deleteCandidateCols.length > 0) {
+            for (const toDelete of deleteCandidateCols) {
+                let candidate = toDelete[0]
+                let referenceTile =  toDelete[1]
+                let box = referenceTile.getBoxTiles()
+                let col = referenceTile.getColumnTiles()
+                for (const tile of col) {
+                    if (!(box.includes(tile))) {
+                        if (tile.removeFromCandidateList(candidate)) didSomething = true
+                    }
+                }
+            }
+        }
+        //console.log(deleteCandidateRows)
+        //console.log(deleteCandidateCols)
+        //console.log(structuredClone(tiles))
+        console.log("Solver: Pointing removal end = ", didSomething)
+        return didSomething
+    }
     getBoard(){
         return this.board;
     }
@@ -468,10 +568,12 @@ class Board {
     }
     solve() {
         this.assignCandidateLists()
-		while (true) {
+        while (true) {
 			if (this.fillOneOptionTiles()) 
 				continue
             if (this.hiddenSingles())
+                continue
+            if (this.pointingRemoval())
                 continue
 			let shouldContinue = false
 			for (let i = 2; i <= this.board.length / 2; i++) {
