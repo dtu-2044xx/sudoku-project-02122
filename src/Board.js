@@ -420,7 +420,7 @@ class Board {
         console.log("Solver: Pointing removal start")
         let didSomething = false
         let tiles = this.getInputTiles()
-        let size = Math.sqrt(this.board.length)
+        let size = this.board.length
         let boxes = []
         let deleteCandidateRows = []
         let deleteCandidateCols = []
@@ -456,6 +456,7 @@ class Board {
                         rowPartner = tile
                     }
                     if (rowPartner != null && tile.getCandidateList().includes(candidate) && tile.getRow() != rowPartner.getRow()) {
+                       //console.log(structuredClone(boxI), structuredClone(tile), structuredClone(rowPartner), structuredClone(candidate))
                         rowPartner = null
                         break
                     }   
@@ -509,6 +510,8 @@ class Board {
                 }
             }
         }
+        //console.log(deleteCandidateRows)
+        //console.log(deleteCandidateCols)
         console.log("Solver: Pointing removal end = ", didSomething)
         return didSomething
     }
