@@ -154,7 +154,7 @@ class Board {
                 }
             }
         }
-        console.log("Solver: Found hidden singles = " + didSomething)
+        console.log("Solver: Found hidden singles = ", didSomething)
         return didSomething
     }
     nakedCandidates(int) {
