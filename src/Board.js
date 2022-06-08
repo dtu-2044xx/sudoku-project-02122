@@ -512,6 +512,7 @@ class Board {
         }
         //console.log(deleteCandidateRows)
         //console.log(deleteCandidateCols)
+        //console.log(structuredClone(tiles))
         console.log("Solver: Pointing removal end = ", didSomething)
         return didSomething
     }
