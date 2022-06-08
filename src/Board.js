@@ -372,12 +372,16 @@ class Board {
         while (true) {
             if (i === -1) break;
             if (i === tiles.length)  {i--; continue}
+            let shouldContinue = false
             do {
                 if (!tiles[i].increaseValue()) {
-                    i -= 2;
+                    i--;
+                    shouldContinue = true
                     break;
                 }
             } while (!tiles[i].validValue());
+            if (shouldContinue)
+                continue
             if (this.checkBoard()) {
                 if (!this.isArrayInSolutions(this.boardValueToArray())){ 
                     this.solutions.push(this.boardValueToArray()); 
