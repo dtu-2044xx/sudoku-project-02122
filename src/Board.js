@@ -382,7 +382,15 @@ class Board {
             } while (!tiles[i].validValue());
             if (shouldContinue)
                 continue
-            if (this.checkBoard()) {
+            let validBoard = true // new bruteforce until line with "old bruteforce"
+            for (let j = i + 1; j < tiles.length; j++) {
+                if (tiles[j].getValue() === null) {
+                    validBoard = false
+                    break
+                }
+            }
+            if (validBoard) {
+            // if (this.checkBoard()) { // old bruteforce
                 if (!this.isArrayInSolutions(this.boardValueToArray())){ 
                     this.solutions.push(this.boardValueToArray()); 
                     if (this.solutions.length === amountOfSolutionsToFind)
