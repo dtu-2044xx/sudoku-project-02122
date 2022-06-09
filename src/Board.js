@@ -220,7 +220,7 @@ class Board {
         console.log("Solver: Found naked candidates (" + int + ") = ", didSomething)
         return didSomething
     }
-    xWing() {
+    xWing(hint) {
         console.log("Solver: Finding X-Wings")
         let didSomething = false
         let rowPairs = []
@@ -278,6 +278,9 @@ class Board {
                 for (let i=1; row+i<size; i++) {
                     let comparison = rowPairs.filter(pair => pair[0]==(row+i) && pair[1]==col1 && pair[2]==col2 && pair[3]==candidate)
                     if (comparison.length > 0) {
+                        let colTiles = this.getColumnTiles(col1)
+                        console.log(structuredClone(row))
+                        if ((colTiles.filter(tile => tile.getCandidateList().includes(candidate) && !(tile.getRow() != row || tile.getRow() != (row+i))).length>0))
                         rowRectangles.push([row+i].concat(pair))
                        // break
                     }
@@ -298,8 +301,9 @@ class Board {
                // if (colRectangles.length > 0) break
             }
         }
-
-        if (rowRectangles.length > 0) {
+        console.log(rowRectangles)
+        // Delete relevant candidates
+        if (!hint && rowRectangles.length > 0) {
             for (const rectangle of rowRectangles) {
                 let col1 = rectangle[2]
                 let col2 = rectangle[3]
@@ -313,7 +317,7 @@ class Board {
 
             }
         }
-        if (colRectangles.length > 0) {
+        if (!hint && colRectangles.length > 0) {
             for (const rectangle of colRectangles) {
                 let row1 = rectangle[2]
                 let row2 = rectangle[3]
@@ -327,6 +331,19 @@ class Board {
 
             }
         }
+
+        if (hint) {
+            let msg = ""
+            if (rowRectangles.length > 0) {
+                msg = ("rows: " + rowRectangles[0][0] + " and " + rowRectangles[0][1] + ". You can use the x-wing strategy with the candidate: " + rowRectangles[0][4])
+            } else if (colRectangles.length > 0) {
+                msg = ("rows: " + colRectangles[0][0] + " and " + colRectangles[0][1] + ". You can use the x-wing strategy with the candidate: " + colRectangles[0][4])
+            } else {
+                return ""
+            }
+            return ("Try and look at the following " + msg)
+        }
+
         console.log("Solver: Found X-Wings = ", didSomething)
         return didSomething
     }
@@ -526,7 +543,7 @@ class Board {
         }
         console.log("Solver: Assigned candidates")
     }
-    pointingRemoval() {
+    pointingRemoval(hint) {
         console.log("Solver: Pointing removal start")
         let didSomething = false
         let tiles = this.getInputTiles()
@@ -594,7 +611,7 @@ class Board {
             }
         }
         // Remove candidates
-        if (deleteCandidateRows.length > 0) {
+        if (!hint && deleteCandidateRows.length > 0) {
             for (const toDelete of deleteCandidateRows) {
                 let candidate = toDelete[0]
                 let referenceTile =  toDelete[1]
@@ -607,7 +624,7 @@ class Board {
                 }
             }
         }
-        if (deleteCandidateCols.length > 0) {
+        if (!hint && deleteCandidateCols.length > 0) {
             for (const toDelete of deleteCandidateCols) {
                 let candidate = toDelete[0]
                 let referenceTile =  toDelete[1]
@@ -619,6 +636,18 @@ class Board {
                     }
                 }
             }
+        }
+        console.log(hint)
+        if (hint) {
+            let msg = ""
+            if (deleteCandidateRows.length > 0) {
+                msg = (deleteCandidateRows[0][1].getColumn() + "," + deleteCandidateRows[0][1].getRow() + ") and use pointing pairs with the candidate " + deleteCandidateRows[0][0])
+            } else if (deleteCandidateCols.length > 0) {
+                msg = (deleteCandidateCols[0][1].getColumn() + "," + deleteCandidateCols[0][1].getRow() + ") and use pointing pairs with the candidate " + deleteCandidateCols[0][0])
+            } else {
+                return ""
+            }
+            return ("Try looking at the tile at (" + msg)
         }
         //console.log(deleteCandidateRows)
         //console.log(deleteCandidateCols)
@@ -634,7 +663,8 @@ class Board {
     }
     solve() {
         this.assignCandidateLists()
-        while (true) {
+        this.xWing()
+        while (false) {
 			if (this.fillOneOptionTiles()) 
 				continue
             if (this.hiddenSingles())

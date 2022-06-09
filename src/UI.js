@@ -121,6 +121,11 @@ class UI{
 		const board = this.board
 		let _this = this
 		document.getElementById("random-hint-button").addEventListener("click", function() {
+			var p = document.createElement('p')
+			_this.board.assignCandidateLists()
+			p.innerHTML = _this.board.xWing(true)
+			document.getElementById("page").appendChild(p)
+			/*
 			if (_this.board.solutions.length === 0) _this.board.bruteforce()
 			let inputTiles = board.getInputTiles()
 			while(true){
@@ -140,7 +145,7 @@ class UI{
 				} else {
 					inputTiles.splice(index, 1)
 				}
-			}
+			}*/
 		})
 	}
 	notesInputHandler(node, userInput, size){
