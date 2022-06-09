@@ -283,9 +283,78 @@ describe("Board", () => {
         expect(board.getBoard()[1][0].getValue()).toBe(4)
         expect(board.getBoard()[8][0].getValue()).toBe(9)
     })
+    it("hiddenSingles() should set values according to the strategy", () => {
+        const board = new Board()
+        let boardNumbers = [
+            [2, 0, 0, 0, 7, 0, 0, 3, 8],
+            [0, 0, 0, 0, 0, 6, 0, 7, 0],
+            [3, 0, 0, 0, 4, 0, 6, 0, 0],
+            [0, 0, 8, 0, 2, 0, 7, 0, 0],
+            [1, 0, 0, 0, 0, 0, 0, 0, 6],
+            [0, 0, 7, 0, 3, 0, 4, 0, 0],
+            [0, 0, 4, 0, 8, 0, 0, 0, 9],
+            [0, 6, 0, 4, 0, 0, 0, 0, 0],
+            [9, 1, 0, 0, 6, 0, 0, 0, 2]
+        ]
+        for (let r = 0; r < boardNumbers.length; r++) {
+            for (let c = 0; c < boardNumbers.length; c++) {
+                if (boardNumbers[r][c] == 0)
+                    boardNumbers[r][c] = new Tile(r, c, null, "", true, boardNumbers.length)
+                else if (boardNumbers[r][c] != 0)
+                    boardNumbers[r][c] = new Tile(r, c, boardNumbers[r][c], "", false, boardNumbers.length)
+            }
+        }
+        board.setBoard(boardNumbers)
+        board.generateRelatedTiles()
+        board.assignCandidateLists()
+        const b = board.getBoard()
+        let t = null; let tc = null
+
+        // tiles [r,c] = [0,0], [1,0] (shouldn't change a value and should remove candidates)
+        t = b[0][0];tc = t.getCandidateList()
+        expect(t.value).toBe(2);expect(tc.length).toBe(0)
+        t = b[1][0];tc = t.getCandidateList()
+        expect(t.value).toBe(null);expect(tc.length).toBe(3);expect(tc.includes(4)).toBeTruthy()
+
+        // tiles [r,c] = [0,1], [0,2] (by row (z === 0))
+        t = b[0][1];tc = t.getCandidateList()
+        expect(t.value).toBe(null);expect(tc.length).toBe(3)
+        t = b[0][2];tc = t.getCandidateList()
+        expect(t.value).toBe(null);expect(tc.length).toBe(4)
+
+        // tiles [r,c] = [8,7] (by column (z === 1))
+        t = b[8][7];tc = t.getCandidateList()
+        expect(t.value).toBe(null);expect(tc.length).toBe(3)
+
+        // tiles [r,c] = [7,0] (by box (z === 2))
+        t = b[7][0];tc = t.getCandidateList()
+        expect(t.value).toBe(null);expect(tc.length).toBe(3)
+
+        board.hiddenSingles()
+
+        // tiles [r,c] = [0,0], [1,0] (shouldn't change a value and should remove candidates)
+        t = b[0][0];tc = t.getCandidateList()
+        expect(t.value).toBe(2);expect(tc.length).toBe(0)
+        t = b[1][0];tc = t.getCandidateList()
+        expect(t.value).toBe(null);expect(tc.length).toBe(1);expect(tc.includes(5)).toBeTruthy();expect(tc.includes(4)).toBeFalsy()
+
+        // tiles [r,c] = [0,1], [0,2] (by row (z === 0))
+        t = b[0][1];tc = t.getCandidateList()
+        expect(t.value).toBe(4);expect(tc.length).toBe(0)
+        t = b[0][2];tc = t.getCandidateList()
+        expect(t.value).toBe(6);expect(tc.length).toBe(0)
+
+        // tiles [r,c] = [8,7] (by column (z === 1))
+        t = b[8][7];tc = t.getCandidateList()
+        expect(t.value).toBe(4);expect(tc.length).toBe(0)
+
+        // tiles [r,c] = [7,0] (by box (z === 2))
+        t = b[7][0];tc = t.getCandidateList()
+        expect(t.value).toBe(8);expect(tc.length).toBe(0)
+    })
     it("nakedCandidatesPair() should remove numbers from candidateLists according to the strategy", () => {
         const board = new Board()
-        var boardNumbers = [
+        let boardNumbers = [
             [4, 0, 0, 0, 0, 0, 9, 3, 8],
             [0, 3, 2, 0, 9, 4, 1, 0, 0],
             [0, 9, 5, 3, 0, 0, 2, 4, 0],
@@ -629,5 +698,45 @@ describe("Board", () => {
         expect(boardObj.getBoard()[4][8].getCandidateList()).toEqual(expect.arrayContaining([3,8]))
         expect(boardObj.getBoard()[8][3].getCandidateList()).toEqual(expect.arrayContaining([3,4,5,6,8]))
         expect(boardObj.getBoard()[8][8].getCandidateList()).toEqual(expect.arrayContaining([3,6,8]))
+    })
+    it("pointingRemoval() should remove numbers from candidateLists according to the strategy", () => {
+        const boardObj = new Board();
+        let board =
+        [
+            [0, 3, 2, 0, 0, 6, 1, 0, 0],
+            [4, 1, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 9, 0, 1, 0, 0, 0],
+            [5, 0, 0, 0, 9, 0, 0, 0, 4],
+            [0, 6, 0, 0, 0, 0, 0, 7, 1],
+            [3, 0, 0, 0, 2, 0, 0, 0, 5],
+            [0, 0, 0, 5, 0, 8, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 5, 1, 9],
+            [0, 5, 7, 0, 0, 9, 8, 6, 0]
+        ]
+     
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c < board.length; c++){
+                if(board[r][c] === 0 ){
+                    board[r][c] = new Tile(r, c, 0, "", true, board.length)
+                } else {
+                    board[r][c] = new Tile(r, c, board[r][c], "", false, board.length) 
+                }
+            }
+        }
+
+        boardObj.setBoard(board)
+       
+        boardObj.assignCandidateLists()
+        expect(boardObj.getBoard()[1][6].getCandidateList()).toEqual(expect.arrayContaining([2,3,6,7,9]))
+        expect(boardObj.getBoard()[1][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,5,8,9]))
+        expect(boardObj.getBoard()[1][8].getCandidateList()).toEqual(expect.arrayContaining([2,3,6,7,8]))
+        expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,5,8,9]))
+        expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5,8]))
+        boardObj.pointingRemoval()
+        expect(boardObj.getBoard()[1][6].getCandidateList()).toEqual(expect.arrayContaining([3,7,9]))
+        expect(boardObj.getBoard()[1][7].getCandidateList()).toEqual(expect.arrayContaining([3,5,9]))
+        expect(boardObj.getBoard()[1][8].getCandidateList()).toEqual(expect.arrayContaining([3,6,7,8]))
+        expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,5,9]))
+        expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5]))
     })
 });

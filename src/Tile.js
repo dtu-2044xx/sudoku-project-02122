@@ -117,5 +117,10 @@ class Tile {
 	setValue(value) {
 	    this.value = value;
 	}
+	removeCandidateFromRelatedTiles(value) {
+		let relatedTiles = this.getRelatedTiles()
+		for (let i = 0; i < relatedTiles.length; i++)
+			relatedTiles[i].removeFromCandidateList(value)
+	}
 }
 exports.Tile = Tile;
