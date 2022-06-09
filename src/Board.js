@@ -442,7 +442,8 @@ class Board {
         return line.filter(tile=> tile.getCandidateList().includes(num) && tile.getIsTextfield())
 
     }
-    async boxLineReduction(){
+    boxLineReduction(){
+        console.log("Solver: Box/line reduction start")
         const board = this.board
         let didSomething = false
         for (let i =0; i<this.board.length; i++){
@@ -639,6 +640,8 @@ class Board {
             if (this.hiddenSingles())
                 continue
             if (this.pointingRemoval())
+                continue
+            if (this.boxLineReduction())
                 continue
 			let shouldContinue = false
 			for (let i = 2; i <= this.board.length / 2; i++) {
