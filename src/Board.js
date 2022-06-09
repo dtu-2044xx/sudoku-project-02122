@@ -369,6 +369,59 @@ class Board {
             i++
         }
     }
+    duplicateCanidates(line){
+        const lineCandidateLists = line.map(tile => 
+              tile.getCandidateList()
+        ).flat();
+        return this.findDuplicates(lineCandidateLists)
+
+    }
+    findDuplicates = (arr) => {
+       return [...new Set(arr.filter((item, index) => index !== arr.indexOf(item)))]
+    }
+    getTilesInLineWithDuplicates(line,num){
+        return line.filter(tile=> tile.getCandidateList().includes(num) && tile.getIsTextfield())
+
+    }
+    async boxLineReduction(){
+        const board = this.board
+        let didSomething = false
+        for (let i =0; i<this.board.length; i++){
+            const row = this.board[i]
+            const column = board.map(_row =>_row[i])
+            didSomething = this.lineReduction(row, "row") || this.lineReduction(column, "column")
+        }
+        return didSomething
+    }
+    reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType){
+        const isInSameLine = lineType === "column" ? lineTile.isInSameColumn(boxTile) : lineTile.isInSameRow(boxTile)
+        return lineTile.getColumn() !== boxTile.getColumn() && lineTile.getRow() !== boxTile.getRow() && !isInSameLine && lineTile.isInSameBox(boxTile) && boxTile.getCandidateList().includes(dup) &&  !this.candidateHasDuplicatesOutsideBox(lineTile, lineArr)
+    }
+    lineReduction(line, lineType){
+        let didSomething = false
+        const duplicates = this.duplicateCanidates(line)
+        duplicates.map(dup=>{
+            const lineArr = this.getTilesInLineWithDuplicates(line,dup)
+            lineArr.map(lineTile =>{
+                lineTile.getBoxTiles().map(boxTile =>{
+                    if (this.reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType)) {
+                        boxTile.removeFromCandidateList(dup)
+                        didSomething = true
+                    }
+                })
+            })
+
+        })
+        return didSomething
+    }
+
+    candidateHasDuplicatesOutsideBox(tile, line){
+        let hasDuplicates = false
+        line.map(item=>{
+            if (!tile.isInSameBox(item)) hasDuplicates = true
+        })
+        return hasDuplicates
+    }
     fillOneOptionTiles() {
         console.log("Solver: Finding single-candidates")
         let didSomething = false
