@@ -4,6 +4,7 @@ const { gridInputField, gridTextField } = require("./UI-components/UIComponents"
 class UI{
 	constructor(board){
 		this.board = board
+		this.previouslyValidBoardValues = board.boardValueToArray()
 		this.isNoteInput = false
 		this.isEraseInput = false
 	}
@@ -116,6 +117,95 @@ class UI{
 	getTileHTML(row, column) {
 		return document.getElementById("" + row + "," + column)
 	}
+	bruteforceWithUserValues() {
+		let inputTiles = this.board.getInputTiles()
+		for (let i = 0; i < inputTiles.length; i++) {
+			let tile = inputTiles[i]
+			tile.setValue(this.getTileHTML(tile.getRow(), tile.getColumn()).value)
+		}
+		let originalSolutions = this.board.solutions // does this work or will it be set empty as well?
+		this.board.solutions = []
+		// let result = this.board.isValid()
+		// if (!result[0])
+
+		this.board.assignCandidateLists()
+		this.board.solve()
+		if (this.board.solutions.length < 1) {
+			for (let i = 0; i < this.board.board.length; i++) {
+				for (let j = 0; j < this.board.board.length; j++) {
+					this.board.board[i][j].setValue(this.previouslyValidBoardValues[i][j])
+				}
+			}
+			this.board.assignCandidateLists()
+			this.board.solutions = originalSolutions
+			alert("The current board doesn't have any solutions.")
+		} else {
+			
+		}
+	}
+	validateBoard() {
+		let inputTiles = this.board.getInputTiles()
+		for (let i = 0; i < inputTiles.length; i++) {
+			let tile = inputTiles[i]
+			let tileHTML = this.getTileHTML(tile.getRow(), tile.getColumn())
+			if (tileHTML.value != "") {
+				tile.setValue(parseInt(tileHTML.value))
+			}
+		}
+		console.log(this.board.boardValueToArray())
+		// let originalSolutions = this.board.solutions // does this work or will it be set empty as well?
+		this.board.solutions = []
+		// let result = this.board.isValid()
+		if (this.board.initialBoardValidation()) {
+			console.log("initialBoardValitaton = true")
+			this.board.assignCandidateLists()
+			this.board.solve()
+		} else {
+			console.log("initalBoardValidation = false")
+			console.log(this.previouslyValidBoardValues)
+		}
+		if (this.board.solutions.length < 1) {
+			for (let i = 0; i < this.board.board.length; i++) {
+				for (let j = 0; j < this.board.board.length; j++) {
+					if (this.previouslyValidBoardValues[i][j] === null) {
+						this.board.board[i][j].setValue(null)
+						this.board.board[i][j].setIsTextfield(true)
+					}
+				}
+			}
+			// this.board.board = this.previouslyValidBoardValues
+			console.log(this.board.boardValueToArray())
+			this.board.assignCandidateLists()
+			// this.board.solutions = originalSolutions
+			alert("The current board doesn't have any solutions.")
+		} else {
+			console.log(inputTiles.length)
+			let isDone = true
+			for (let i = 0; i < inputTiles.length; i++) {
+				console.log(i)
+				let tile = inputTiles[i]
+				let tileHTML = this.getTileHTML(tile.getRow(), tile.getColumn())
+				if (tileHTML.value == "") {
+					tileHTML.disabled = false
+					tile.setValue(null)
+					tile.setIsTextfield(true)
+					isDone = false
+				
+				} else {
+					// console.log(tileHTML.value)
+					tile.setIsTextfield(false)
+					tileHTML.disabled = true
+				}
+			}
+			this.previouslyValidBoardValues = this.board.boardValueToArray()
+			console.log(this.previouslyValidBoardValues)
+			if (isDone)
+				alert("Congratulations!")
+			else
+				alert("Not done, but board is correct so far")
+		}
+		console.log("Exiting method")
+	}
 	initRandomHintButton() {
 		// it should give a hint that fits the user's solution. Not the first, random solution
 		const board = this.board
@@ -152,23 +242,24 @@ class UI{
 
 	initValidateSolutionButton() {
 		let _this = this
-		let inputTiles = this.board.getInputTiles()
-		document.getElementById("validate-solution-button").addEventListener("click", function() {
-			if (_this.board.solutions.length === 0) _this.board.bruteforce()
-			let isDone = true
-			for (let i = 0; i < inputTiles.length; i++){
-				let tile =  _this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn())
-				if (tile.value == _this.board.solutions[0][inputTiles[i].getRow()][inputTiles[i].getColumn()]) {
-					inputTiles[i].setIsTextfield(false)
-					tile.disabled = true
-				}
-				else {
-					isDone = false
-				}
-			}
-			if (isDone)
-				alert("Congratulations!")
-		})
+		// let inputTiles = this.board.getInputTiles()
+		// document.getElementById("validate-solution-button").addEventListener("click", function() {
+		// 	if (_this.board.solutions.length === 0) _this.board.bruteforce()
+		// 	let isDone = true
+		// 	for (let i = 0; i < inputTiles.length; i++){
+		// 		let tile =  _this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn())
+		// 		if (tile.value == _this.board.solutions[0][inputTiles[i].getRow()][inputTiles[i].getColumn()]) {
+		// 			inputTiles[i].setIsTextfield(false)
+		// 			tile.disabled = true
+		// 		}
+		// 		else {
+		// 			isDone = false
+		// 		}
+		// 	}
+		// 	if (isDone)
+		// 		alert("Congratulations!")
+		// })
+		document.getElementById("validate-solution-button").addEventListener("click", function() {_this.validateBoard()})
 	}
 	noteSwtichButtonHandler(){
 		const notesButton = document.getElementById("notes-btn")
