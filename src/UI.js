@@ -109,6 +109,22 @@ class UI{
 						else if (!(value > 0 && value < size + 1))
 							this.value = value.toString().substring(0,value.toString().length - 1)
 					}
+					let newValue = parseInt(this.value)
+					let row = this.id.substring(0,this.id.indexOf(","))
+					let column = this.id.substring(this.id.indexOf(",") + 1, this.id.substring.length + 1)
+					console.log("r,c: " + row + "," + column)
+					let tile = _this.board.board[row][column]
+					if (isNaN(newValue)) {
+						tile.setValue(null)
+						_this.board.assignCandidateLists()
+						tile.setIsTextfield(true)
+					} else {
+						tile.setValue(newValue)
+						tile.setCandidateList([])
+						tile.removeCandidateFromRelatedTiles(newValue)
+						tile.setIsTextfield(false)
+					}
+					console.log(_this.board.boardValueToArray())
 				})
 			}
 		}
@@ -149,7 +165,13 @@ class UI{
 			node.setAttribute("placeholder", `${value.trim()} ${userInput}`)
 		node.value=""
 	}
-
+	initHintButtonTemporary() {
+		let _this = this
+		document.getElementById("hintButtonTemporary").addEventListener("click", function() {
+			let result = _this.board.solve(true)
+			document.getElementById("hintTextTemporary").innerHTML = result
+		})
+	}
 	initValidateSolutionButton() {
 		let _this = this
 		let inputTiles = this.board.getInputTiles()
@@ -213,6 +235,7 @@ class UI{
 		this.noteSwtichButtonHandler()
 		this.eraseButtonToggleHandler()
 		this.eraseFieldHandler()
+		this.initHintButtonTemporary()
 	}
 }
 
