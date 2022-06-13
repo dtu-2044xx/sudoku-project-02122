@@ -1,11 +1,12 @@
-const { writeBoardToFile } = require("./helpers/writeToFile")
+const { writeBoardToFile , writeTimeToFile} = require("./helpers/writeToFile")
 const { gridInputField, gridTextField } = require("./UI-components/UIComponents")
 
 class UI{
-	constructor(board){
+	constructor(board, constinueTime){
 		this.board = board
 		this.isNoteInput = false
 		this.isEraseInput = false
+		this.timerInterval =  parseInt(constinueTime) || 0
 	}
 	initBoard() {
 		const board = this.board
@@ -91,6 +92,7 @@ class UI{
 				}
 			}
 			writeBoardToFile(board)
+			writeTimeToFile(this.timerInterval)
 		})
 	}
 	userInputHandler() {	
@@ -170,6 +172,27 @@ class UI{
 				alert("Congratulations!")
 		})
 	}
+	handleTimer(){
+		const _this = this
+		setTimeout(step, 1000);
+		function step() {
+			_this.timerInterval += 1000;
+			setTimeout(step, 1000); 
+			const date = new Date(_this.timerInterval)
+			let sec =  date.getSeconds()
+			let mins =  date.getMinutes()
+			let hours = date.getHours() - 1
+
+			if (sec < 10) sec = `0${sec}`
+			if (mins && mins < 10) mins = `0${mins}`
+			if (hours && hours < 10) hours = `0${hours}`
+			let timerString = `00:${sec}`
+			if (mins || hours) timerString = `${mins}:${sec}`
+			if (hours) timerString = `${hours}:${mins}:${sec}`
+			const node = document.getElementById("timer")
+			node.innerText = timerString
+		}
+	}
 	noteSwtichButtonHandler(){
 		const notesButton = document.getElementById("notes-btn")
 		notesButton.addEventListener("click", (e)=>{
@@ -213,6 +236,7 @@ class UI{
 		this.noteSwtichButtonHandler()
 		this.eraseButtonToggleHandler()
 		this.eraseFieldHandler()
+		this.handleTimer()
 	}
 }
 
