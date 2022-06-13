@@ -7,6 +7,7 @@ class UI{
 		this.isNoteInput = false
 		this.isEraseInput = false
 		this.timerInterval =  parseInt(constinueTime) || 0
+		this.pausedTimer = false
 	}
 	initBoard() {
 		const board = this.board
@@ -102,14 +103,17 @@ class UI{
 			for (let j = 0; j < size; j++){
 				const node = this.getTileHTML(i, j)
 				node.addEventListener("input", function(e) {
-					if (_this.isNoteInput)
-						_this.notesInputHandler(node, e.target.value, size)
+					if(_this.pausedTimer) this.value=""
 					else{
-						let value = parseInt(e.target.value)
-						if (isNaN(value) || _this.isEraseInput)
-							this.value = ""
-						else if (!(value > 0 && value < size + 1))
-							this.value = value.toString().substring(0,value.toString().length - 1)
+						if (_this.isNoteInput)
+							_this.notesInputHandler(node, e.target.value, size)
+						else{
+							let value = parseInt(e.target.value)
+							if (isNaN(value) || _this.isEraseInput)
+								this.value = ""
+							else if (!(value > 0 && value < size + 1))
+								this.value = value.toString().substring(0,value.toString().length - 1)
+						}
 					}
 				})
 			}
@@ -174,10 +178,10 @@ class UI{
 	}
 	handleTimer(){
 		const _this = this
-		setTimeout(step, 1000);
+		setTimeout(step, 5);
 		function step() {
-			_this.timerInterval += 1000;
-			setTimeout(step, 1000); 
+			_this.timerInterval += _this.pausedTimer ? 0 : 1000;
+			setTimeout(step, 5); 
 			const date = new Date(_this.timerInterval)
 			let sec =  date.getSeconds()
 			let mins =  date.getMinutes()
@@ -226,6 +230,15 @@ class UI{
 			}
 		}
 	}
+	pauseButtonHandler(){
+		document.getElementById("pause-play-btn").addEventListener("click", (e)=>{ 
+			this.pausedTimer = ! this.pausedTimer
+			document.getElementById("grid-wrapper").setAttribute("class",  this.pausedTimer ? "grid-game paused" : "grid-game")
+			e.target.setAttribute("class",  this.pausedTimer ? "fa-regular fa-circle-play pause-play-btn fa-2x": "fa-regular fa-circle-pause pause-play-btn fa-2x")
+			const node = document.getElementsByTagName("textarea")
+		})
+
+	}
 	display(){
 		this.initBoard()
 		this.displayBoardElements(this.board, "game")
@@ -237,6 +250,7 @@ class UI{
 		this.eraseButtonToggleHandler()
 		this.eraseFieldHandler()
 		this.handleTimer()
+		this.pauseButtonHandler()
 	}
 }
 

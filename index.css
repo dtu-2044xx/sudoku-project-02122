@@ -29,6 +29,15 @@ h1{
 .timer-container{
   display: flex;
   justify-content: center;
+  align-items: center;
+  gap:10px;
+}
+.paused{
+  filter:blur(12px)
+}
+.fa-regular{
+  box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+  border-radius: 50%;
 }
 .timer{
   font-family: Arial;
@@ -41,7 +50,7 @@ h1{
     padding:10px;
     margin: 20px 0px;
     border-radius: 10px;
-    box-shadow: rgba(9, 30, 66, 0.25) 0px 4px 8px -2px, rgba(9, 30, 66, 0.08) 0px 0px 0px 1px;
+    box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
 }
 textarea{
     line-height: 46px;
