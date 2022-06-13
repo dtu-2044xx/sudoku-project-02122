@@ -202,8 +202,8 @@ describe("Board", () => {
                 }
             }
         }
-        boardObj.setBoard(board);
-        boardObj.generateRelatedTiles();
+        boardObj.setBoard(board)
+        boardObj.assignCandidateLists()
         boardObj.bruteforce()
         var solution = 
         [
@@ -253,7 +253,7 @@ describe("Board", () => {
         candidateList = boardObj.getBoard()[0][1].getCandidateList() // row = 0, column = 1
         expect(candidateList.length).toBe(1);expect(candidateList.includes(6)).toBeTruthy() 
     })
-    it("fillOneOptionTiles() should set the value of all tiles with one candidate to that value", () => {
+    it("singleCandidates() should set the value of all tiles with one candidate to that value", () => {
         const board = new Board()
         var boardNumbers = [
             [1, 2, 0, 4, 5, 6, 7, 8, 9],
@@ -277,7 +277,7 @@ describe("Board", () => {
         board.setBoard(boardNumbers)
         board.generateRelatedTiles()
         board.assignCandidateLists()
-        while(board.fillOneOptionTiles()) {}
+        while(board.singleCandidates()) {}
         expect(board.getBoard()[2][0].getValue()).toBe(7)
         expect(board.getBoard()[0][2].getValue()).toBe(3)
         expect(board.getBoard()[1][0].getValue()).toBe(4)
