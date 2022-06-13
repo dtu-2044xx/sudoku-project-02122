@@ -100,19 +100,13 @@ class UI{
 			for (let j = 0; j < size; j++){
 				const node = this.getTileHTML(i, j)
 				node.addEventListener("input", function(e) {
-					// let row = this.id.substring(0,this.id.indexOf(","))
-					// let column = this.id.substring(this.id.indexOf(",") + 1, this.id.substring.length + 1)
 					if (_this.isNoteInput) {
 						const targetValue = parseInt(e.target.value)
 						_this.notesInputHandler(node, targetValue, size)
 						if (targetValue != 0 && !_this.board.board[i][j].candidates.includes(targetValue)) {
-							console.log(_this.board.board[i][j].candidates)
 							_this.board.board[i][j].candidates.push(targetValue)
 							_this.board.board[i][j].candidates.sort(function(a, b) {return a - b})
 						}
-						// console.log(targetValue)
-						console.log(_this.board.board)
-						// console.log(value)
 					} else{
 						let value = parseInt(e.target.value)
 						if (isNaN(value) || _this.isEraseInput)
@@ -125,19 +119,17 @@ class UI{
 					}
 					let newValue = parseInt(this.value)
 
-					console.log("r,c: " + i + "," + j)
 					let tile = _this.board.board[i][j]
 					if (isNaN(newValue)) {
 						tile.setValue(null)
-						// _this.board.assignCandidateLists()
 						tile.setIsTextfield(true)
 					} else {
 						tile.setValue(newValue)
 						tile.setCandidateList([])
-						// tile.removeCandidateFromRelatedTiles(newValue)
+						tile.removeCandidateFromRelatedTiles(newValue)
+						_this.syncCandidateLists()
 						tile.setIsTextfield(false)
 					}
-					console.log(_this.board.boardValueToArray())
 				})
 			}
 		}
@@ -234,12 +226,14 @@ class UI{
 		}
 	}
 	initAssignCandidatesButton() {
-		console.log("AJ")
-		this.board.assignCandidateLists()
 		let _this = this
 		document.getElementById("assign-candidate-lists-button").addEventListener("click", function() {
-			console.log("2ff")
-			let inputTiles = _this.board.getInputTiles()
+			_this.board.assignCandidateLists()
+			_this.syncCandidateLists()
+		})
+	}
+	syncCandidateLists() {
+		let inputTiles = this.board.getInputTiles()
 			for (let i = 0; i < inputTiles.length; i++){
 				let string = ""
 				let candidateList = inputTiles[i].getCandidateList()
@@ -247,10 +241,8 @@ class UI{
 					string += candidateList[0]
 				for (let j = 1; j < candidateList.length; j++)
 					string += " " + candidateList[j]
-				_this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn()).setAttribute("placeholder", string)
+				this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn()).setAttribute("placeholder", string)
 			}
-			console.log(_this.board.board)
-		})
 	}
 	display(){
 		this.initBoard()
