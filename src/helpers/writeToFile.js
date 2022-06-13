@@ -28,5 +28,14 @@ const writeBoardToFile = (board) =>{
         throw new Error(err)
     }
 }
+const writeTimeToFile = (time) => {
+    try {
+        fs.writeFileSync('src/data/savedGameTime.txt', time.toString())
+    } 
+    catch (err) {
+        console.error(err)
+    }
+}
+exports.writeTimeToFile = writeTimeToFile;
 exports.writeBoardToFile = writeBoardToFile;
 exports.writeStringToFile = writeStringToFile;

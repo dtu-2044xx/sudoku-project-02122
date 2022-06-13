@@ -36,5 +36,16 @@ const readFileToBoard = (path) => {
     }
 };
 
+const readSavedBoardTime= ()=>{
+    try {
+        const textData = fs.readFileSync("src/data/savedGameTime.txt", "utf8");
+        return textData
+    }
+    catch(err) {
+        throw new Error (err)
+    }
+}
+
 exports.rawTextDataToBoard = rawTextDataToBoard;
 exports.readFileToBoard = readFileToBoard;
+exports.readSavedBoardTime = readSavedBoardTime;
