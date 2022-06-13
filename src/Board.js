@@ -220,7 +220,8 @@ class Board {
         console.log("Solver: Found naked candidates (" + int + ") = ", didSomething)
         return didSomething
     }
-    xWing() {
+    xWing(hint) {
+        console.log(this.board)
         console.log("Solver: Finding X-Wings")
         let didSomething = false
         let rowPairs = []
@@ -244,7 +245,6 @@ class Board {
                             if (tile === tiles[i+j]) continue
                             if (tile.getCandidateList().includes(candidate)) {
                                 addToPairs = false
-                               // break
                             }
                         }
                         if (addToPairs) rowPairs.push([curRow, curCol, tiles[i+j].getColumn(), candidate])
@@ -258,7 +258,6 @@ class Board {
                             if (tile === tiles[i+j]) continue
                             if (tile.getCandidateList().includes(candidate)) {
                                 addToPairs = false
-                               // break
                             }
                         }
                         if (addToPairs) colPairs.push([curCol, curRow, tiles[i+j].getRow(), candidate])
@@ -278,11 +277,15 @@ class Board {
                 for (let i=1; row+i<size; i++) {
                     let comparison = rowPairs.filter(pair => pair[0]==(row+i) && pair[1]==col1 && pair[2]==col2 && pair[3]==candidate)
                     if (comparison.length > 0) {
-                        rowRectangles.push([row+i].concat(pair))
-                       // break
+                        let colTiles = this.getColumnTiles(col1)
+                        colTiles = colTiles.concat(this.getColumnTiles(col2))
+                        // Check if the possible affected tiles in the columns have the candidate, otherwise the strategy doesn't change anything.
+                        colTiles = colTiles.filter(tile => tile.getCandidateList().includes(candidate))
+                        colTiles = colTiles.filter(tile => tile.getRow() != row)
+                        colTiles = colTiles.filter(tile => tile.getRow() != (row+i))
+                        if (colTiles.length>0) rowRectangles.push([row+i].concat(pair))
                     }
                 }
-               // if (rowRectangles.length > 0) break
             }
         }
         if (colPairs.length > 0) {
@@ -291,15 +294,20 @@ class Board {
                 for (let i=1; col+i<size; i++) {
                     let comparison = colPairs.filter(pair => pair[0]==(col+i) && pair[1]==row1 && pair[2]==row2 && pair[3]==candidate)
                     if (comparison.length > 0) {
-                        colRectangles.push([col+i].concat(pair))
-                        //break
+                        let rowTiles = this.getColumnTiles(row1)
+                        rowTiles = rowTiles.concat(this.getColumnTiles(row2))
+                        // Check if the possible affected tiles in the rows have the candidate, otherwise the strategy doesn't change anything.
+                        rowTiles = rowTiles.filter(tile => tile.getCandidateList().includes(candidate))
+                        rowTiles = rowTiles.filter(tile => tile.getRow() != col)
+                        rowTiles = rowTiles.filter(tile => tile.getRow() != (col+i))
+                        if (rowTiles.length>0) colRectangles.push([col+i].concat(pair))
                     }
                 }
                // if (colRectangles.length > 0) break
             }
         }
-
-        if (rowRectangles.length > 0) {
+        // Delete relevant candidates
+        if (!hint && rowRectangles.length > 0) {
             for (const rectangle of rowRectangles) {
                 let col1 = rectangle[2]
                 let col2 = rectangle[3]
@@ -313,7 +321,7 @@ class Board {
 
             }
         }
-        if (colRectangles.length > 0) {
+        if (!hint && colRectangles.length > 0) {
             for (const rectangle of colRectangles) {
                 let row1 = rectangle[2]
                 let row2 = rectangle[3]
@@ -327,6 +335,19 @@ class Board {
 
             }
         }
+
+        if (hint) {
+            let msg = ""
+            if (rowRectangles.length > 0) {
+                msg = ("rows: " + rowRectangles[0][0] + " and " + rowRectangles[0][1] + ". You can use the x-wing strategy with the candidate: " + rowRectangles[0][4])
+            } else if (colRectangles.length > 0) {
+                msg = ("columns: " + colRectangles[0][0] + " and " + colRectangles[0][1] + ". You can use the x-wing strategy with the candidate: " + colRectangles[0][4])
+            } else {
+                return ""
+            }
+            return ("Try and look at the following " + msg)
+        }
+
         console.log("Solver: Found X-Wings = ", didSomething)
         return didSomething
     }
@@ -526,7 +547,7 @@ class Board {
         }
         console.log("Solver: Assigned candidates")
     }
-    pointingRemoval() {
+    pointingRemoval(hint) {
         console.log("Solver: Pointing removal start")
         let didSomething = false
         let tiles = this.getInputTiles()
@@ -572,7 +593,10 @@ class Board {
                     }   
                 }
                 if (rowPartner != null) {
-                    deleteCandidateRows.push([candidate, rowPartner])
+                    // Check if any of the tile in the pointing pairs' row, but outside the box, has the candidate.
+                    let rowTiles = rowPartner.getRowTiles().filter(tile => !rowPartner.getBoxTiles().includes(tile))
+                    rowTiles = rowTiles.filter(tile => tile.getCandidateList().includes(candidate))
+                    if (rowTiles.length > 0) deleteCandidateRows.push([candidate, rowPartner])
                 }
 
                 // Same column pairs
@@ -583,18 +607,20 @@ class Board {
                         colPartner = tile
                     }
                     if (colPartner != null && tile.getCandidateList().includes(candidate) && tile.getColumn() != colPartner.getColumn()) {
-                        //console.log(structuredClone(boxI), structuredClone(tile), structuredClone(colPartner), structuredClone(candidate))
                         colPartner = null
                         break
                     }   
                 }
                 if (colPartner != null) {
-                    deleteCandidateCols.push([candidate, colPartner])
+                    // Check if any of the tile in the pointing pairs' column, but outside the box, has the candidate.
+                    let colTiles = colPartner.getColumnTiles().filter(tile => !colPartner.getBoxTiles().includes(tile))
+                    colTiles = colTiles.filter(tile => tile.getCandidateList().includes(candidate))
+                    if (colTiles.length > 0) deleteCandidateCols.push([candidate, colPartner])
                 }
             }
         }
         // Remove candidates
-        if (deleteCandidateRows.length > 0) {
+        if (!hint && deleteCandidateRows.length > 0) {
             for (const toDelete of deleteCandidateRows) {
                 let candidate = toDelete[0]
                 let referenceTile =  toDelete[1]
@@ -607,7 +633,7 @@ class Board {
                 }
             }
         }
-        if (deleteCandidateCols.length > 0) {
+        if (!hint && deleteCandidateCols.length > 0) {
             for (const toDelete of deleteCandidateCols) {
                 let candidate = toDelete[0]
                 let referenceTile =  toDelete[1]
@@ -619,6 +645,18 @@ class Board {
                     }
                 }
             }
+        }
+        console.log(hint)
+        if (hint) {
+            let msg = ""
+            if (deleteCandidateRows.length > 0) {
+                msg = ((deleteCandidateRows[0][1].getColumn()+1) + "," + (deleteCandidateRows[0][1].getRow()+1) + ") and use pointing pairs with the candidate " + deleteCandidateRows[0][0])
+            } else if (deleteCandidateCols.length > 0) {
+                msg = ((deleteCandidateCols[0][1].getColumn()+1) + "," + (deleteCandidateCols[0][1].getRow()+1) + ") and use pointing pairs with the candidate " + deleteCandidateCols[0][0])
+            } else {
+                return ""
+            }
+            return ("Try looking at the tile at (" + msg)
         }
         //console.log(deleteCandidateRows)
         //console.log(deleteCandidateCols)
