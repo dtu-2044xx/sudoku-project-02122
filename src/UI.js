@@ -130,22 +130,6 @@ class UI{
 						_this.syncCandidateLists()
 						tile.setIsTextfield(false)
 					}
-					// let newValue = parseInt(this.value)
-					// let row = this.id.substring(0,this.id.indexOf(","))
-					// let column = this.id.substring(this.id.indexOf(",") + 1, this.id.substring.length + 1)
-					// console.log("r,c: " + row + "," + column)
-					// let tile = _this.board.board[row][column]
-					// if (isNaN(newValue)) {
-					// 	tile.setValue(null)
-					// 	_this.board.assignCandidateLists()
-					// 	tile.setIsTextfield(true)
-					// } else {
-					// 	tile.setValue(newValue)
-					// 	tile.setCandidateList([])
-					// 	tile.removeCandidateFromRelatedTiles(newValue)
-					// 	tile.setIsTextfield(false)
-					// }
-					// console.log(_this.board.boardValueToArray())
 				})
 			}
 		}
@@ -189,7 +173,33 @@ class UI{
 	initHintButtonTemporary() {
 		let _this = this
 		document.getElementById("hintButtonTemporary").addEventListener("click", function() {
-			let result = _this.board.solve(true)
+			let result = ""
+			let chooser = 0
+			do {
+				++chooser
+				switch (chooser) {
+					case 1:
+						result = _this.board.singleCandidates(true)
+						break
+					case 2:
+						result = _this.board.hiddenSingles(true)
+						break
+					case 3:
+						for (let i = 2; i <= _this.board.board.length / 2; i++) {
+							result = _this.board.nakedCandidates(i, true)
+							if (result != "") break
+						}
+						break
+					case 4:
+						result = _this.board.pointingRemoval(true)
+						break
+					case 5:
+						result = _this.board.xWing(true)
+						break
+					default:
+						result = "No strategy could be used."
+				}
+			} while (result == "")
 			document.getElementById("hintTextTemporary").innerHTML = result
 		})
 	}
