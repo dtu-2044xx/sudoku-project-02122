@@ -112,20 +112,27 @@ class Board {
         return this.board[int]
     }
     getColumnTiles(int) {
-        let arr = this.board[0][int].getColumnTiles()
-        arr.push(this.board[0][int])
+        let arr = []
+        for (let i = 0; i < this.board.length; i++) {
+            arr.push(this.board[i][int])
+        }
+        // let arr = this.board[this.board.length - 1][int].getColumnTiles()
+        // arr.push(this.board[this.board.length - 1][int])
         return arr
     }
     getBoxTiles(int) {
         let a = Math.floor((Math.sqrt(this.board.length) * int) / this.board.length) * Math.sqrt(this.board.length)
         let b = (Math.sqrt(this.board.length) * int) % this.board.length
-        let arr = this.board[a][b].getBoxTiles()
-        arr.push(this.board[a][b])
+        let arr = [this.board[a][b]]
+        let arr2 = this.board[a][b].getBoxTiles()
+        arr = arr.concat(arr2)
         return arr
     }
-    hiddenSingles() {
+    hiddenSingles(hint) {
+        console.log(this.boardValueToArray())
+        console.log(this.board[0][8].value)
         console.log("Solver: Finding hidden singles")
-        let didSomething = false
+        let hintString = ""
         for (let rowColumnBoxIndex = 0; rowColumnBoxIndex < this.board.length; rowColumnBoxIndex++) {
             for (let z = 0; z < 3; z++) {
                 let tiles = null
@@ -145,26 +152,46 @@ class Board {
                         }
                     }
                     if (amount === 1) {
-                        tiles[tileIndexWithCandidate].setValue(candidate)
-                        tiles[tileIndexWithCandidate].setCandidateList([])
-                        tiles[tileIndexWithCandidate].removeCandidateFromRelatedTiles(candidate)
-                        tiles[tileIndexWithCandidate].setIsTextfield(false)
-                        didSomething = true
+                        if (!hint) {
+                            tiles[tileIndexWithCandidate].setValue(candidate)
+                            tiles[tileIndexWithCandidate].setCandidateList([])
+                            tiles[tileIndexWithCandidate].removeCandidateFromRelatedTiles(candidate)
+                            tiles[tileIndexWithCandidate].setIsTextfield(false)
+                        }
+                        if (hintString == "") {
+                            let rowColumnBoxString = ""
+                            if (z === 0)
+                                rowColumnBoxString = "row"
+                            else if (z === 1)
+                                rowColumnBoxString = "column"
+                            else if (z === 2)
+                                rowColumnBoxString = "box"
+                            hintString = "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1)
+                        }
                     }
                 }
             }
         }
+        let didSomething
+        if (hintString == "")
+            didSomething = false
+        else
+            didSomething = true
         console.log("Solver: Found hidden singles = ", didSomething)
-        return didSomething
+        return hintString
     }
-    nakedCandidates(int) {
+    nakedCandidates(int, hint) {
         // I don't think nakedCandidates(3) can find (12) (23) (13)
         console.log("Solver: Finding naked candidates (" + int + ")")
+        let hintString = ""
         let didSomething = false
         let tiles = this.getInputTiles()
         for (let i = 0; i < tiles.length; i++){
+            // if (tiles[i].getColumn() != 8) continue
             if (tiles[i].getCandidateList().length === int){
                 for (let z = 0; z < 3; z++) {
+                // let z = 1
+                // if (z === 1) {
                     let found = []
                     for (let j = 0; j < int - 1; j++)
                         found.push(false)
@@ -175,6 +202,27 @@ class Board {
                         relatedTiles = tiles[i].getColumnTiles()
                     else if (z === 2)
                         relatedTiles = tiles[i].getBoxTiles()
+                    // console.log(tiles[i])
+                    let useable = false
+                    for (let q = 0; q < relatedTiles.length; q++) {
+                        let haveCandidateInCommom = false
+                        let haveExtraCandidate = false
+                        for (let w = 0; w < relatedTiles[q].getCandidateList().length; w++) {
+                            if (tiles[i].getCandidateList().includes(relatedTiles[q].getCandidateList()[w])) {
+                                haveCandidateInCommom = true
+                            }
+                            else
+                                haveExtraCandidate = true
+                        }
+                        if (haveCandidateInCommom && haveExtraCandidate) {
+                            // console.log(tiles[i])
+                            // console.log(relatedTiles[q])
+                            useable = true
+                            break
+                        }
+                    }
+                    if (!useable)
+                        continue
                     let tile = []
                     for (let j = 0; j < int - 1; j++)
                         tile.push(null)
@@ -205,20 +253,37 @@ class Board {
                             tile[int - 2] = relatedTiles[j]
                             found[int - 2] = true
                         }
-                        for (let k = 0; k < relatedTiles.length; k++) {
-                            let currentTile = relatedTiles[k]
-                            if (!tile.includes(currentTile)) {
-                                for (let l = 0; l < tiles[i].getCandidateList().length; l++)
-                                    if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l]))
-                                        didSomething = true
+                        if (!hint) {
+                            for (let k = 0; k < relatedTiles.length; k++) {
+                                let currentTile = relatedTiles[k]
+                                if (!tile.includes(currentTile)) {
+                                    for (let l = 0; l < tiles[i].getCandidateList().length; l++)
+                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l]))
+                                            didSomething = true
+                                }
                             }
+                        }
+                        if (hintString == "") {
+                            let string = "[" + (tiles[i].getRow() + 1) + "," + (tiles[i].getColumn() + 1) + "]"
+                            for (let i = 0; i < tile.length; i++) {
+                                if (i === tile.length - 1)
+                                    string += " and "
+                                else
+                                    string += ", "
+                                string += "[" + (tile[i].getRow() + 1) + "," + (tile[i].getColumn() + 1) + "]"
+                            }
+                            hintString = "Use Naked Candidates on tile [r,c] = " + string + "."
                         }
                     }
                 }
             }
         }
+        if (hintString == "")
+            didSomething = false
+        else
+            didSomething = true
         console.log("Solver: Found naked candidates (" + int + ") = ", didSomething)
-        return didSomething
+        return hintString
     }
     xWing() {
         console.log("Solver: Finding X-Wings")
@@ -632,31 +697,43 @@ class Board {
     getSolutions() {
         return this.solutions;
     }
-    solve() {
+    solve(hint) {
         this.assignCandidateLists()
         while (true) {
-			if (this.fillOneOptionTiles()) 
-				continue
-            if (this.hiddenSingles())
+            let hintString
+			// hintString = this.fillOneOptionTiles()
+			// if (hint && hintString != "")
+            //     return hintString
+            // else if (!hint && hintString != "")
+            //     continue
+            hintString = this.nakedCandidates(2, hint)
+			if (hint && hintString != "")
+                return hintString
+            else if (!hint && hintString != "")
                 continue
-            if (this.pointingRemoval())
-                continue
-            if (this.boxLineReduction())
-                continue
-			let shouldContinue = false
-			for (let i = 2; i <= this.board.length / 2; i++) {
-				if (this.nakedCandidates(i)) {
-					shouldContinue = true
-					break
-				}
-			}
-			if (shouldContinue)
-				continue
-			if (this.xWing())
-				continue
+            // if (this.hiddenSingles())
+            //     continue
+            // if (this.pointingRemoval())
+            //     continue
+            // if (this.boxLineReduction())
+            //     continue
+			// let shouldContinue = false
+			// for (let i = 2; i <= this.board.length / 2; i++) {
+			// 	if (this.nakedCandidates(i)) {
+			// 		shouldContinue = true
+			// 		break
+			// 	}
+			// }
+			// if (shouldContinue)
+			// 	continue
+			// if (this.xWing())
+			// 	continue
 			break
 		}
-		this.bruteforce()
+		if (!hint)
+            this.bruteforce()
+        else
+            return "None of the implemented strategies are applicaple."
     }
 }
 exports.Board = Board;
