@@ -170,9 +170,9 @@ class UI{
 			node.setAttribute("placeholder", `${value.trim()} ${userInput}`)
 		node.value=""
 	}
-	initHintButtonTemporary() {
+	initHintController() {
 		let _this = this
-		document.getElementById("hintButtonTemporary").addEventListener("click", function() {
+		document.getElementById("nudge-btn").addEventListener("click", function() {
 			let result = ""
 			let chooser = 0
 			do {
@@ -200,7 +200,7 @@ class UI{
 						result = "No strategy could be used."
 				}
 			} while (result == "")
-			document.getElementById("hintTextTemporary").innerHTML = result
+			document.getElementById("hint-textbox").innerHTML = result
 		})
 	}
 	initValidateSolutionButton() {
@@ -287,7 +287,7 @@ class UI{
 		this.eraseButtonToggleHandler()
 		this.eraseFieldHandler()
 		this.initAssignCandidatesButton()
-		this.initHintButtonTemporary()
+		this.initHintController()
 	}
 }
 
