@@ -224,8 +224,8 @@ class UI{
 	eraseButtonToggleHandler(){
 		const node = document.getElementById("erase-btn")
 		node.addEventListener("click", ()=>{
-			this.isEraseInput=!this.isEraseInput
-			this.isNoteInput = false
+			this.isEraseInput = !this.isEraseInput
+			// this.isNoteInput = false
 
 			node.setAttribute("class", this.isEraseInput ? "notes-button checked": "notes-button")
 		})

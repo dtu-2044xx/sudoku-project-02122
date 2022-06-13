@@ -153,6 +153,7 @@ class Board {
                     }
                     if (amount === 1) {
                         if (!hint) {
+                            console.log("Changing board")
                             tiles[tileIndexWithCandidate].setValue(candidate)
                             tiles[tileIndexWithCandidate].setCandidateList([])
                             tiles[tileIndexWithCandidate].removeCandidateFromRelatedTiles(candidate)
@@ -203,25 +204,26 @@ class Board {
                     else if (z === 2)
                         relatedTiles = tiles[i].getBoxTiles()
                     // console.log(tiles[i])
-                    let useable = false
+                    let amountOfTilesForStrategy = 1
+                    let aTileToRemoveCandidate = false
                     for (let q = 0; q < relatedTiles.length; q++) {
                         let haveCandidateInCommom = false
                         let haveExtraCandidate = false
                         for (let w = 0; w < relatedTiles[q].getCandidateList().length; w++) {
-                            if (tiles[i].getCandidateList().includes(relatedTiles[q].getCandidateList()[w])) {
+                            if (tiles[i].getCandidateList().includes(relatedTiles[q].getCandidateList()[w]))
                                 haveCandidateInCommom = true
-                            }
                             else
                                 haveExtraCandidate = true
                         }
-                        if (haveCandidateInCommom && haveExtraCandidate) {
+                        if (!haveExtraCandidate)
+                            amountOfTilesForStrategy++
+                        else if (haveCandidateInCommom && haveExtraCandidate) {
                             // console.log(tiles[i])
                             // console.log(relatedTiles[q])
-                            useable = true
-                            break
+                            aTileToRemoveCandidate = true
                         }
                     }
-                    if (!useable)
+                    if (amountOfTilesForStrategy < int || !aTileToRemoveCandidate)
                         continue
                     let tile = []
                     for (let j = 0; j < int - 1; j++)
@@ -265,14 +267,14 @@ class Board {
                         }
                         if (hintString == "") {
                             let string = "[" + (tiles[i].getRow() + 1) + "," + (tiles[i].getColumn() + 1) + "]"
-                            for (let i = 0; i < tile.length; i++) {
-                                if (i === tile.length - 1)
+                            for (let q = 0; q < tile.length; q++) {
+                                if (q === tile.length - 1)
                                     string += " and "
                                 else
                                     string += ", "
-                                string += "[" + (tile[i].getRow() + 1) + "," + (tile[i].getColumn() + 1) + "]"
+                                string += "[" + (tile[q].getRow() + 1) + "," + (tile[q].getColumn() + 1) + "]"
                             }
-                            hintString = "Use Naked Candidates on tile [r,c] = " + string + "."
+                            hintString = "Use Naked Candidates on tile [r,c] = " + string + "." + z
                         }
                     }
                 }
@@ -425,7 +427,7 @@ class Board {
     bruteforce() {
         console.log("Solver: Starting bruteforce")
         let amountOfSolutionsToFind = 1
-        this.assignCandidateLists();
+        // this.assignCandidateLists();
         let tiles = this.getInputTiles();
 
         if(this.checkBoard()){
@@ -698,7 +700,7 @@ class Board {
         return this.solutions;
     }
     solve(hint) {
-        this.assignCandidateLists()
+        // this.assignCandidateLists()
         while (true) {
             let hintString
 			// hintString = this.fillOneOptionTiles()
@@ -706,11 +708,37 @@ class Board {
             //     return hintString
             // else if (!hint && hintString != "")
             //     continue
-            hintString = this.nakedCandidates(2, hint)
+
+
+            hintString = this.hiddenSingles(hint)
 			if (hint && hintString != "")
                 return hintString
             else if (!hint && hintString != "")
                 continue
+            let shouldContinue = false
+            for (let i = 2; i <= this.board.length / 2; i++) {
+                hintString = this.nakedCandidates(i, hint)
+                if (hint && hintString != "")
+                    return hintString
+                else if (!hint && hintString != "") {
+                    shouldContinue = true
+                    break
+                }
+            }
+            if (shouldContinue)
+                continue
+
+
+            //     if (this.nakedCandidates(i)) {
+            //         shouldContinue = true
+            //         break
+            //     }
+            // }
+            // hintString = this.nakedCandidates(3, hint)
+			// if (hint && hintString != "")
+            //     return hintString
+            // else if (!hint && hintString != "")
+            //     continue
             // if (this.hiddenSingles())
             //     continue
             // if (this.pointingRemoval())
