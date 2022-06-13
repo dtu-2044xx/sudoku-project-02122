@@ -100,15 +100,44 @@ class UI{
 			for (let j = 0; j < size; j++){
 				const node = this.getTileHTML(i, j)
 				node.addEventListener("input", function(e) {
-					if (_this.isNoteInput)
-						_this.notesInputHandler(node, e.target.value, size)
-					else{
+					// let row = this.id.substring(0,this.id.indexOf(","))
+					// let column = this.id.substring(this.id.indexOf(",") + 1, this.id.substring.length + 1)
+					if (_this.isNoteInput) {
+						const targetValue = parseInt(e.target.value)
+						_this.notesInputHandler(node, targetValue, size)
+						if (targetValue != 0 && !_this.board.board[i][j].candidates.includes(targetValue)) {
+							console.log(_this.board.board[i][j].candidates)
+							_this.board.board[i][j].candidates.push(targetValue)
+							_this.board.board[i][j].candidates.sort(function(a, b) {return a - b})
+						}
+						// console.log(targetValue)
+						console.log(_this.board.board)
+						// console.log(value)
+					} else{
 						let value = parseInt(e.target.value)
 						if (isNaN(value) || _this.isEraseInput)
 							this.value = ""
-						else if (!(value > 0 && value < size + 1))
+						else if (!(value > 0 && value < size + 1)) {
 							this.value = value.toString().substring(0,value.toString().length - 1)
+							this.setAttribute("placeholder", ``)
+							_this.board.board[i][j].setCandidateList([])
+						}
 					}
+					let newValue = parseInt(this.value)
+
+					console.log("r,c: " + i + "," + j)
+					let tile = _this.board.board[i][j]
+					if (isNaN(newValue)) {
+						tile.setValue(null)
+						// _this.board.assignCandidateLists()
+						tile.setIsTextfield(true)
+					} else {
+						tile.setValue(newValue)
+						tile.setCandidateList([])
+						// tile.removeCandidateFromRelatedTiles(newValue)
+						tile.setIsTextfield(false)
+					}
+					console.log(_this.board.boardValueToArray())
 				})
 			}
 		}
@@ -196,12 +225,32 @@ class UI{
 				const node = document.getElementById(`${i},${j}`)
 				node.addEventListener("click", ()=>{
 					if(_this.isEraseInput){
-						node.setAttribute("placeholder", "")	
-						node.value=""	
+						node.setAttribute("placeholder", "")
+						_this.board.board[i][j].setCandidateList([])
+						node.value=""
 					}
 				})
 			}
 		}
+	}
+	initAssignCandidatesButton() {
+		console.log("AJ")
+		this.board.assignCandidateLists()
+		let _this = this
+		document.getElementById("assign-candidate-lists-button").addEventListener("click", function() {
+			console.log("2ff")
+			let inputTiles = _this.board.getInputTiles()
+			for (let i = 0; i < inputTiles.length; i++){
+				let string = ""
+				let candidateList = inputTiles[i].getCandidateList()
+				if (candidateList[0] != undefined)
+					string += candidateList[0]
+				for (let j = 1; j < candidateList.length; j++)
+					string += " " + candidateList[j]
+				_this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn()).setAttribute("placeholder", string)
+			}
+			console.log(_this.board.board)
+		})
 	}
 	display(){
 		this.initBoard()
@@ -213,6 +262,7 @@ class UI{
 		this.noteSwtichButtonHandler()
 		this.eraseButtonToggleHandler()
 		this.eraseFieldHandler()
+		this.initAssignCandidatesButton()
 	}
 }
 
