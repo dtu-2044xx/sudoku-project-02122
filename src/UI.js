@@ -103,33 +103,30 @@ class UI{
 			for (let j = 0; j < size; j++){
 				const node = this.getTileHTML(i, j)
 				node.addEventListener("input", function(e) {
-					if (_this.pausedTimer) this.value=""
-					else {
-						if (_this.isNoteInput) {
-							const targetValue = parseInt(e.target.value)
-							_this.notesInputHandler(node, targetValue, size)
-							if (targetValue != 0 && !_this.board.board[i][j].candidates.includes(targetValue)) {
-								_this.board.board[i][j].candidates.push(targetValue)
-								_this.board.board[i][j].candidates.sort(function(a, b) {return a - b})
-							}
+					if (_this.isNoteInput) {
+						const targetValue = parseInt(e.target.value)
+						_this.notesInputHandler(node, targetValue, size)
+						if (targetValue != 0 && !_this.board.board[i][j].candidates.includes(targetValue)) {
+							_this.board.board[i][j].candidates.push(targetValue)
+							_this.board.board[i][j].candidates.sort(function(a, b) {return a - b})
+						}
+					} else {
+						let tile = _this.board.board[i][j]
+						let value = parseInt(this.value)
+						if (isNaN(value) || value === 0) {
+							this.value = ""
+							tile.setValue(null)
+							tile.setIsTextfield(true)
 						} else {
-							let tile = _this.board.board[i][j]
-							let value = parseInt(this.value)
-							if (isNaN(value) || value === 0) {
-								this.value = ""
-								tile.setValue(null)
-								tile.setIsTextfield(true)
-							} else {
-								if (value < 0) value *= -1
-								if (value > size) value = value.toString().substring(0,value.toString().length - 1)
-								this.value = value
-								tile.setValue(value)
-								tile.setIsTextfield(false)
-								this.setAttribute("placeholder", "")
-								tile.setCandidateList([])
-								tile.removeCandidateFromRelatedTiles(value)
-								_this.syncCandidateLists()
-							}
+							if (value < 0) value *= -1
+							if (value > size) value = value.toString().substring(0,value.toString().length - 1)
+							this.value = value
+							tile.setValue(value)
+							tile.setIsTextfield(false)
+							this.setAttribute("placeholder", "")
+							tile.setCandidateList([])
+							tile.removeCandidateFromRelatedTiles(value)
+							_this.syncCandidateLists()
 						}
 					}
 				})
@@ -283,6 +280,7 @@ class UI{
 	pauseButtonHandler(){
 		document.getElementById("pause-play-btn").addEventListener("click", (e)=>{ 
 			this.pausedTimer = ! this.pausedTimer
+			this.enableOrDisableUI()
 			document.getElementById("grid-wrapper").setAttribute("class",  this.pausedTimer ? "grid-game paused" : "grid-game")
 			e.target.setAttribute("class",  this.pausedTimer ? "fa-regular fa-circle-play pause-play-btn fa-2x": "fa-regular fa-circle-pause pause-play-btn fa-2x")
 			const node = document.getElementsByTagName("textarea")
@@ -307,6 +305,19 @@ class UI{
 					string += " " + candidateList[j]
 				this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn()).setAttribute("placeholder", string)
 			}
+	}
+	enableOrDisableUI() {
+		for (let i = 0; i < this.board.board.length; i++) {
+			for (let j = 0; j < this.board.board.length; j++)
+				this.getTileHTML(i, j).disabled = this.pausedTimer ? true : false
+		}
+		let buttons = document.getElementsByClassName("game-page-btn")
+		for (let i = 0; i < buttons.length; i++)
+			buttons[i].disabled = this.pausedTimer ? true : false
+		buttons = document.getElementsByClassName("notes-button")
+		for (let i = 0; i < buttons.length; i++)
+			buttons[i].disabled = this.pausedTimer ? true : false
+
 	}
 	display(){
 		this.initBoard()
