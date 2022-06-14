@@ -510,8 +510,7 @@ class Board {
                     break
                 }
             }
-            if (validBoard) {
-            // if (this.checkBoard()) { // old bruteforce
+            if (validBoard && this.checkBoard()) {
                 if (!this.isArrayInSolutions(this.boardValueToArray())){ 
                     this.solutions.push(this.boardValueToArray()); 
                     if (this.solutions.length === amountOfSolutionsToFind)
