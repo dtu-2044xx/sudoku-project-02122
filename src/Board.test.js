@@ -328,6 +328,29 @@ describe("Board", () => {
         expect(board.getBoard()[0][2].getValue()).toBe(3)
         expect(board.getBoard()[1][0].getValue()).toBe(4)
         expect(board.getBoard()[8][0].getValue()).toBe(9)
+        boardNumbers = [
+            [0, 0, 0, 0, 0, 0, 3, 0, 8],
+            [4, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 7, 1, 0, 6, 0],
+            [0, 0, 3, 0, 0, 0, 5, 0, 0],
+            [0, 9, 5, 0, 0, 3, 7, 2, 0],
+            [0, 1, 8, 0, 0, 0, 0, 0, 9],
+            [0, 0, 0, 9, 0, 0, 0, 0, 0],
+            [0, 0, 0, 3, 2, 0, 9, 0, 5],
+            [0, 0, 0, 0, 1, 7, 0, 0, 2]
+        ]
+        for (let r = 0; r < boardNumbers.length; r++) {
+            for (let c = 0; c < boardNumbers.length; c++) {
+                if (boardNumbers[r][c] == 0)
+                    boardNumbers[r][c] = new Tile(r, c, null, "", true, boardNumbers.length)
+                else if (boardNumbers[r][c] != 0)
+                    boardNumbers[r][c] = new Tile(r, c, boardNumbers[r][c], "", false, boardNumbers.length)
+            }
+        }
+        board.setBoard(boardNumbers)
+        board.generateRelatedTiles()
+        board.assignCandidateLists()
+        expect(board.singleCandidates(true)).toEqual("Try using single candidate on tile (9,3)")
     })
     it("hiddenSingles() should set values according to the strategy", () => {
         const board = new Board()
