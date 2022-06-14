@@ -113,27 +113,23 @@ class UI{
 								_this.board.board[i][j].candidates.sort(function(a, b) {return a - b})
 							}
 						} else {
+							let tile = _this.board.board[i][j]
 							let value = parseInt(this.value)
-							if (isNaN(value))
+							if (isNaN(value) || value === 0) {
 								this.value = ""
-							else if (!(value > 0 && value < size + 1)) {
-								this.value = value.toString().substring(0,value.toString().length - 1)
-								this.setAttribute("placeholder", ``)
-								_this.board.board[i][j].setCandidateList([])
+								tile.setValue(null)
+								tile.setIsTextfield(true)
+							} else {
+								if (value < 0) value *= -1
+								if (value > size) value = value.toString().substring(0,value.toString().length - 1)
+								this.value = value
+								tile.setValue(value)
+								tile.setIsTextfield(false)
+								this.setAttribute("placeholder", "")
+								tile.setCandidateList([])
+								tile.removeCandidateFromRelatedTiles(value)
+								_this.syncCandidateLists()
 							}
-						}
-						let newValue = parseInt(this.value)
-
-						let tile = _this.board.board[i][j]
-						if (isNaN(newValue)) {
-							tile.setValue(null)
-							tile.setIsTextfield(true)
-						} else {
-							tile.setValue(newValue)
-							tile.setCandidateList([])
-							tile.removeCandidateFromRelatedTiles(newValue)
-							_this.syncCandidateLists()
-							tile.setIsTextfield(false)
 						}
 					}
 				})
