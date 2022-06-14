@@ -103,19 +103,39 @@ class UI{
 			for (let j = 0; j < size; j++){
 				const node = this.getTileHTML(i, j)
 				node.addEventListener("input", function(e) {
-					if(_this.pausedTimer) this.value=""
-					else{
-						if (_this.isNoteInput)
-							_this.notesInputHandler(node, e.target.value, size)
-						else{
-							let value = parseInt(e.target.value)
-							if (isNaN(value) || _this.isEraseInput)
+					if (_this.pausedTimer) this.value=""
+					else {
+						if (_this.isNoteInput) {
+							const targetValue = parseInt(e.target.value)
+							_this.notesInputHandler(node, targetValue, size)
+							if (targetValue != 0 && !_this.board.board[i][j].candidates.includes(targetValue)) {
+								_this.board.board[i][j].candidates.push(targetValue)
+								_this.board.board[i][j].candidates.sort(function(a, b) {return a - b})
+							}
+						} else {
+							let value = parseInt(this.value)
+							if (isNaN(value))
 								this.value = ""
-							else if (!(value > 0 && value < size + 1))
+							else if (!(value > 0 && value < size + 1)) {
 								this.value = value.toString().substring(0,value.toString().length - 1)
+								this.setAttribute("placeholder", ``)
+								_this.board.board[i][j].setCandidateList([])
+							}
+						}
+						let newValue = parseInt(this.value)
+
+						let tile = _this.board.board[i][j]
+						if (isNaN(newValue)) {
+							tile.setValue(null)
+							tile.setIsTextfield(true)
+						} else {
+							tile.setValue(newValue)
+							tile.setCandidateList([])
+							tile.removeCandidateFromRelatedTiles(newValue)
+							_this.syncCandidateLists()
+							tile.setIsTextfield(false)
 						}
 					}
-
 				})
 			}
 		}
@@ -156,7 +176,39 @@ class UI{
 			node.setAttribute("placeholder", `${value.trim()} ${userInput}`)
 		node.value=""
 	}
-
+	initHintController() {
+		let _this = this
+		document.getElementById("nudge-btn").addEventListener("click", function() {
+			let result = ""
+			let chooser = 0
+			do {
+				++chooser
+				switch (chooser) {
+					case 1:
+						result = _this.board.singleCandidates(true)
+						break
+					case 2:
+						result = _this.board.hiddenSingles(true)
+						break
+					case 3:
+						for (let i = 2; i <= _this.board.board.length / 2; i++) {
+							result = _this.board.nakedCandidates(i, true)
+							if (result != "") break
+						}
+						break
+					case 4:
+						result = _this.board.pointingRemoval(true)
+						break
+					case 5:
+						result = _this.board.xWing(true)
+						break
+					default:
+						result = "No strategy could be used."
+				}
+			} while (result == "")
+			document.getElementById("hint-textbox").innerHTML = result
+		})
+	}
 	initValidateSolutionButton() {
 		let _this = this
 		let inputTiles = this.board.getInputTiles()
@@ -209,8 +261,8 @@ class UI{
 	eraseButtonToggleHandler(){
 		const node = document.getElementById("erase-btn")
 		node.addEventListener("click", ()=>{
-			this.isEraseInput=!this.isEraseInput
-			this.isNoteInput = false
+			this.isEraseInput = !this.isEraseInput
+			// this.isNoteInput = false
 
 			node.setAttribute("class", this.isEraseInput ? "notes-button checked": "notes-button")
 		})
@@ -223,9 +275,10 @@ class UI{
 			for (let j = 0; j < board.length; j++) {
 				const node = document.getElementById(`${i},${j}`)
 				node.addEventListener("click", ()=>{
-					if(_this.isEraseInput){
-						node.setAttribute("placeholder", "")	
-						node.value=""	
+					if(_this.isEraseInput && _this.pausedTimer) {
+						node.setAttribute("placeholder", "")
+						_this.board.board[i][j].setCandidateList([])
+						node.value=""
 					}
 				})
 			}
@@ -240,7 +293,25 @@ class UI{
 		})
 
 	}
-
+	initAssignCandidatesButton() {
+		let _this = this
+		document.getElementById("assign-candidate-lists-button").addEventListener("click", function() {
+			_this.board.assignCandidateLists()
+			_this.syncCandidateLists()
+		})
+	}
+	syncCandidateLists() {
+		let inputTiles = this.board.getInputTiles()
+			for (let i = 0; i < inputTiles.length; i++){
+				let string = ""
+				let candidateList = inputTiles[i].getCandidateList()
+				if (candidateList[0] != undefined)
+					string += candidateList[0]
+				for (let j = 1; j < candidateList.length; j++)
+					string += " " + candidateList[j]
+				this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn()).setAttribute("placeholder", string)
+			}
+	}
 	display(){
 		this.initBoard()
 		this.displayBoardElements(this.board, "game")
@@ -253,6 +324,8 @@ class UI{
 		this.eraseFieldHandler()
 		this.handleTimer()
 		this.pauseButtonHandler()
+		this.initAssignCandidatesButton()
+		this.initHintController()
 	}
 }
 
