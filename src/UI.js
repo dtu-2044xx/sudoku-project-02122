@@ -209,6 +209,9 @@ class UI{
 						result = _this.board.pointingRemoval(true)
 						break
 					case 5:
+						result = _this.board.boxLineReduction(true)
+						break
+					case 6:
 						result = _this.board.xWing(true)
 						break
 					default:
