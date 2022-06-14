@@ -275,10 +275,12 @@ class UI{
 			for (let j = 0; j < board.length; j++) {
 				const node = document.getElementById(`${i},${j}`)
 				node.addEventListener("click", ()=>{
-					if(_this.isEraseInput && _this.pausedTimer) {
+					if(_this.isEraseInput) {
 						node.setAttribute("placeholder", "")
 						_this.board.board[i][j].setCandidateList([])
-						node.value=""
+						node.value = ""
+						_this.board.board[i][j].setValue(null)
+						_this.board.board[i][j].setIsTextfield(true)
 					}
 				})
 			}
