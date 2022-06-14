@@ -233,7 +233,7 @@ class UI{
 		const _this = this
 		setTimeout(step, 1000);
 		function step() {
-			_this.timerInterval += 1000;
+			_this.timerInterval += _this.pausedTimer ? 0 : 1000;
 			setTimeout(step, 1000); 
 			const date = new Date(_this.timerInterval)
 			let sec =  date.getSeconds()
