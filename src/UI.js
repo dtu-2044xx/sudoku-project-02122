@@ -159,11 +159,18 @@ class UI{
 							break
 						index = Math.floor(Math.random() * inputTiles.length)
 					}
-					_this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).value = _this.board.solutions[0][inputTiles[index].getRow()][inputTiles[index].getColumn()]
-					inputTiles[index].setIsTextfield(false)
-					_this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).disabled = true
-					
-					break
+					try {
+						let value = _this.board.solutions[0][inputTiles[index].getRow()][inputTiles[index].getColumn()]
+						_this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).value = value
+						inputTiles[index].setIsTextfield(false)
+						inputTiles[index].removeCandidateFromRelatedTiles(value)
+						inputTiles[index].setCandidateList([])
+						_this.syncCandidateLists()
+						_this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).disabled = true
+					} catch (e) {
+						alert("Please assign candidates first.")
+					}
+						break
 				} else {
 					inputTiles.splice(index, 1)
 				}
