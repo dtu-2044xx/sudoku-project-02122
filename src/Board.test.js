@@ -180,6 +180,7 @@ describe("Board", () => {
     })
         
     it("bruteforce(): should find a solution to a board, by trying all possible combinations, with backtracking.", () => {
+        // Bruteforce an unsolved board.
         const boardObj = new Board();
         var board = 
         [
@@ -220,6 +221,51 @@ describe("Board", () => {
         for (let r = 0; r < solution.length; r++) {
             for (let c = 0; c < solution.length; c++) {
                 expect(boardObj.getBoard()[r][c].getValue()).toBe(solution[r][c])
+                expect(boardObj.getSolutions()[0][r][c]).toBe(solution[r][c])
+            }
+        }
+
+        // Bruteforce on a solved board.
+        solution = 
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 5, 3, 4, 8],
+          [1, 9, 8, 3, 4, 2, 5, 6, 7],
+          [8, 5, 9, 7, 6, 1, 4, 2, 3],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 6, 1, 5, 3, 7, 2, 8, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 4, 5, 2, 8, 6, 1, 7, 9]
+        ]
+        board = solution
+        for (let r = 0; r < board.length; r++) {
+            for (let c = 0; c < board.length; c++) {
+                if (board[r][c] == 0) {
+                    board[r][c] = new Tile(r, c, null, "", true, board.length);
+                } else {
+                    board[r][c] = new Tile(r, c, board[r][c], "", false, board.length);
+                }
+            }
+        }
+        boardObj.solutions = []
+        boardObj.setBoard(board)
+        solution = 
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 5, 3, 4, 8],
+          [1, 9, 8, 3, 4, 2, 5, 6, 7],
+          [8, 5, 9, 7, 6, 1, 4, 2, 3],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 6, 1, 5, 3, 7, 2, 8, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 4, 5, 2, 8, 6, 1, 7, 9]
+        ]
+        boardObj.assignCandidateLists()
+        boardObj.bruteforce()
+        for (let r = 0; r < solution.length; r++) {
+            for (let c = 0; c < solution.length; c++) {
                 expect(boardObj.getSolutions()[0][r][c]).toBe(solution[r][c])
             }
         }
@@ -656,6 +702,7 @@ describe("Board", () => {
         boardObj.setBoard(board)
        
         boardObj.assignCandidateLists()
+        expect(boardObj.xWing(true)).toEqual("Try and look at the following rows: 6 and 2. You can use the x-wing strategy with the candidate: 7")
         boardObj.xWing()
         expect(boardObj.getBoard()[0][3].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,8]))
         expect(boardObj.getBoard()[4][3].getCandidateList()).toEqual(expect.arrayContaining([2,8,9]))
@@ -664,7 +711,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[7][7].getCandidateList()).toEqual(expect.arrayContaining([3,8]))
         expect(boardObj.getBoard()[8][7].getCandidateList()).toEqual(expect.arrayContaining([3,8,9]))
 
-         // Test row removal x-wing
+        // Test row removal x-wing
         board =
         [
             [0, 0, 0, 0, 0, 0, 0, 9, 4],
@@ -691,6 +738,7 @@ describe("Board", () => {
         boardObj.setBoard(board)
        
         boardObj.assignCandidateLists()
+        expect(boardObj.xWing(true)).toEqual("Try and look at the following columns: 8 and 5. You can use the x-wing strategy with the candidate: 2")
         boardObj.xWing()
         expect(boardObj.getBoard()[4][1].getCandidateList()).toEqual(expect.arrayContaining([3,5]))
         expect(boardObj.getBoard()[4][2].getCandidateList()).toEqual(expect.arrayContaining([1,3,4,5,6]))
@@ -698,6 +746,37 @@ describe("Board", () => {
         expect(boardObj.getBoard()[4][8].getCandidateList()).toEqual(expect.arrayContaining([3,8]))
         expect(boardObj.getBoard()[8][3].getCandidateList()).toEqual(expect.arrayContaining([3,4,5,6,8]))
         expect(boardObj.getBoard()[8][8].getCandidateList()).toEqual(expect.arrayContaining([3,6,8]))
+
+        // Test method on a board where it can't be used.
+        board = // puzzle_2_4_110.dat
+        [
+            [0, 0, 1, 0, 0, 0, 0, 7, 0],
+            [2, 0, 0, 0, 0, 6, 9, 0, 4],
+            [0, 9, 4, 0, 0, 8, 0, 0, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 0],
+            [0, 1, 0, 5, 0, 0, 0, 0, 3],
+            [7, 0, 6, 0, 2, 0, 0, 4, 0],
+            [0, 0, 7, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 4, 6, 0, 0],
+            [0, 0, 9, 0, 3, 0, 4, 8, 1]
+        ]
+     
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c < board.length; c++){
+                if(board[r][c] === 0 ){
+                    board[r][c] = new Tile(r, c, 0, "", true, board.length)
+                } else {
+                    board[r][c] = new Tile(r, c, board[r][c], "", false, board.length) 
+                }
+            }
+        }
+
+        boardObj.setBoard(board)
+       
+        boardObj.assignCandidateLists()
+        expect(boardObj.xWing(true)).toEqual("")
+        expect(boardObj.xWing()).toBeFalsy()
+
     })
     it("pointingRemoval() should remove numbers from candidateLists according to the strategy", () => {
         const boardObj = new Board();
