@@ -834,11 +834,41 @@ describe("Board", () => {
         expect(boardObj.getBoard()[1][8].getCandidateList()).toEqual(expect.arrayContaining([2,3,6,7,8]))
         expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,5,8,9]))
         expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5,8]))
+        expect(boardObj.pointingRemoval(true)).toEqual("Try looking at the tile at (4,2) and use pointing pairs with the candidate 2")
         boardObj.pointingRemoval()
         expect(boardObj.getBoard()[1][6].getCandidateList()).toEqual(expect.arrayContaining([3,7,9]))
         expect(boardObj.getBoard()[1][7].getCandidateList()).toEqual(expect.arrayContaining([3,5,9]))
         expect(boardObj.getBoard()[1][8].getCandidateList()).toEqual(expect.arrayContaining([3,6,7,8]))
         expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,5,9]))
         expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5]))
+        boardObj.pointingRemoval() // Used to remove the last pointing pair.
+        expect(boardObj.pointingRemoval(true)).toEqual("")
+        
+        board =
+        [
+            [0, 0, 0, 0, 0, 0, 0, 9, 4],
+            [7, 6, 0, 9, 1, 0, 0, 5, 0],
+            [0, 9, 0, 0, 0, 2, 0, 8, 1],
+            [0, 7, 0, 0, 5, 0, 0, 1, 0],
+            [0, 0, 0, 7, 0, 9, 0, 0, 0],
+            [0, 8, 0, 0, 3, 1, 0, 6, 7],
+            [2, 4, 0, 1, 0, 0, 0, 7, 0],
+            [0, 1, 0, 0, 9, 0, 0, 4, 5],
+            [9, 0, 0, 0, 0, 0, 1, 0, 0]
+        ]
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c < board.length; c++){
+                if(board[r][c] === 0 ){
+                    board[r][c] = new Tile(r, c, 0, "", true, board.length)
+                } else {
+                    board[r][c] = new Tile(r, c, board[r][c], "", false, board.length) 
+                }
+            }
+        }
+
+        boardObj.setBoard(board)
+       
+        boardObj.assignCandidateLists()
+        expect(boardObj.pointingRemoval(true)).toEqual("Try looking at the tile at (7,3) and use pointing pairs with the candidate 6")
     })
 });
