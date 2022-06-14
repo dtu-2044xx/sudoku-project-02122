@@ -115,6 +115,7 @@ class UI{
 								this.value = value.toString().substring(0,value.toString().length - 1)
 						}
 					}
+
 				})
 			}
 		}
@@ -178,10 +179,10 @@ class UI{
 	}
 	handleTimer(){
 		const _this = this
-		setTimeout(step, 5);
+		setTimeout(step, 1000);
 		function step() {
-			_this.timerInterval += _this.pausedTimer ? 0 : 1000;
-			setTimeout(step, 5); 
+			_this.timerInterval += 1000;
+			setTimeout(step, 1000); 
 			const date = new Date(_this.timerInterval)
 			let sec =  date.getSeconds()
 			let mins =  date.getMinutes()
@@ -239,6 +240,7 @@ class UI{
 		})
 
 	}
+
 	display(){
 		this.initBoard()
 		this.displayBoardElements(this.board, "game")
