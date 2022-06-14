@@ -525,6 +525,7 @@ class Board {
             const column = board.map(_row =>_row[i])
             result = this.lineReduction(row, "row", isHintMode) || this.lineReduction(column, "column", isHintMode)
         }
+        console.log("Solver: Box/line reduction end", result)
         return result
     }
     reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType){
@@ -707,7 +708,6 @@ class Board {
                 }
             }
         }
-        console.log(hint)
         if (hint) {
             let msg = ""
             if (deleteCandidateRows.length > 0) {
