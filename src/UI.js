@@ -143,7 +143,7 @@ class UI{
 		const board = this.board
 		let _this = this
 		document.getElementById("random-hint-button").addEventListener("click", function() {
-			if (_this.board.solutions.length === 0) _this.board.bruteforce()
+			if (_this.board.solutions.length === 0) _this.board.bruteforce(1)
 			let inputTiles = board.getInputTiles()
 			while(true){
 				let index = Math.floor(Math.random() * inputTiles.length)
@@ -225,7 +225,7 @@ class UI{
 		let _this = this
 		let inputTiles = this.board.getInputTiles()
 		document.getElementById("validate-solution-button").addEventListener("click", function() {
-			if (_this.board.solutions.length === 0) _this.board.bruteforce()
+			if (_this.board.solutions.length === 0) _this.board.bruteforce(1)
 			let isDone = true
 			for (let i = 0; i < inputTiles.length; i++){
 				let tile =  _this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn())
