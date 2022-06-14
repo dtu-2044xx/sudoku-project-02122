@@ -102,16 +102,18 @@ class UI{
 		for (let i = 0; i < size; i++) {
 			for (let j = 0; j < size; j++){
 				const node = this.getTileHTML(i, j)
+				let tile = _this.board.board[i][j]
+				node.addEventListener("beforeinput", function() {
+					if (_this.isNoteInput || size < 10) {
+						this.value = ""
+						tile.setValue(null)
+						tile.setIsTextfield(true)
+					}
+				})
 				node.addEventListener("input", function(e) {
 					if (_this.isNoteInput) {
-						const targetValue = parseInt(e.target.value)
-						_this.notesInputHandler(node, targetValue, size)
-						if (targetValue != 0 && !_this.board.board[i][j].candidates.includes(targetValue)) {
-							_this.board.board[i][j].candidates.push(targetValue)
-							_this.board.board[i][j].candidates.sort(function(a, b) {return a - b})
-						}
+						_this.notesInputHandler(tile, parseInt(e.target.value))	
 					} else {
-						let tile = _this.board.board[i][j]
 						let value = parseInt(this.value)
 						if (isNaN(value) || value === 0) {
 							this.value = ""
@@ -170,11 +172,18 @@ class UI{
 			}
 		})
 	}
-	notesInputHandler(node, userInput, size){
-		const value = node.getAttribute("placeholder")
-		if (value.length < size*2 -1 && !isNaN(parseInt(userInput)))
-			node.setAttribute("placeholder", `${value.trim()} ${userInput}`)
-		node.value=""
+	notesInputHandler(tile, value){
+		let node = this.getTileHTML(tile.getRow(), tile.getColumn())
+		node.value = ""
+		if (isNaN(value) || value === 0 || value > this.board.board.length) return
+		if (tile.candidates.includes(value))
+			tile.removeFromCandidateList(value)
+		else {
+			tile.candidates.push(value)
+			tile.candidates.sort(function(a, b) {return a - b})
+		}
+		let string = tile.candidates.toString().replaceAll(",", " ")
+		node.setAttribute("placeholder", string)
 	}
 	initHintController() {
 		let _this = this
