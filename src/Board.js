@@ -482,6 +482,7 @@ class Board {
     bruteforce(amountOfSolutionsToFind) {
         console.log("Solver: Starting bruteforce")
         if (!amountOfSolutionsToFind) amountOfSolutionsToFind = 1
+        else if (amountOfSolutionsToFind > 1) this.assignCandidateLists()
         let tiles = this.getInputTiles();
 
         if(this.checkBoard()){
