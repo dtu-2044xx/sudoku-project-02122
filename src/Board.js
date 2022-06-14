@@ -516,37 +516,41 @@ class Board {
         return line.filter(tile=> tile.getCandidateList().includes(num) && tile.getIsTextfield())
 
     }
-    boxLineReduction(){
+    boxLineReduction(isHintMode){
         console.log("Solver: Box/line reduction start")
         const board = this.board
-        let didSomething = false
+        let result = null
         for (let i =0; i<this.board.length; i++){
             const row = this.board[i]
             const column = board.map(_row =>_row[i])
-            didSomething = this.lineReduction(row, "row") || this.lineReduction(column, "column")
+            result = this.lineReduction(row, "row", isHintMode) || this.lineReduction(column, "column", isHintMode)
         }
-        return didSomething
+        return result
     }
     reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType){
         const isInSameLine = lineType === "column" ? lineTile.isInSameColumn(boxTile) : lineTile.isInSameRow(boxTile)
         return lineTile.getColumn() !== boxTile.getColumn() && lineTile.getRow() !== boxTile.getRow() && !isInSameLine && lineTile.isInSameBox(boxTile) && boxTile.getCandidateList().includes(dup) &&  !this.candidateHasDuplicatesOutsideBox(lineTile, lineArr)
     }
-    lineReduction(line, lineType){
+    lineReduction(line, lineType, isHintMode){
         let didSomething = false
+        let result = null
         const duplicates = this.duplicateCanidates(line)
         duplicates.map(dup=>{
             const lineArr = this.getTilesInLineWithDuplicates(line,dup)
             lineArr.map(lineTile =>{
                 lineTile.getBoxTiles().map(boxTile =>{
                     if (this.reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType)) {
-                        boxTile.removeFromCandidateList(dup)
-                        didSomething = true
+                        if (isHintMode) {
+                            result = `Try using Box/line reduction at ${lineTile.getRow()}, ${lineTile.getColumn()}`
+                            didSomething = true
+                        }else boxTile.removeFromCandidateList(dup)
                     }
                 })
             })
 
         })
-        return didSomething
+        if (isHintMode) return result
+        else return didSomething
     }
 
     candidateHasDuplicatesOutsideBox(tile, line){
