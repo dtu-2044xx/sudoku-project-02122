@@ -22,6 +22,7 @@ const readFileToBoardContinue = () => {
                 let object = JSON.parse(rows[row * boardSize + column])
 				grid[row][column] = new Tile(object.r, object.c, object.value, object.note, object.isTextfield, object.boardSize)
                 grid[row][column].setUserValue(object.userValue)
+				grid[row][column].setCandidateList(object.candidates)
 			}
 		}
 	} catch (err) {
