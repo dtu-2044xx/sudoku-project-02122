@@ -8,6 +8,7 @@ class UI{
 		this.isEraseInput = false
 		this.timerInterval =  parseInt(constinueTime) || 0
 		this.pausedTimer = false
+		this.previousValue = null
 	}
 	initBoard() {
 		const board = this.board
@@ -105,21 +106,30 @@ class UI{
 				let tile = _this.board.board[i][j]
 				node.addEventListener("beforeinput", function() {
 					if (_this.isNoteInput || size < 10) {
+						this.previousValue = this.value
 						this.value = ""
-						tile.setValue(null)
-						tile.setIsTextfield(true)
 					}
 				})
 				node.addEventListener("input", function(e) {
 					if (_this.isNoteInput) {
 						_this.notesInputHandler(tile, parseInt(e.target.value))	
 					} else {
-						let value = parseInt(this.value)
-						if (isNaN(value) || value === 0) {
+						if (this.value == "") {
 							this.value = ""
 							tile.setValue(null)
 							tile.setIsTextfield(true)
+							return
+						}
+						let value = parseInt(this.value)
+						if (isNaN(value) || value === 0) {
+							this.value = this.previousValue
 						} else {
+							if (value == this.previousValue) {
+								this.value = ""
+								tile.setValue(null)
+								tile.setIsTextfield(true)
+								return
+							}
 							if (value < 0) value *= -1
 							if (value > size) value = value.toString().substring(0,value.toString().length - 1)
 							this.value = value
