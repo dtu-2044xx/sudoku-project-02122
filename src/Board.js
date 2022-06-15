@@ -585,7 +585,7 @@ class Board {
     }
     lineReduction(line, lineType, isHintMode){
         let didSomething = false
-        let result = null
+        let result = ""
         const duplicates = this.duplicateCanidates(line)
         duplicates.map(dup=>{
             const lineArr = this.getTilesInLineWithDuplicates(line,dup)
