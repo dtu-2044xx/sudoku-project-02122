@@ -9,6 +9,8 @@ class UI{
 		this.timerInterval =  parseInt(constinueTime) || 0
 		this.pausedTimer = false
 		this.previousValue = null
+		this.boardSolved = false
+		this.missingCandidatesMessage = 'Please assign the candidates first. This can be done manually or by pressing the button "Assign Candidates".'
 	}
 	initBoard() {
 		const board = this.board
@@ -66,10 +68,18 @@ class UI{
 		btn.addEventListener("click", ()=> this.solveButtonHandler());
 	}
 	solveButtonHandler(){
+		if (!this.candidateListsAreAssigned()) {
+			console.log("Assigning candidate lists before solving.")
+			this.board.assignCandidateLists()
+		}
 		this.board.solve()
-		this.displaySolutionBoard(this.board.solutions[0], "solution")
-		document.getElementById("random-hint-button").setAttribute("disabled", "true")
-        document.getElementById("validate-solution-button").setAttribute("disabled", "true")
+		if (this.board.solutions.length === 0) {
+			document.getElementById("hint-textbox").innerHTML = "I didn't find any solutions for the current board."
+		} else {
+			this.boardSolved = true
+			this.displaySolutionBoard(this.board.solutions[0], "solution")
+			this.setUIToDisabled(true)
+		}	
 	}
 
 	displaySolutionBoard(boardGame){
@@ -98,6 +108,7 @@ class UI{
 			}
 			writeBoardToFile(board)
 			writeTimeToFile(this.timerInterval)
+			document.getElementById("hint-textbox").innerHTML = "Game has been saved."
 		})
 	}
 	userInputHandler() {	
@@ -111,21 +122,22 @@ class UI{
 					if (_this.isNoteInput || size < 10) {
 						this.previousValue = this.value
 						this.value = ""
+						tile.setValue(null)
+						tile.setIsTextfield(true)
 					}
 				})
 				node.addEventListener("input", function(e) {
 					if (_this.isNoteInput) {
 						_this.notesInputHandler(tile, parseInt(e.target.value))	
 					} else {
-						if (this.value == "") {
-							this.value = ""
-							tile.setValue(null)
-							tile.setIsTextfield(true)
-							return
-						}
+						console.log(this.value)
+						if (this.value == "")
+							throw "How did you reach me?"
 						let value = parseInt(this.value)
 						if (isNaN(value) || value === 0) {
 							this.value = this.previousValue
+							tile.setValue(parseInt(this.previousValue))
+							tile.setIsTextfield(false)
 						} else {
 							if (value == this.previousValue) {
 								this.value = ""
@@ -177,7 +189,7 @@ class UI{
 						_this.syncCandidateLists()
 						_this.getTileHTML(inputTiles[index].getRow(), inputTiles[index].getColumn()).disabled = true
 					} catch (e) {
-						alert("Please assign candidates first.")
+						document.getElementById("hint-textbox").innerHTML = _this.missingCandidatesMessage
 					}
 						break
 				} else {
@@ -185,6 +197,14 @@ class UI{
 				}
 			}
 		})
+	}
+	candidateListsAreAssigned() {
+		let tiles = this.board.getInputTiles()
+		for (let i = 0; i < tiles.length; i++) {
+			if (tiles[i].getCandidateList().length === 0)
+				return false
+		}
+		return true
 	}
 	notesInputHandler(tile, value){
 		let node = this.getTileHTML(tile.getRow(), tile.getColumn())
@@ -202,6 +222,10 @@ class UI{
 	initHintController() {
 		let _this = this
 		document.getElementById("nudge-btn").addEventListener("click", function() {
+			if (!_this.candidateListsAreAssigned()) {
+				document.getElementById("hint-textbox").innerHTML = _this.missingCandidatesMessage
+				return
+			}
 			let result = ""
 			let chooser = 0
 			do {
@@ -251,15 +275,17 @@ class UI{
 					isDone = false
 				}
 			}
-			if (isDone)
-				alert("Congratulations!")
+			if (isDone) {
+				_this.boardSolved = true
+				document.getElementById("hint-textbox").innerHTML = "Congratulations!"
+			}
 		})
 	}
 	handleTimer(){
 		const _this = this
 		setTimeout(step, 1000);
 		function step() {
-			_this.timerInterval += _this.pausedTimer ? 0 : 1000;
+			_this.timerInterval += _this.pausedTimer || _this.boardSolved ? 0 : 1000;
 			setTimeout(step, 1000); 
 			const date = new Date(_this.timerInterval)
 			let sec =  date.getSeconds()
@@ -314,8 +340,8 @@ class UI{
 	}
 	pauseButtonHandler(){
 		document.getElementById("pause-play-btn").addEventListener("click", (e)=>{ 
-			this.pausedTimer = ! this.pausedTimer
-			this.enableOrDisableUI()
+			this.pausedTimer = !this.pausedTimer
+			this.setUIToDisabled(this.pausedTimer)
 			document.getElementById("grid-wrapper").setAttribute("class",  this.pausedTimer ? "grid-game paused" : "grid-game")
 			e.target.setAttribute("class",  this.pausedTimer ? "fa-regular fa-circle-play pause-play-btn fa-2x": "fa-regular fa-circle-pause pause-play-btn fa-2x")
 			const node = document.getElementsByTagName("textarea")
@@ -341,17 +367,20 @@ class UI{
 				this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn()).setAttribute("placeholder", string)
 			}
 	}
-	enableOrDisableUI() {
+	setUIToDisabled(boolean) {
+		if (this.boardSolved && !boolean) return
 		for (let i = 0; i < this.board.board.length; i++) {
 			for (let j = 0; j < this.board.board.length; j++)
-				this.getTileHTML(i, j).disabled = this.pausedTimer ? true : false
+				this.getTileHTML(i, j).disabled = boolean
 		}
 		let buttons = document.getElementsByClassName("game-page-btn")
 		for (let i = 0; i < buttons.length; i++)
-			buttons[i].disabled = this.pausedTimer ? true : false
+			buttons[i].disabled = boolean
 		buttons = document.getElementsByClassName("notes-button")
 		for (let i = 0; i < buttons.length; i++)
-			buttons[i].disabled = this.pausedTimer ? true : false
+			buttons[i].disabled = boolean
+		document.getElementById("home-button").disabled = false
+		document.getElementById("saveGame").disabled = false
 
 	}
 	display(){
