@@ -18,14 +18,14 @@ class UI{
 			rowWrapper.setAttribute("class", "row-wrapper")
 			for (let j = 0; j < board.board.length; j++) {
 				const tile = board.getBoard()[i][j]
-				if (tile.getIsTextfield())
+				if (tile.getIsTextfield() || tile.getUserValue())
 					rowWrapper.insertAdjacentElement("beforeend", gridInputField({
 						placeholder:"",
 						id:`${i},${j}`, 
 						className: `grid-element ${this.getPositionClass(i, j)} input-element`,
 						cols:"1",
-						rows:"1"
-						// onChange: ()=>this.notesInputHandler()
+						rows:"1",
+						placeholder: this.getCandidateListToString(tile.getCandidateList())
 					}))
 					else
 					rowWrapper.insertAdjacentElement(
@@ -38,6 +38,9 @@ class UI{
 				gridWrapper.insertAdjacentElement("beforeend",rowWrapper)
 			}
 		}
+	}
+	getCandidateListToString(arr){
+		return arr.join(" ")
 	}
 	getPositionClass(i, j){
 		const size = this.board.board.length
@@ -134,6 +137,7 @@ class UI{
 							if (value > size) value = value.toString().substring(0,value.toString().length - 1)
 							this.value = value
 							tile.setValue(value)
+							tile.setUserValue(value)
 							tile.setIsTextfield(false)
 							this.setAttribute("placeholder", "")
 							tile.setCandidateList([])
