@@ -269,6 +269,60 @@ describe("Board", () => {
                 expect(boardObj.getSolutions()[0][r][c]).toBe(solution[r][c])
             }
         }
+
+        // Bruteforce on a board with more than one solution
+        const b = new Board();
+        let values = 
+        [
+            [2, 9, 5, 7, 4, 3, 8, 6, 1],
+            [4, 3, 1, 8, 6, 5, 9, 0, 0],
+            [8, 7, 6, 1, 9, 2, 5, 4, 3],
+            [3, 8, 7, 4, 5, 9, 2, 1, 6],
+            [6, 1, 2, 3, 8, 7, 4, 9, 5],
+            [5, 4, 9, 2, 1, 6, 7, 3, 8],
+            [7, 6, 3, 5, 2, 4, 1, 8, 9],
+            [9, 2, 8, 6, 7, 1, 3, 5, 4],
+            [1, 5, 4, 9, 3, 8, 6, 0, 0]
+        ]
+        for (let r = 0; r < values.length; r++) {
+            for (let c = 0; c < values.length; c++) {
+                if (values[r][c] == 0) {
+                    values[r][c] = new Tile(r, c, null, "", true, values.length);
+                } else {
+                    values[r][c] = new Tile(r, c, values[r][c], "", false, values.length);
+                }
+            }
+        }
+        b.setBoard(values)
+        b.assignCandidateLists()
+        b.bruteforce(3)
+        let solution1 = 
+        [
+            [2, 9, 5, 7, 4, 3, 8, 6, 1],
+            [4, 3, 1, 8, 6, 5, 9, 2, 7],
+            [8, 7, 6, 1, 9, 2, 5, 4, 3],
+            [3, 8, 7, 4, 5, 9, 2, 1, 6],
+            [6, 1, 2, 3, 8, 7, 4, 9, 5],
+            [5, 4, 9, 2, 1, 6, 7, 3, 8],
+            [7, 6, 3, 5, 2, 4, 1, 8, 9],
+            [9, 2, 8, 6, 7, 1, 3, 5, 4],
+            [1, 5, 4, 9, 3, 8, 6, 7, 2]
+        ]
+        let solution2 = 
+        [
+            [2, 9, 5, 7, 4, 3, 8, 6, 1],
+            [4, 3, 1, 8, 6, 5, 9, 7, 2],
+            [8, 7, 6, 1, 9, 2, 5, 4, 3],
+            [3, 8, 7, 4, 5, 9, 2, 1, 6],
+            [6, 1, 2, 3, 8, 7, 4, 9, 5],
+            [5, 4, 9, 2, 1, 6, 7, 3, 8],
+            [7, 6, 3, 5, 2, 4, 1, 8, 9],
+            [9, 2, 8, 6, 7, 1, 3, 5, 4],
+            [1, 5, 4, 9, 3, 8, 6, 2, 7]
+        ]
+        expect(b.solutions.length).toBe(2)
+        expect(b.isArrayInSolutions(solution1)).toBeTruthy()
+        expect(b.isArrayInSolutions(solution2)).toBeTruthy()
     });
     it("assignCandidateList() should assign the candidate list for all tiles", () => {
         const boardObj = new Board();
@@ -353,7 +407,7 @@ describe("Board", () => {
         expect(board.singleCandidates(true)).toEqual("Try using single candidate on tile (9,3)")
     })
     it("hiddenSingles() should set values according to the strategy", () => {
-        const board = new Board()
+        let board = new Board()
         let boardNumbers = [
             [2, 0, 0, 0, 7, 0, 0, 3, 8],
             [0, 0, 0, 0, 0, 6, 0, 7, 0],
@@ -376,7 +430,7 @@ describe("Board", () => {
         board.setBoard(boardNumbers)
         board.generateRelatedTiles()
         board.assignCandidateLists()
-        const b = board.getBoard()
+        let b = board.getBoard()
         let t = null; let tc = null
 
         // tiles [r,c] = [0,0], [1,0] (shouldn't change a value and should remove candidates)
@@ -420,6 +474,41 @@ describe("Board", () => {
         // tiles [r,c] = [7,0] (by box (z === 2))
         t = b[7][0];tc = t.getCandidateList()
         expect(t.value).toBe(8);expect(tc.length).toBe(0)
+
+        // Testing Hints
+        board = new Board()
+        boardNumbers = [
+            [2, 0, 6, 0, 7, 0, 0, 3, 8],
+            [0, 0, 0, 0, 0, 6, 0, 7, 0],
+            [3, 0, 0, 0, 4, 0, 6, 0, 0],
+            [0, 0, 8, 0, 2, 0, 7, 0, 0],
+            [1, 0, 0, 0, 0, 0, 0, 0, 6],
+            [6, 0, 7, 0, 3, 0, 4, 0, 0],
+            [0, 0, 4, 0, 8, 0, 0, 0, 9],
+            [0, 6, 0, 4, 0, 0, 0, 0, 0],
+            [9, 1, 0, 0, 6, 0, 0, 0, 2]
+        ]
+        for (let r = 0; r < boardNumbers.length; r++) {
+            for (let c = 0; c < boardNumbers.length; c++) {
+                if (boardNumbers[r][c] == 0)
+                    boardNumbers[r][c] = new Tile(r, c, null, "", true, boardNumbers.length)
+                else if (boardNumbers[r][c] != 0)
+                    boardNumbers[r][c] = new Tile(r, c, boardNumbers[r][c], "", false, boardNumbers.length)
+            }
+        }
+        board.setBoard(boardNumbers)
+        board.generateRelatedTiles()
+        board.assignCandidateLists()
+        b = board.getBoard()
+        t = null
+
+        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on row 1.")
+        t = b[0][1]; t.setValue(4); t.setCandidateList([]); t.removeCandidateFromRelatedTiles(4)
+        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on column 1.")
+        t = b[3][0]; t.setValue(4); t.setCandidateList([]); t.removeCandidateFromRelatedTiles(4)
+        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on box 1.")
+        t = b[2][1]; t.setValue(7); t.setCandidateList([]); t.removeCandidateFromRelatedTiles(7)
+        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on row 2.")
     })
     it("nakedCandidatesPair() should remove numbers from candidateLists according to the strategy", () => {
         const board = new Board()

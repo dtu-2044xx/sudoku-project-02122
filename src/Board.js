@@ -96,18 +96,6 @@ class Board {
         }
         return true;
     }
-    boardToString() {
-        const board = this.board;
-        let output = "" + Math.sqrt(board.length) + ";" + Math.sqrt(board.length) + "\n";
-        for (let r = 0; r < board.length; r++) {
-            output += board[r][0].value;
-            for (let c = 1; c < board.length; c++) {
-                output += ";" + board[r][c].value;
-            }
-            output += "\n";
-        }
-        return output;
-    }
     getRowTiles(int) {
         return this.board[int]
     }
@@ -128,6 +116,7 @@ class Board {
     }
     hiddenSingles(hint) {
         console.log("Solver: Finding hidden singles")
+        let didSomething = false
         let hintString = ""
         for (let rowColumnBoxIndex = 0; rowColumnBoxIndex < this.board.length; rowColumnBoxIndex++) {
             for (let z = 0; z < 3; z++) {
@@ -162,17 +151,13 @@ class Board {
                                 rowColumnBoxString = "column"
                             else if (z === 2)
                                 rowColumnBoxString = "box"
-                            hintString = "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1)
+                            hintString = "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1) + "."
+                            didSomething = true
                         }
                     }
                 }
             }
         }
-        let didSomething
-        if (hintString == "")
-            didSomething = false
-        else
-            didSomething = true
         console.log("Solver: Found hidden singles = ", didSomething)
         return hintString
     }
@@ -249,8 +234,7 @@ class Board {
                                 let currentTile = relatedTiles[k]
                                 if (!tile.includes(currentTile)) {
                                     for (let l = 0; l < tiles[i].getCandidateList().length; l++)
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l]))
-                                            didSomething = true
+                                        currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l])
                                 }
                             }
                         }
@@ -264,15 +248,12 @@ class Board {
                                 string += "[" + (tile[q].getRow() + 1) + "," + (tile[q].getColumn() + 1) + "]"
                             }
                             hintString = "Use Naked Candidates on tile [r,c] = " + string + "."
+                            didSomething = true
                         }
                     }
                 }
             }
         }
-        if (hintString == "")
-            didSomething = false
-        else
-            didSomething = true
         console.log("Solver: Found naked candidates (" + int + ") = ", didSomething)
         return hintString
     }
@@ -432,9 +413,10 @@ class Board {
         }
         return arr
     }
-    bruteforce() {
+    bruteforce(amountOfSolutionsToFind) {
         console.log("Solver: Starting bruteforce")
-        let amountOfSolutionsToFind = 1
+        if (!amountOfSolutionsToFind) amountOfSolutionsToFind = 1
+        else if (amountOfSolutionsToFind > 1) this.assignCandidateLists()
         let tiles = this.getInputTiles();
 
         if(this.checkBoard()){
@@ -463,8 +445,7 @@ class Board {
                     break
                 }
             }
-            if (validBoard) {
-            // if (this.checkBoard()) { // old bruteforce
+            if (validBoard && this.checkBoard()) {
                 if (!this.isArrayInSolutions(this.boardValueToArray())){ 
                     this.solutions.push(this.boardValueToArray()); 
                     if (this.solutions.length === amountOfSolutionsToFind)
