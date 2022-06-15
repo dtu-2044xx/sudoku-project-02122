@@ -31,9 +31,9 @@ class Board {
         }
         
         const difficulties = new Map();
-        difficulties.set("hard", parseInt((17*size*size)/81))
-        difficulties.set("medium", parseInt((25*size*size)/81))
-        difficulties.set("easy", parseInt((30*size*size)/81))
+        difficulties.set("hard", parseInt((23*size*size)/81))
+        difficulties.set("medium", parseInt((28*size*size)/81))
+        difficulties.set("easy", parseInt((33*size*size)/81))
     
         const numbers = [...Array(size*size).keys()].sort((a, b) => 0.5 - Math.random());
 
@@ -87,7 +87,11 @@ class Board {
 
             if(numbersRemoved === numbersToRemove) break
         }
-
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                this.board[r][c].setCandidateList([])
+            }
+        }
     }
     getInputTiles() {
         const board = this.board;
