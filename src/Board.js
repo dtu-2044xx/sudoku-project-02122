@@ -571,10 +571,11 @@ class Board {
         console.log("Solver: Box/line reduction start")
         const board = this.board
         let result = null
+        console.log(board)
         for (let i =0; i<this.board.length; i++){
             const row = this.board[i]
             const column = board.map(_row =>_row[i])
-            result = this.lineReduction(row, "row", isHintMode) || this.lineReduction(column, "column", isHintMode)
+            result = this.lineReduction(column, "column", isHintMode) || this.lineReduction(row, "row", isHintMode)
         }
         console.log("Solver: Box/line reduction end", result)
         return result
@@ -592,14 +593,15 @@ class Board {
             lineArr.map(lineTile =>{
                 lineTile.getBoxTiles().map(boxTile =>{
                     if (this.reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType)) {
-                        if (isHintMode) {
+                        if (isHintMode)
                             result = `Try using Box/line reduction at ${lineTile.getRow()}, ${lineTile.getColumn()}`
+                        else {
+                            boxTile.removeFromCandidateList(dup)
                             didSomething = true
-                        }else boxTile.removeFromCandidateList(dup)
+                        }
                     }
                 })
             })
-
         })
         if (isHintMode) return result
         else return didSomething
