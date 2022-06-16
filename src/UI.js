@@ -111,6 +111,35 @@ class UI{
 			document.getElementById("hint-textbox").innerHTML = "Game has been saved."
 		})
 	}
+	getTileFromHTML(tileHTML) {
+		let index = tileHTML.id.indexOf(",")
+		let row = tileHTML.id.substring(0, index)
+		let column = tileHTML.id.substring(index + 1, tileHTML.id.length)
+		return this.board.board[row][column]
+	}
+	setValue(t, value) {
+		let tile
+		let tileHTML
+		if (t.boardSize !== undefined) {
+			tile = t
+			tileHTML = this.getTileHTML(t.getRow(), t.getColumn())
+		} else {
+			tile = this.getTileFromHTML(t)
+			tileHTML = t
+		}
+		if (value == "" || value == null) {
+			tileHTML.value = ""
+			tile.setValue(null)
+			tile.setIsTextfield(true)
+			tile.setUserValue(null)
+		} else {
+			value = parseInt(value)
+			tileHTML.value = value
+			tile.setValue(value)
+			tile.setIsTextfield(false)
+			tile.setUserValue(value)
+		}
+	}
 	userInputHandler() {	
 		const _this = this
 		let size = this.board.board.length
@@ -120,10 +149,8 @@ class UI{
 				let tile = _this.board.board[i][j]
 				node.addEventListener("beforeinput", function() {
 					if (_this.isNoteInput || size < 10) {
-						this.previousValue = this.value
-						this.value = ""
-						tile.setValue(null)
-						tile.setIsTextfield(true)
+						_this.previousValue = this.value
+						_this.setValue(tile, "")
 					}
 				})
 				node.addEventListener("input", function(e) {
@@ -132,25 +159,18 @@ class UI{
 					} else {
 						console.log(this.value)
 						if (this.value == "")
-							throw "How did you reach me?"
+							_this.setValue(tile, "")
 						let value = parseInt(this.value)
 						if (isNaN(value) || value === 0) {
-							this.value = this.previousValue
-							tile.setValue(parseInt(this.previousValue))
-							tile.setIsTextfield(false)
+							_this.setValue(tile, _this.previousValue)
 						} else {
-							if (value == this.previousValue) {
-								this.value = ""
-								tile.setValue(null)
-								tile.setIsTextfield(true)
+							if (value == _this.previousValue) {
+								_this.setValue(tile, "")
 								return
 							}
 							if (value < 0) value *= -1
 							if (value > size) value = value.toString().substring(0,value.toString().length - 1)
-							this.value = value
-							tile.setValue(value)
-							tile.setUserValue(value)
-							tile.setIsTextfield(false)
+							_this.setValue(tile, value)
 							this.setAttribute("placeholder", "")
 							tile.setCandidateList([])
 							tile.removeCandidateFromRelatedTiles(value)
@@ -314,8 +334,6 @@ class UI{
 		const node = document.getElementById("erase-btn")
 		node.addEventListener("click", ()=>{
 			this.isEraseInput = !this.isEraseInput
-			// this.isNoteInput = false
-
 			node.setAttribute("class", this.isEraseInput ? "notes-button checked": "notes-button")
 		})
 
@@ -328,11 +346,9 @@ class UI{
 				const node = document.getElementById(`${i},${j}`)
 				node.addEventListener("click", ()=>{
 					if(_this.isEraseInput) {
+						_this.setValue(node, "")
 						node.setAttribute("placeholder", "")
 						_this.board.board[i][j].setCandidateList([])
-						node.value = ""
-						_this.board.board[i][j].setValue(null)
-						_this.board.board[i][j].setIsTextfield(true)
 					}
 				})
 			}
@@ -357,15 +373,10 @@ class UI{
 	}
 	syncCandidateLists() {
 		let inputTiles = this.board.getInputTiles()
-			for (let i = 0; i < inputTiles.length; i++){
-				let string = ""
-				let candidateList = inputTiles[i].getCandidateList()
-				if (candidateList[0] != undefined)
-					string += candidateList[0]
-				for (let j = 1; j < candidateList.length; j++)
-					string += " " + candidateList[j]
-				this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn()).setAttribute("placeholder", string)
-			}
+		for (let i = 0; i < inputTiles.length; i++){
+			let string = inputTiles[i].getCandidateList().toString().replaceAll(",", " ")
+			this.getTileHTML(inputTiles[i].getRow(), inputTiles[i].getColumn()).setAttribute("placeholder", string)
+		}
 	}
 	setUIToDisabled(boolean) {
 		if (this.boardSolved && !boolean) return
