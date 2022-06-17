@@ -814,7 +814,7 @@ describe("Board", () => {
         boardObj.setBoard(board)
        
         boardObj.assignCandidateLists()
-        expect(boardObj.xWing(true)).toEqual("Try and look at the following rows: 6 and 2. You can use the x-wing strategy with the candidate: 7<br>Learn more at sudokuwiki.org/X_Wing_Strategy")
+        expect(boardObj.xWing(true)).toEqual("Try and look at the following rows: F and B. You can use the x-wing strategy with the candidate: 7<br>Learn more at sudokuwiki.org/X_Wing_Strategy")
         boardObj.xWing()
         expect(boardObj.getBoard()[0][3].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,8]))
         expect(boardObj.getBoard()[4][3].getCandidateList()).toEqual(expect.arrayContaining([2,8,9]))
@@ -923,7 +923,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[1][8].getCandidateList()).toEqual(expect.arrayContaining([2,3,6,7,8]))
         expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,5,8,9]))
         expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5,8]))
-        expect(boardObj.pointingRemoval(true)).toEqual("Try looking at the tile at (4,2) and use pointing pairs with the candidate 2<br>Learn more at sudokuwiki.org/Intersection_Removal")
+        expect(boardObj.pointingRemoval(true)).toEqual("Try looking at tile B4 and use pointing pairs with the candidate 2<br>Learn more at sudokuwiki.org/Intersection_Removal")
         boardObj.pointingRemoval()
         expect(boardObj.getBoard()[1][6].getCandidateList()).toEqual(expect.arrayContaining([3,7,9]))
         expect(boardObj.getBoard()[1][7].getCandidateList()).toEqual(expect.arrayContaining([3,5,9]))
@@ -959,7 +959,7 @@ describe("Board", () => {
         boardObj.setBoard(board)
        
         boardObj.assignCandidateLists()
-        expect(boardObj.pointingRemoval(true)).toEqual("Try looking at the tile at (7,3) and use pointing pairs with the candidate 6<br>Learn more at sudokuwiki.org/Intersection_Removal")
+        expect(boardObj.pointingRemoval(true)).toEqual("Try looking at tile C7 and use pointing pairs with the candidate 6<br>Learn more at sudokuwiki.org/Intersection_Removal")
     })
     it("copyBoard() should make a new board which is equivalent, but changeable without changing the original board", () => {
         let board = new Board()

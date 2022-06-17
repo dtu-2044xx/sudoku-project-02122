@@ -1,4 +1,5 @@
 const {Tile} = require("./Tile.js")
+const { getTileColumnName, getTileRowName} = require("./helpers/rowAndColumnNames")
 
 class Board {
     constructor(){
@@ -425,9 +426,9 @@ class Board {
         if (hint) {
             let msg = ""
             if (rowRectangles.length > 0) {
-                msg = ("rows: " + (rowRectangles[0][0]+1) + " and " + (rowRectangles[0][1]+1) + ". You can use the x-wing strategy with the candidate: " + rowRectangles[0][4])
+                msg = ("rows: " + (getTileRowName(rowRectangles[0][0],size)) + " and " + (getTileRowName(rowRectangles[0][1],size)) + ". You can use the x-wing strategy with the candidate: " + rowRectangles[0][4])
             } else if (colRectangles.length > 0) {
-                msg = ("columns: " + (colRectangles[0][0]+1) + " and " + (colRectangles[0][1]+1) + ". You can use the x-wing strategy with the candidate: " + colRectangles[0][4])
+                msg = ("columns: " + (getTileColumnName(colRectangles[0][0],size)) + " and " + (getTileColumnName(colRectangles[0][1],size)) + ". You can use the x-wing strategy with the candidate: " + colRectangles[0][4])
             } else {
                 return ""
             }
@@ -734,13 +735,13 @@ class Board {
         if (hint) {
             let msg = ""
             if (deleteCandidateRows.length > 0) {
-                msg = ((deleteCandidateRows[0][1].getColumn()+1) + "," + (deleteCandidateRows[0][1].getRow()+1) + ") and use pointing pairs with the candidate " + deleteCandidateRows[0][0])
+                msg = (getTileRowName(deleteCandidateRows[0][1].getRow(), size) + getTileColumnName(deleteCandidateRows[0][1].getColumn()) + " and use pointing pairs with the candidate " + deleteCandidateRows[0][0])
             } else if (deleteCandidateCols.length > 0) {
-                msg = ((deleteCandidateCols[0][1].getColumn()+1) + "," + (deleteCandidateCols[0][1].getRow()+1) + ") and use pointing pairs with the candidate " + deleteCandidateCols[0][0])
+                msg = (getTileRowName(deleteCandidateCols[0][1].getRow(), size) + getTileColumnName(deleteCandidateCols[0][1].getColumn()) + " and use pointing pairs with the candidate " + deleteCandidateCols[0][0])
             } else {
                 return ""
             }
-            return ("Try looking at the tile at (" + msg + "<br>Learn more at sudokuwiki.org/Intersection_Removal")
+            return ("Try looking at tile " + msg + "<br>Learn more at sudokuwiki.org/Intersection_Removal")
         }
         console.log("Solver: Pointing removal end = ", didSomething)
         return didSomething
