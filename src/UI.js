@@ -1,6 +1,6 @@
 const { writeBoardToFile , writeTimeToFile} = require("./helpers/writeToFile")
-const { gridInputField, gridTextField } = require("./UI-components/UIComponents")
-
+const { gridInputField, gridTextField, feedbackBanner } = require("./UI-components/UIComponents")
+const { getTileColumnName, getTileRowName} = require("./helpers/rowAndColumnNames")
 class UI{
 	constructor(board, constinueTime){
 		this.board = board
@@ -14,32 +14,52 @@ class UI{
 	}
 	initBoard() {
 		const board = this.board
+		const boardSize = this.board.board.length
 		const  gridWrapper = document.getElementById("grid-wrapper");
-		for (let i = 0; i < board.board.length; i++) {
+		const rowContainer = document.createElement("div")
+		rowContainer.setAttribute("class", "row-container")
+		for (let i = -1; i < board.board.length; i++) {
 			const rowWrapper = document.createElement("div")
 			rowWrapper.setAttribute("class", "row-wrapper")
-			for (let j = 0; j < board.board.length; j++) {
-				const tile = board.getBoard()[i][j]
-				if (tile.getIsTextfield() || tile.getUserValue())
-					rowWrapper.insertAdjacentElement("beforeend", gridInputField({
-						placeholder:"",
-						id:`${i},${j}`, 
-						className: `grid-element ${this.getPositionClass(i, j)} input-element`,
-						cols:"1",
-						rows:"1",
-						placeholder: this.getCandidateListToString(tile.getCandidateList())
-					}))
-					else
-					rowWrapper.insertAdjacentElement(
-						"beforeend",
-						gridTextField({
-							id:`${i},${j}`,
-							className: `grid-element ${this.getPositionClass(i, j)}`
-						})
-					);
-				gridWrapper.insertAdjacentElement("beforeend",rowWrapper)
+			for (let j = -1; j < board.board.length; j++) {
+				if (j<0 && i<0) {rowWrapper.insertAdjacentElement("beforeend",  gridTextField({className:`tile-indicator` }))
+			continue
 			}
+				if (j<0 ){
+					const d = gridTextField({className:`tile-indicator tile-indicator-col`})
+					d.innerText= getTileColumnName(i, boardSize)
+					rowWrapper.insertAdjacentElement("beforeend", d)
+				}
+				else if (i<0){
+					const d = gridTextField({className:`tile-indicator tile-indicator-row`})
+					d.innerText= getTileRowName(j, boardSize-1)
+					rowWrapper.insertAdjacentElement("beforeend", d)
+				}
+				else{
+					const tile = board.getBoard()[i][j]
+					if (tile.getIsTextfield() || tile.getUserValue())
+						rowWrapper.insertAdjacentElement("beforeend", gridInputField({
+							placeholder:"",
+							id:`${i},${j}`, 
+							className: `grid-element ${this.getPositionClass(i, j)} input-element`,
+							cols:"1",
+							rows:"1",
+							placeholder: this.getCandidateListToString(tile.getCandidateList())
+						}))
+						else
+						rowWrapper.insertAdjacentElement(
+							"beforeend",
+							gridTextField({
+								id:`${i},${j}`,
+								className: `grid-element ${this.getPositionClass(i, j)}`
+							})
+						);
+				}
+				rowContainer.insertAdjacentElement("beforeend",rowWrapper)
+
+				}
 		}
+		gridWrapper.insertAdjacentElement("beforeend", rowContainer)
 	}
 	getCandidateListToString(arr){
 		return arr.join(" ")
@@ -106,9 +126,13 @@ class UI{
 					board.board[row][column].setUserValue(parseInt(div[i].value))
 				}
 			}
-			writeBoardToFile(board)
-			writeTimeToFile(this.timerInterval)
-			document.getElementById("hint-textbox").innerHTML = "Game has been saved."
+			try{
+				writeBoardToFile(board)
+				writeTimeToFile(this.timerInterval)
+				this.displayFeedback("Game saved successfully", "success")				
+			}catch(err){
+				this.displayFeedback("Error while saving game :/", "danger")
+			}
 		})
 	}
 	userInputHandler() {	
@@ -277,8 +301,9 @@ class UI{
 			}
 			if (isDone) {
 				_this.boardSolved = true
-				document.getElementById("hint-textbox").innerHTML = "Congratulations!"
-			}
+				_this.displayFeedback("Board is valid, congratulations", "success")
+			}else _this.displayFeedback("Board is not valid :/", "danger")
+
 		})
 	}
 	handleTimer(){
@@ -382,6 +407,10 @@ class UI{
 		document.getElementById("home-button").disabled = false
 		document.getElementById("saveGame").disabled = false
 
+	}
+	displayFeedback(feedbackText, type){
+		const node = document.getElementById("alert-wrapper")
+		node.append(feedbackBanner(feedbackText, type))
 	}
 	display(){
 		this.initBoard()
