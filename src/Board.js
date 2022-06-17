@@ -213,7 +213,7 @@ class Board {
                                 rowColumnBoxString = "column"
                             else if (z === 2)
                                 rowColumnBoxString = "box"
-                            hintString = "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1)
+                            hintString = "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1) + "<br> Learn more at sudokuwiki.org/Getting_Started"
                         }
                     }
                 }
@@ -314,7 +314,7 @@ class Board {
                                     string += ", "
                                 string += "[" + (tile[q].getRow() + 1) + "," + (tile[q].getColumn() + 1) + "]"
                             }
-                            hintString = "Use Naked Candidates on tile [r,c] = " + string + "."
+                            hintString = "Use Naked Candidates on tile [r,c] = " + string + ".<br> Learn more at sudokuwiki.org/Naked_Candidates"
                         }
                     }
                 }
@@ -450,7 +450,7 @@ class Board {
             } else {
                 return ""
             }
-            return ("Try and look at the following " + msg)
+            return ("Try and look at the following " + msg + "<br>Learn more at sudokuwiki.org/X_Wing_Strategy")
         }
 
         console.log("Solver: Found X-Wings = ", didSomething)
@@ -595,7 +595,7 @@ class Board {
                 lineTile.getBoxTiles().map(boxTile =>{
                     if (this.reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType)) {
                         if (isHintMode)
-                            result = `Try using Box/line reduction at ${lineTile.getRow()}, ${lineTile.getColumn()}`
+                            result = `Try using Box/line reduction at ${lineTile.getRow()}, ${lineTile.getColumn()}` + "<br> Learn more at sudokuwiki.org/Intersection_Removal"
                         else {
                             boxTile.removeFromCandidateList(dup)
                             didSomething = true
@@ -759,7 +759,7 @@ class Board {
             } else {
                 return ""
             }
-            return ("Try looking at the tile at (" + msg)
+            return ("Try looking at the tile at (" + msg + "<br>Learn more at sudokuwiki.org/Intersection_Removal")
         }
         console.log("Solver: Pointing removal end = ", didSomething)
         return didSomething
