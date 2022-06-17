@@ -1,5 +1,5 @@
 const { writeBoardToFile , writeTimeToFile} = require("./helpers/writeToFile")
-const { gridInputField, gridTextField } = require("./UI-components/UIComponents")
+const { gridInputField, gridTextField, feedbackBanner } = require("./UI-components/UIComponents")
 const { getTileColumnName, getTileRowName} = require("./helpers/rowAndColumnNames")
 class UI{
 	constructor(board, constinueTime){
@@ -126,9 +126,13 @@ class UI{
 					board.board[row][column].setUserValue(parseInt(div[i].value))
 				}
 			}
-			writeBoardToFile(board)
-			writeTimeToFile(this.timerInterval)
-			document.getElementById("hint-textbox").innerHTML = "Game has been saved."
+			try{
+				writeBoardToFile(board)
+				writeTimeToFile(this.timerInterval)
+				this.displayFeedback("Game saved successfully", "success")				
+			}catch(err){
+				this.displayFeedback("Error while saving game :/", "danger")
+			}
 		})
 	}
 	userInputHandler() {	
@@ -297,8 +301,9 @@ class UI{
 			}
 			if (isDone) {
 				_this.boardSolved = true
-				document.getElementById("hint-textbox").innerHTML = "Congratulations!"
-			}
+				_this.displayFeedback("Board is valid, congratulations", "success")
+			}else _this.displayFeedback("Board is not valid :/", "danger")
+
 		})
 	}
 	handleTimer(){
@@ -402,6 +407,10 @@ class UI{
 		document.getElementById("home-button").disabled = false
 		document.getElementById("saveGame").disabled = false
 
+	}
+	displayFeedback(feedbackText, type){
+		const node = document.getElementById("alert-wrapper")
+		node.append(feedbackBanner(feedbackText, type))
 	}
 	display(){
 		this.initBoard()
