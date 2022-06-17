@@ -1,20 +1,28 @@
 <!DOCTYPE html>
 <html>
     <body>
+      <div id="loading-screen" style="width: 100%;
+      height: 100%;
+      position: absolute;
+      display: flex;
+      justify-content: center;
+      align-items: center;" class="loading-wrapper">
+        Generating board - please wait
+      </div>
         <meta charset="UTF-8">
         <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
         <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
         <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'">
         <link rel="stylesheet" href="../../../index.css">
         <script src="https://kit.fontawesome.com/6544bfef51.js" crossorigin="anonymous"></script>
-
-
+        <script>require('bootstrap');</script>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
         <title>Sudoku</title>
         <script src="../homeButton.js"></script>
-        <h3 id="page"></h3>
 
+        <div id="alert-wrapper"></div>
         <h1>Sudoku</h1>
-
+        
         <div class="game-container">
           <div class="grid-timer-container">  
             <div class="timer-container">

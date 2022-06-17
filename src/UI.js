@@ -1,5 +1,5 @@
 const { writeBoardToFile , writeTimeToFile} = require("./helpers/writeToFile")
-const { gridInputField, gridTextField } = require("./UI-components/UIComponents")
+const { gridInputField, gridTextField, feedbackBanner } = require("./UI-components/UIComponents")
 const { getTileColumnName, getTileRowName} = require("./helpers/rowAndColumnNames")
 class UI{
 	constructor(board, constinueTime){
@@ -14,12 +14,14 @@ class UI{
 		this.missingCandidatesMessage = 'Please assign the candidates first. This can be done manually or by pressing the button "Assign Candidates".'
 		this.noSolutionsFoundMessage = "I didn't find any solutions for the current board"
 		this.previousValidBoard = this.board.copyBoard()
-		this.previousValidBoard.solve()
-		if (this.isBoardValid())
-			this.previousValidBoard = this.board.copyBoard()
-		else {
-			this.previousValidBoard = null
-			this.textBox.innerHTML = ""
+		if (this.board.solutions.length === 0) {
+			this.previousValidBoard.solve()
+			if (this.isBoardValid())
+				this.previousValidBoard = this.board.copyBoard()
+			else {
+				this.previousValidBoard = null
+				this.textBox.innerHTML = ""
+			}
 		}
 	}
 	initBoard() {
@@ -37,12 +39,12 @@ class UI{
 			}
 				if (j<0 ){
 					const d = gridTextField({className:`tile-indicator tile-indicator-col`})
-					d.innerText= getTileColumnName(i, boardSize)
+					d.innerText= getTileRowName(i, boardSize)
 					rowWrapper.insertAdjacentElement("beforeend", d)
 				}
 				else if (i<0){
 					const d = gridTextField({className:`tile-indicator tile-indicator-row`})
-					d.innerText= getTileRowName(j, boardSize-1)
+					d.innerText= getTileColumnName(j, boardSize)
 					rowWrapper.insertAdjacentElement("beforeend", d)
 				}
 				else{
@@ -135,14 +137,13 @@ class UI{
 					board.board[row][column].setUserValue(parseInt(div[i].value))
 				}
 			}
-			writeBoardToFile(board)
-			writeTimeToFile(this.timerInterval)
-			_this.textBox.innerHTML = "Game has been saved."
-			let newBoard = _this.board.copyBoard()
-			newBoard.assignUnassignedCandidateLists()
-			newBoard.solve()
-			if (newBoard.solutions.length === 0)
-				_this.textBox.innerHTML += ` Please notice that the current board is invalid so if you load it, you won't be able to return to a valid board by pressing "Back To Valid Board".`
+			try{
+				writeBoardToFile(board)
+				writeTimeToFile(this.timerInterval)
+				this.displayFeedback("Game saved successfully", "success")				
+			}catch(err){
+				this.displayFeedback("Error while saving game :/", "danger")
+			}
 		})
 	}
 	getTileFromHTML(tileHTML) {
@@ -352,10 +353,9 @@ class UI{
 			}
 			if (isDone) {
 				_this.boardSolved = true
-				_this.textBox.innerHTML = "Congratulations! You have succesfully solved the sudoku!"
-			} else {
-				_this.textBox.innerHTML = "The current board has a solution."
-			}
+				_this.displayFeedback("Board is valid, congratulations", "success")
+			}else _this.displayFeedback("Board is not valid :/", "danger")
+
 		})
 	}
 	handleTimer(){
@@ -481,6 +481,18 @@ class UI{
 			buttons[i].disabled = boolean
 		document.getElementById("home-button").disabled = false
 		document.getElementById("return-to-known-valid-board").disabled = false
+	}
+	fadeOutLoadingScreen() {
+		var loadingScreen = document.getElementById("loading-screen")
+		var fadeEffect = setInterval(function() {
+		if (!loadingScreen.style.opacity) loadingScreen.style.opacity = 1
+		if (loadingScreen.style.opacity > 0) loadingScreen.style.opacity -= 0.1
+		else {clearInterval(fadeEffect); loadingScreen.remove()}
+		}, 50)
+	}
+	displayFeedback(feedbackText, type){
+		const node = document.getElementById("alert-wrapper")
+		node.append(feedbackBanner(feedbackText, type))
 	}
 	display(){
 		this.initBoard()

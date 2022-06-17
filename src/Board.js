@@ -1,4 +1,5 @@
 const {Tile} = require("./Tile.js")
+const { getTileColumnName, getTileRowName} = require("./helpers/rowAndColumnNames")
 
 class Board {
     constructor(){
@@ -147,18 +148,6 @@ class Board {
         }
         return true;
     }
-    boardToString() {
-        const board = this.board;
-        let output = "" + Math.sqrt(board.length) + ";" + Math.sqrt(board.length) + "\n";
-        for (let r = 0; r < board.length; r++) {
-            output += board[r][0].value;
-            for (let c = 1; c < board.length; c++) {
-                output += ";" + board[r][c].value;
-            }
-            output += "\n";
-        }
-        return output;
-    }
     getRowTiles(int) {
         return this.board[int]
     }
@@ -179,7 +168,7 @@ class Board {
     }
     hiddenSingles(hint) {
         console.log("Solver: Finding hidden singles")
-        let hintString = ""
+        let didSomething = false
         for (let rowColumnBoxIndex = 0; rowColumnBoxIndex < this.board.length; rowColumnBoxIndex++) {
             for (let z = 0; z < 3; z++) {
                 let tiles = null
@@ -199,13 +188,7 @@ class Board {
                         }
                     }
                     if (amount === 1) {
-                        if (!hint) {
-                            tiles[tileIndexWithCandidate].setValue(candidate)
-                            tiles[tileIndexWithCandidate].setCandidateList([])
-                            tiles[tileIndexWithCandidate].removeCandidateFromRelatedTiles(candidate)
-                            tiles[tileIndexWithCandidate].setIsTextfield(false)
-                        }
-                        if (hintString == "") {
+                        if (hint) {
                             let rowColumnBoxString = ""
                             if (z === 0)
                                 rowColumnBoxString = "row"
@@ -213,19 +196,20 @@ class Board {
                                 rowColumnBoxString = "column"
                             else if (z === 2)
                                 rowColumnBoxString = "box"
-                            hintString = "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1)
+                            return "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1) + "<br> Learn more at sudokuwiki.org/Getting_Started"
+                        } else {
+                            tiles[tileIndexWithCandidate].setValue(candidate)
+                            tiles[tileIndexWithCandidate].setCandidateList([])
+                            tiles[tileIndexWithCandidate].removeCandidateFromRelatedTiles(candidate)
+                            tiles[tileIndexWithCandidate].setIsTextfield(false)
+                            didSomething = true
                         }
                     }
                 }
             }
         }
-        let didSomething
-        if (hintString == "")
-            didSomething = false
-        else
-            didSomething = true
         console.log("Solver: Found hidden singles = ", didSomething)
-        return hintString
+        return didSomething
     }
     combinationUtil(arr,data,start,end,index,r,out){
         if(index == r){
@@ -374,17 +358,7 @@ class Board {
                             tile[int - 2] = relatedTiles[j]
                             found[int - 2] = true
                         }
-                        if (!hint) {
-                            for (let k = 0; k < relatedTiles.length; k++) {
-                                let currentTile = relatedTiles[k]
-                                if (!tile.includes(currentTile)) {
-                                    for (let l = 0; l < tiles[i].getCandidateList().length; l++)
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l]))
-                                            didSomething = true
-                                }
-                            }
-                        }
-                        if (hintString == "") {
+                        if (hint) {
                             let string = "[" + (tiles[i].getRow() + 1) + "," + (tiles[i].getColumn() + 1) + "]"
                             for (let q = 0; q < tile.length; q++) {
                                 if (q === tile.length - 1)
@@ -393,18 +367,24 @@ class Board {
                                     string += ", "
                                 string += "[" + (tile[q].getRow() + 1) + "," + (tile[q].getColumn() + 1) + "]"
                             }
-                            hintString = "Use Naked Candidates on tile [r,c] = " + string + "."
+                            return "Use Naked Candidates on tile [r,c] = " + string + ".<br> Learn more at sudokuwiki.org/Naked_Candidates"
+                        } else {
+                            for (let k = 0; k < relatedTiles.length; k++) {
+                                let currentTile = relatedTiles[k]
+                                if (!tile.includes(currentTile)) {
+                                    for (let l = 0; l < tiles[i].getCandidateList().length; l++) {
+                                        currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l])
+                                        didSomething = true
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
-        if (hintString == "")
-            didSomething = false
-        else
-            didSomething = true
         console.log("Solver: Found naked candidates (" + int + ") = ", didSomething)
-        return hintString
+        return didSomething
     }
     xWing(hint) {
         console.log("Solver: Finding X-Wings")
@@ -523,13 +503,13 @@ class Board {
         if (hint) {
             let msg = ""
             if (rowRectangles.length > 0) {
-                msg = ("rows: " + (rowRectangles[0][0]+1) + " and " + (rowRectangles[0][1]+1) + ". You can use the x-wing strategy with the candidate: " + rowRectangles[0][4])
+                msg = ("rows: " + (getTileRowName(rowRectangles[0][0],size)) + " and " + (getTileRowName(rowRectangles[0][1],size)) + ". You can use the x-wing strategy with the candidate: " + rowRectangles[0][4])
             } else if (colRectangles.length > 0) {
-                msg = ("columns: " + (colRectangles[0][0]+1) + " and " + (colRectangles[0][1]+1) + ". You can use the x-wing strategy with the candidate: " + colRectangles[0][4])
+                msg = ("columns: " + (getTileColumnName(colRectangles[0][0],size)) + " and " + (getTileColumnName(colRectangles[0][1],size)) + ". You can use the x-wing strategy with the candidate: " + colRectangles[0][4])
             } else {
                 return ""
             }
-            return ("Try and look at the following " + msg)
+            return ("Try and look at the following " + msg + "<br>Learn more at sudokuwiki.org/X_Wing_Strategy")
         }
 
         console.log("Solver: Found X-Wings = ", didSomething)
@@ -674,7 +654,7 @@ class Board {
                 lineTile.getBoxTiles().map(boxTile =>{
                     if (this.reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType)) {
                         if (isHintMode)
-                            result = `Try using Box/line reduction at ${lineTile.getRow()}, ${lineTile.getColumn()}`
+                            result = `Try using Box/line reduction at ${lineTile.getRow()}, ${lineTile.getColumn()}` + "<br> Learn more at sudokuwiki.org/Intersection_Removal"
                         else {
                             boxTile.removeFromCandidateList(dup)
                             didSomething = true
@@ -832,13 +812,13 @@ class Board {
         if (hint) {
             let msg = ""
             if (deleteCandidateRows.length > 0) {
-                msg = ((deleteCandidateRows[0][1].getColumn()+1) + "," + (deleteCandidateRows[0][1].getRow()+1) + ") and use pointing pairs with the candidate " + deleteCandidateRows[0][0])
+                msg = (getTileRowName(deleteCandidateRows[0][1].getRow(), size) + getTileColumnName(deleteCandidateRows[0][1].getColumn()) + " and use pointing pairs with the candidate " + deleteCandidateRows[0][0])
             } else if (deleteCandidateCols.length > 0) {
-                msg = ((deleteCandidateCols[0][1].getColumn()+1) + "," + (deleteCandidateCols[0][1].getRow()+1) + ") and use pointing pairs with the candidate " + deleteCandidateCols[0][0])
+                msg = (getTileRowName(deleteCandidateCols[0][1].getRow(), size) + getTileColumnName(deleteCandidateCols[0][1].getColumn()) + " and use pointing pairs with the candidate " + deleteCandidateCols[0][0])
             } else {
                 return ""
             }
-            return ("Try looking at the tile at (" + msg)
+            return ("Try looking at tile " + msg + "<br>Learn more at sudokuwiki.org/Intersection_Removal")
         }
         console.log("Solver: Pointing removal end = ", didSomething)
         return didSomething
@@ -858,7 +838,7 @@ class Board {
 			let innerBoard = []
 			for (let c = 0; c < this.board.length; c++) {
 				let value = b[r][c].getValue()
-				let tile = new Tile(r, c, value, "", value === null ? true : false, b[r][c].boardSize)
+				let tile = new Tile(r, c, value, "", value === null || value === 0? true : false, b[r][c].boardSize)
                 tile.setUserValue(b[r][c].getUserValue())
 				let candidateList = []
 				for (let i = 0; i < b[r][c].getCandidateList().length; i++) {
