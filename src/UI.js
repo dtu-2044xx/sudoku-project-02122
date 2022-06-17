@@ -1,5 +1,5 @@
 const { writeBoardToFile , writeTimeToFile} = require("./helpers/writeToFile")
-const { gridInputField, gridTextField } = require("./UI-components/UIComponents")
+const { gridInputField, gridTextField, feedbackBanner } = require("./UI-components/UIComponents")
 const { getTileColumnName, getTileRowName} = require("./helpers/rowAndColumnNames")
 class UI{
 	constructor(board, constinueTime){
@@ -137,14 +137,13 @@ class UI{
 					board.board[row][column].setUserValue(parseInt(div[i].value))
 				}
 			}
-			writeBoardToFile(board)
-			writeTimeToFile(this.timerInterval)
-			_this.textBox.innerHTML = "Game has been saved."
-			let newBoard = _this.board.copyBoard()
-			newBoard.assignUnassignedCandidateLists()
-			newBoard.solve()
-			if (newBoard.solutions.length === 0)
-				_this.textBox.innerHTML += ` Please notice that the current board is invalid so if you load it, you won't be able to return to a valid board by pressing "Back To Valid Board".`
+			try{
+				writeBoardToFile(board)
+				writeTimeToFile(this.timerInterval)
+				this.displayFeedback("Game saved successfully", "success")				
+			}catch(err){
+				this.displayFeedback("Error while saving game :/", "danger")
+			}
 		})
 	}
 	getTileFromHTML(tileHTML) {
@@ -351,10 +350,9 @@ class UI{
 			}
 			if (isDone) {
 				_this.boardSolved = true
-				_this.textBox.innerHTML = "Congratulations! You have succesfully solved the sudoku!"
-			} else {
-				_this.textBox.innerHTML = "The current board has a solution."
-			}
+				_this.displayFeedback("Board is valid, congratulations", "success")
+			}else _this.displayFeedback("Board is not valid :/", "danger")
+
 		})
 	}
 	handleTimer(){
@@ -488,6 +486,10 @@ class UI{
 		if (loadingScreen.style.opacity > 0) loadingScreen.style.opacity -= 0.1
 		else {clearInterval(fadeEffect); loadingScreen.remove()}
 		}, 50)
+	}
+	displayFeedback(feedbackText, type){
+		const node = document.getElementById("alert-wrapper")
+		node.append(feedbackBanner(feedbackText, type))
 	}
 	display(){
 		this.initBoard()
