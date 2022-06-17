@@ -94,6 +94,13 @@ class Tile {
 		}
 		return returnTiles
 	}
+	keepOnlyCandidateList(candidates){
+		let list = []
+		this.candidates.forEach(candidate => {
+			if(candidates.includes(candidate)) list.push(candidate)
+		})
+		this.setCandidateList(list)
+	}
 	removeFromCandidateList(candidate){
 		const index = this.candidates.indexOf(candidate)
 		if (index != -1) {

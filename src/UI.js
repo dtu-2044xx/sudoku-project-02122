@@ -314,12 +314,15 @@ class UI{
 						}
 						break
 					case 4:
-						result = _this.board.pointingRemoval(true)
+						result = _this.board.hiddenCandidates(true)
 						break
 					case 5:
-						result = _this.board.boxLineReduction(true)
+						result = _this.board.pointingRemoval(true)
 						break
 					case 6:
+						result = _this.board.boxLineReduction(true)
+						break
+					case 7:
 						result = _this.board.xWing(true)
 						break
 					default:

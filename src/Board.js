@@ -227,6 +227,84 @@ class Board {
         console.log("Solver: Found hidden singles = ", didSomething)
         return hintString
     }
+    combinationUtil(arr,data,start,end,index,r,out){
+        if(index == r){
+            let temp = []
+            for(let j=0; j<r; j++){
+                temp.push(data[j])
+            }
+            out.push(temp)
+        }
+    
+        for(let i=start; i<=end && end-i+1 >= r-index; i++){
+            data[index] = arr[i]
+            this.combinationUtil(arr, data, i+1, end, index+1,r,out)
+        }
+        
+    }
+    makeCompinations(arr,r){
+        let out = []
+        let data = new Array(r)
+        const n = (arr.length - 1)
+        this.combinationUtil(arr, data, 0, n, 0, r, out)
+        return out
+    }
+    hiddenCandidates(hint){
+
+        const found = []
+        let rcb = []
+
+        for(let limit = 2; limit < this.board.length/2; limit++){
+            for(let j = 0; j<3; j++){
+                for(let index = 0; index < this.board.length; index++){
+
+                    let counts = []
+                    let possibleHidden  = []
+                    rcb = [this.getRowTiles(index), this.getColumnTiles(index), this.getBoxTiles(index)]
+
+                    let tiles = rcb[j].map(tile => tile.getCandidateList()) 
+                    
+                    tiles.flat().forEach(candidate => counts[candidate] = (counts[candidate] || 0) + 1)
+                
+                    for(let i in counts){
+                        if(counts[i] > limit) continue
+                        possibleHidden.push(parseInt(i))
+                    }
+
+                    if(possibleHidden.length < limit) continue
+                    this.makeCompinations(possibleHidden, limit).forEach(combination => {
+
+                        let count = 0
+                        let hiddenTiles = []
+                        for(let tile in tiles){
+                            if(!combination.some(elem => tiles[tile].includes(elem))) continue
+                            hiddenTiles.push(parseInt(tile))
+                            count++
+                        }        
+
+                        if(count != limit) return
+                        if(hiddenTiles.every(tile => tiles[tile].every(candidate => combination.includes(candidate)))) return
+                        found.push([combination, hiddenTiles, [j,index]])
+                    })
+                }
+            }
+        }
+
+        let msg = ""
+        if(found.length != 0) {
+            msg = "There are " + found[0][0].length + " hidden candidates in " + ["row","column","box"][found[0][2][0]] + " " + (found[0][2][1] + 1)
+
+            if(!hint)
+            found.forEach(hidden => {
+                let index = hidden[2][1]
+                rcb = [this.getRowTiles(index), this.getColumnTiles(index), this.getBoxTiles(index)]
+                hidden[1].forEach(tile => rcb[hidden[2][0]][tile].keepOnlyCandidateList(hidden[0]))
+            })
+        }
+
+        return msg
+
+    }
     nakedCandidates(int, hint) {
         // I don't think nakedCandidates(3) can find (12) (23) (13)
         console.log("Solver: Finding naked candidates (" + int + ")")
@@ -807,6 +885,8 @@ class Board {
 			if (this.singleCandidates()) 
 				continue
             if (this.hiddenSingles())
+                continue
+            if (this.hiddenCandidates())
                 continue
             if (this.pointingRemoval())
                 continue
