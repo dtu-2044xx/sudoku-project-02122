@@ -481,6 +481,14 @@ class UI{
 		document.getElementById("home-button").disabled = false
 		document.getElementById("return-to-known-valid-board").disabled = false
 	}
+	fadeOutLoadingScreen() {
+		var loadingScreen = document.getElementById("loading-screen")
+		var fadeEffect = setInterval(function() {
+		if (!loadingScreen.style.opacity) loadingScreen.style.opacity = 1
+		if (loadingScreen.style.opacity > 0) loadingScreen.style.opacity -= 0.1
+		else {clearInterval(fadeEffect); loadingScreen.remove()}
+		}, 50)
+	}
 	display(){
 		this.initBoard()
 		this.displayBoardElements(this.board, "game")

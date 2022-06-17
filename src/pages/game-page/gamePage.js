@@ -36,3 +36,4 @@ switch (gameCreationMode) {
 }
 
 ui.display()
+ui.fadeOutLoadingScreen()
