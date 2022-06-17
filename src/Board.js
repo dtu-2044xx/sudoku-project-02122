@@ -213,7 +213,7 @@ class Board {
                                 rowColumnBoxString = "column"
                             else if (z === 2)
                                 rowColumnBoxString = "box"
-                            hintString = "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1)
+                            hintString = "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1) + "<br> Learn more at sudokuwiki.org/Getting_Started"
                         }
                     }
                 }
@@ -314,7 +314,7 @@ class Board {
                                     string += ", "
                                 string += "[" + (tile[q].getRow() + 1) + "," + (tile[q].getColumn() + 1) + "]"
                             }
-                            hintString = "Use Naked Candidates on tile [r,c] = " + string + "."
+                            hintString = "Use Naked Candidates on tile [r,c] = " + string + ".<br> Learn more at sudokuwiki.org/Naked_Candidates"
                         }
                     }
                 }
@@ -450,7 +450,7 @@ class Board {
             } else {
                 return ""
             }
-            return ("Try and look at the following " + msg)
+            return ("Try and look at the following " + msg + "<br>Learn more at sudokuwiki.org/X_Wing_Strategy")
         }
 
         console.log("Solver: Found X-Wings = ", didSomething)
@@ -485,6 +485,7 @@ class Board {
     }
     bruteforce(amountOfSolutionsToFind) {
         console.log("Solver: Starting bruteforce")
+        this.solutions = []
         if (!amountOfSolutionsToFind) amountOfSolutionsToFind = 1
         else if (amountOfSolutionsToFind > 1) this.assignCandidateLists()
         let tiles = this.getInputTiles();
@@ -594,7 +595,7 @@ class Board {
                 lineTile.getBoxTiles().map(boxTile =>{
                     if (this.reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType)) {
                         if (isHintMode)
-                            result = `Try using Box/line reduction at ${lineTile.getRow()}, ${lineTile.getColumn()}`
+                            result = `Try using Box/line reduction at ${lineTile.getRow()}, ${lineTile.getColumn()}` + "<br> Learn more at sudokuwiki.org/Intersection_Removal"
                         else {
                             boxTile.removeFromCandidateList(dup)
                             didSomething = true
@@ -646,20 +647,8 @@ class Board {
         const board = this.board
         let tiles = this.getInputTiles()
         for (let i = 0; i < tiles.length; i++){
-            let relatedTiles = tiles[i].getRelatedTiles()
-            // Fill the potential candidate list with all of the possible values
-            let candidateList = []
-            for (let j = 0; j < board.length; j++)
-                candidateList.push(j + 1)
-            // Go through each of the tile's related tiles and remove their values from the candidate list
-            for (let j = 0; j < relatedTiles.length; j++) {
-                let value = relatedTiles[j].getValue()
-                if (candidateList.includes(value)) {
-                    candidateList.splice(candidateList.indexOf(value),1)
-                }
-            }
-        // Assign the finished list to the tile
-        tiles[i].setCandidateList(candidateList)
+            // Assign candidate list for this tile
+            tiles[i].assignCandidateList()
         }
         console.log("Solver: Assigned candidates")
     }
@@ -770,7 +759,7 @@ class Board {
             } else {
                 return ""
             }
-            return ("Try looking at the tile at (" + msg)
+            return ("Try looking at the tile at (" + msg + "<br>Learn more at sudokuwiki.org/Intersection_Removal")
         }
         console.log("Solver: Pointing removal end = ", didSomething)
         return didSomething
@@ -780,6 +769,38 @@ class Board {
     }
     getSolutions() {
         return this.solutions;
+    }
+    copyBoard() {
+        // Returns a copy of the current board, which you can change without changing the original one
+		let b = this.board
+		let newBoard = new Board()
+		newBoard.board = []
+		for (let r = 0; r < this.board.length; r++) {
+			let innerBoard = []
+			for (let c = 0; c < this.board.length; c++) {
+				let value = b[r][c].getValue()
+				let tile = new Tile(r, c, value, "", value === null || value === 0? true : false, b[r][c].boardSize)
+                tile.setUserValue(b[r][c].getUserValue())
+				let candidateList = []
+				for (let i = 0; i < b[r][c].getCandidateList().length; i++) {
+					candidateList.push(b[r][c].getCandidateList()[i])
+				}
+				tile.setCandidateList(candidateList)
+				innerBoard.push(tile)
+			}
+			newBoard.board.push(innerBoard)
+		}
+		newBoard.generateRelatedTiles()
+		return newBoard
+	}
+    assignUnassignedCandidateLists() {
+        // Assigns candiate lists for all input tiles that do not already have one
+        let inputTiles = this.getInputTiles()
+        for (let i = 0; i < inputTiles.length; i++) {
+            if (inputTiles[i].getCandidateList().length === 0) {
+                inputTiles[i].assignCandidateList()
+            }
+        }
     }
     solve() {
         while (true) {

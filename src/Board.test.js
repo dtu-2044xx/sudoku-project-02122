@@ -739,4 +739,84 @@ describe("Board", () => {
         expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,5,9]))
         expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5]))
     })
+    it("copyBoard() should make a new board which is equivalent, but changeable without changing the original board", () => {
+        let board = new Board()
+        let values = [
+            [8, 9, 0, 7, 4, 0, 1, 5, 0],
+            [7, 0, 1, 0, 2, 0, 4, 8, 6],
+            [0, 6, 0, 1, 3, 0, 0, 0, 0],
+            [0, 1, 9, 0, 8, 3, 7, 4, 2],
+            [2, 0, 7, 5, 0, 9, 6, 0, 0],
+            [0, 0, 6, 0, 0, 4, 9, 0, 0],
+            [9, 0, 3, 0, 0, 7, 0, 2, 1],
+            [0, 2, 8, 3, 0, 0, 0, 7, 4],
+            [1, 0, 0, 8, 5, 2, 0, 0, 9]
+        ]
+        for (let r = 0; r < values.length; r++) {
+            for (let c = 0; c < values.length; c++) {
+                if (values[r][c] == 0) {
+                    values[r][c] = new Tile(r, c, null, "", true, values.length);
+                } else {
+                    values[r][c] = new Tile(r, c, values[r][c], "", false, values.length);
+                }
+            }
+        }
+        board.setBoard(values);
+        board.generateRelatedTiles()
+        board.board[2][0].assignCandidateList()
+        let newBoard = board.copyBoard()
+        expect(board.solutions.length).toBe(0);expect(newBoard.solutions.length).toBe(0)
+
+        expect(board.board[0][2].getCandidateList().length).toBe(0);expect(newBoard.board[0][2].getCandidateList().length).toBe(0)
+        expect(board.board[2][0].getCandidateList().length).toBe(2);expect(board.board[2][0].getCandidateList().includes(4)).toBeTruthy();expect(board.board[2][0].getCandidateList().includes(5)).toBeTruthy()
+        expect(newBoard.board[2][0].getCandidateList().length).toBe(2);expect(newBoard.board[2][0].getCandidateList().includes(4)).toBeTruthy();expect(newBoard.board[2][0].getCandidateList().includes(5)).toBeTruthy()
+
+        expect(board.board[0][2].getIsTextfield()).toBeTruthy();expect(newBoard.board[0][2].getIsTextfield()).toBeTruthy()
+        expect(board.board[0][1].getIsTextfield()).toBeFalsy();expect(newBoard.board[0][1].getIsTextfield()).toBeFalsy()
+        expect(board.board[0][2].getValue()).toBe(null);expect(newBoard.board[0][2].getValue()).toBe(null)
+        
+        newBoard.assignCandidateLists()
+        
+        expect(board.board[0][2].getCandidateList().length).toBe(0);expect(newBoard.board[0][2].getCandidateList().length).toBe(1);expect(newBoard.board[0][2].getCandidateList().includes(2)).toBeTruthy()
+        
+        newBoard.solve()
+        
+        expect(board.board[0][2].getIsTextfield()).toBeTruthy();expect(newBoard.board[0][2].getIsTextfield()).toBeFalsy()
+        expect(board.board[0][1].getIsTextfield()).toBeFalsy();expect(newBoard.board[0][1].getIsTextfield()).toBeFalsy()
+        expect(board.board[0][2].getValue()).toBe(null);expect(newBoard.board[0][2].getValue()).toBe(2)
+        expect(board.solutions.length).toBe(0);expect(newBoard.solutions.length).toBe(1)
+    })
+    it("assignUnassignedCandidateLists() should assign the candidate lists for tiles with no value and no candidate list", () => {
+        let board = new Board()
+        let values = [
+            [8, 9, 0, 7, 4, 0, 1, 5, 0],
+            [7, 0, 1, 0, 2, 0, 4, 8, 6],
+            [0, 6, 0, 1, 3, 0, 0, 0, 0],
+            [0, 1, 9, 0, 8, 3, 7, 4, 2],
+            [2, 0, 7, 5, 0, 9, 6, 0, 0],
+            [0, 0, 6, 0, 0, 4, 9, 0, 0],
+            [9, 0, 3, 0, 0, 7, 0, 2, 1],
+            [0, 2, 8, 3, 0, 0, 0, 7, 4],
+            [1, 0, 0, 8, 5, 2, 0, 0, 9]
+        ]
+        for (let r = 0; r < values.length; r++) {
+            for (let c = 0; c < values.length; c++) {
+                if (values[r][c] == 0) {
+                    values[r][c] = new Tile(r, c, null, "", true, values.length);
+                } else {
+                    values[r][c] = new Tile(r, c, values[r][c], "", false, values.length);
+                }
+            }
+        }
+        board.setBoard(values);
+        board.generateRelatedTiles()
+
+        board.board[0][2].setCandidateList([9])
+
+        board.assignUnassignedCandidateLists()
+
+        expect(board.board[0][2].getCandidateList().length).toBe(1);expect(board.board[0][2].getCandidateList().includes(9)).toBeTruthy()
+        expect(board.board[2][0].getCandidateList().length).toBe(2);expect(board.board[2][0].getCandidateList().includes(4)).toBeTruthy();expect(board.board[2][0].getCandidateList().includes(5)).toBeTruthy()
+        expect(board.board[0][0].getCandidateList().length).toBe(0)
+    })
 });

@@ -17,7 +17,7 @@ class Tile {
 		return this.userValue
 	}
 	validValue() {
-		if (this.value === null || this.value === 0)
+		if (this.value === null || this.value === 0 || isNaN(this.value))
 			return false
 		for (const tile of this.relatedTiles) {
 			if (this.value === tile.value)
@@ -121,6 +121,22 @@ class Tile {
 		let relatedTiles = this.getRelatedTiles()
 		for (let i = 0; i < relatedTiles.length; i++)
 			relatedTiles[i].removeFromCandidateList(value)
+	}
+	assignCandidateList() {
+		let relatedTiles = this.getRelatedTiles()
+		// Fill the potential candidate list with all of the possible values
+		let candidateList = []
+		for (let j = 0; j < this.boardSize; j++)
+			candidateList.push(j + 1)
+		// Go through each of the tile's related tiles and remove their values from the candidate list
+		for (let j = 0; j < relatedTiles.length; j++) {
+			let value = relatedTiles[j].getValue()
+			if (candidateList.includes(value)) {
+				candidateList.splice(candidateList.indexOf(value),1)
+			}
+		}
+        // Assign the finished list to the tile
+        this.setCandidateList(candidateList)
 	}
 }
 exports.Tile = Tile;
