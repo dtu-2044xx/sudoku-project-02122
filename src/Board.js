@@ -50,9 +50,10 @@ class Board {
             this.board[r][c].setValue(0);
             this.board[r][c].setIsTextfield(true)
 
-            this.solutions.splice(1)
-            this.bruteforce(2)
-            //this.solve()
+            this.solutions.splice()
+            this.assignCandidateLists()
+            //this.bruteforce(2)
+            this.solve(2)
             if(this.solutions.length > 1){
 
                 console.log("More: ")
@@ -293,7 +294,7 @@ class Board {
             })
         }
 
-        console.log(found[0])
+        console.log("Solver: Found hidden candidates = ", found.length != 0)
         return msg
 
     }
@@ -553,7 +554,7 @@ class Board {
         console.log("Solver: Starting bruteforce")
         this.solutions = []
         if (!amountOfSolutionsToFind) amountOfSolutionsToFind = 1
-        else if (amountOfSolutionsToFind > 1) this.assignCandidateLists()
+        //else if (amountOfSolutionsToFind > 1) this.assignCandidateLists()
         let tiles = this.getInputTiles();
 
         if(this.checkBoard()){
@@ -868,7 +869,10 @@ class Board {
             }
         }
     }
-    solve() {
+    solve(amountOfSolutionsToFind) {
+
+        if (!amountOfSolutionsToFind) amountOfSolutionsToFind = 1
+       
         while (true) {
 			if (this.singleCandidates()) 
 				continue
@@ -893,7 +897,8 @@ class Board {
 				continue
 			break
 		}
-		this.bruteforce(1)
+       
+		this.bruteforce(amountOfSolutionsToFind)
     }
 }
 exports.Board = Board;
