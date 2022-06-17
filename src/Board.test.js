@@ -655,7 +655,6 @@ describe("Board", () => {
             [0, 0, 0, 0, 9, 3, 6, 1, 2],
             [2, 0, 0, 0, 0, 0, 4, 0, 3],
             [1, 3, 0, 6, 4, 2, 0, 7, 0]
-
         ]
 
         for (let r = 0; r < board.length; r++){
@@ -682,6 +681,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[4][7].getCandidateList()).toEqual(expect.arrayContaining([3,4,5,6,8,9]))
         expect([3,4,5,6,8,9]).toEqual(expect.arrayContaining(boardObj.getBoard()[4][7].getCandidateList()))
 
+        expect(boardObj.nakedCandidates(3, true)).toEqual("Use Naked Candidates on tile [r,c] = [5,4], [5,5] and [5,6].<br> Learn more at sudokuwiki.org/Naked_Candidates")
         boardObj.nakedCandidates(3)
 
         expect(boardObj.getBoard()[4][0].getCandidateList()).toEqual(expect.arrayContaining([4,6,7]))
