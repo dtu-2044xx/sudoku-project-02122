@@ -126,7 +126,6 @@ class UI{
 	}
 	saveGameHandler(){
 		const board = this.board
-		let _this = this
 		let saveGameBtn = document.getElementById("saveGame")
 		saveGameBtn.addEventListener("click", ()=>{
 			let div = document.getElementById("grid-wrapper").childNodes;
@@ -296,7 +295,8 @@ class UI{
 			if (!_this.candidateListsAreAssigned()) {
 				_this.textBox.innerHTML = _this.missingCandidatesMessage
 				return
-			}
+			} else if (!_this.isBoardValid())
+				return
 			let result = ""
 			let chooser = 0
 			do {
