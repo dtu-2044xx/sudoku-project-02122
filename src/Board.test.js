@@ -180,6 +180,7 @@ describe("Board", () => {
     })
         
     it("bruteforce(): should find a solution to a board, by trying all possible combinations, with backtracking.", () => {
+        // Bruteforce an unsolved board.
         const boardObj = new Board();
         var board = 
         [
@@ -223,6 +224,105 @@ describe("Board", () => {
                 expect(boardObj.getSolutions()[0][r][c]).toBe(solution[r][c])
             }
         }
+
+        // Bruteforce on a solved board.
+        solution = 
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 5, 3, 4, 8],
+          [1, 9, 8, 3, 4, 2, 5, 6, 7],
+          [8, 5, 9, 7, 6, 1, 4, 2, 3],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 6, 1, 5, 3, 7, 2, 8, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 4, 5, 2, 8, 6, 1, 7, 9]
+        ]
+        board = solution
+        for (let r = 0; r < board.length; r++) {
+            for (let c = 0; c < board.length; c++) {
+                if (board[r][c] == 0) {
+                    board[r][c] = new Tile(r, c, null, "", true, board.length);
+                } else {
+                    board[r][c] = new Tile(r, c, board[r][c], "", false, board.length);
+                }
+            }
+        }
+        boardObj.solutions = []
+        boardObj.setBoard(board)
+        solution = 
+        [
+          [5, 3, 4, 6, 7, 8, 9, 1, 2],
+          [6, 7, 2, 1, 9, 5, 3, 4, 8],
+          [1, 9, 8, 3, 4, 2, 5, 6, 7],
+          [8, 5, 9, 7, 6, 1, 4, 2, 3],
+          [4, 2, 6, 8, 5, 3, 7, 9, 1],
+          [7, 1, 3, 9, 2, 4, 8, 5, 6],
+          [9, 6, 1, 5, 3, 7, 2, 8, 4],
+          [2, 8, 7, 4, 1, 9, 6, 3, 5],
+          [3, 4, 5, 2, 8, 6, 1, 7, 9]
+        ]
+        boardObj.assignCandidateLists()
+        boardObj.bruteforce()
+        for (let r = 0; r < solution.length; r++) {
+            for (let c = 0; c < solution.length; c++) {
+                expect(boardObj.getSolutions()[0][r][c]).toBe(solution[r][c])
+            }
+        }
+
+        // Bruteforce on a board with more than one solution
+        const b = new Board();
+        let values = 
+        [
+            [2, 9, 5, 7, 4, 3, 8, 6, 1],
+            [4, 3, 1, 8, 6, 5, 9, 0, 0],
+            [8, 7, 6, 1, 9, 2, 5, 4, 3],
+            [3, 8, 7, 4, 5, 9, 2, 1, 6],
+            [6, 1, 2, 3, 8, 7, 4, 9, 5],
+            [5, 4, 9, 2, 1, 6, 7, 3, 8],
+            [7, 6, 3, 5, 2, 4, 1, 8, 9],
+            [9, 2, 8, 6, 7, 1, 3, 5, 4],
+            [1, 5, 4, 9, 3, 8, 6, 0, 0]
+        ]
+        for (let r = 0; r < values.length; r++) {
+            for (let c = 0; c < values.length; c++) {
+                if (values[r][c] == 0) {
+                    values[r][c] = new Tile(r, c, null, "", true, values.length);
+                } else {
+                    values[r][c] = new Tile(r, c, values[r][c], "", false, values.length);
+                }
+            }
+        }
+        b.setBoard(values)
+        b.assignCandidateLists()
+        b.bruteforce(3)
+        let solution1 = 
+        [
+            [2, 9, 5, 7, 4, 3, 8, 6, 1],
+            [4, 3, 1, 8, 6, 5, 9, 2, 7],
+            [8, 7, 6, 1, 9, 2, 5, 4, 3],
+            [3, 8, 7, 4, 5, 9, 2, 1, 6],
+            [6, 1, 2, 3, 8, 7, 4, 9, 5],
+            [5, 4, 9, 2, 1, 6, 7, 3, 8],
+            [7, 6, 3, 5, 2, 4, 1, 8, 9],
+            [9, 2, 8, 6, 7, 1, 3, 5, 4],
+            [1, 5, 4, 9, 3, 8, 6, 7, 2]
+        ]
+        let solution2 = 
+        [
+            [2, 9, 5, 7, 4, 3, 8, 6, 1],
+            [4, 3, 1, 8, 6, 5, 9, 7, 2],
+            [8, 7, 6, 1, 9, 2, 5, 4, 3],
+            [3, 8, 7, 4, 5, 9, 2, 1, 6],
+            [6, 1, 2, 3, 8, 7, 4, 9, 5],
+            [5, 4, 9, 2, 1, 6, 7, 3, 8],
+            [7, 6, 3, 5, 2, 4, 1, 8, 9],
+            [9, 2, 8, 6, 7, 1, 3, 5, 4],
+            [1, 5, 4, 9, 3, 8, 6, 2, 7]
+        ]
+        expect(b.solutions.length).toBe(2)
+        expect(b.isArrayInSolutions(solution1)).toBeTruthy()
+        expect(b.isArrayInSolutions(solution2)).toBeTruthy()
     });
     it("assignCandidateList() should assign the candidate list for all tiles", () => {
         const boardObj = new Board();
@@ -282,9 +382,32 @@ describe("Board", () => {
         expect(board.getBoard()[0][2].getValue()).toBe(3)
         expect(board.getBoard()[1][0].getValue()).toBe(4)
         expect(board.getBoard()[8][0].getValue()).toBe(9)
+        boardNumbers = [
+            [0, 0, 0, 0, 0, 0, 3, 0, 8],
+            [4, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 7, 1, 0, 6, 0],
+            [0, 0, 3, 0, 0, 0, 5, 0, 0],
+            [0, 9, 5, 0, 0, 3, 7, 2, 0],
+            [0, 1, 8, 0, 0, 0, 0, 0, 9],
+            [0, 0, 0, 9, 0, 0, 0, 0, 0],
+            [0, 0, 0, 3, 2, 0, 9, 0, 5],
+            [0, 0, 0, 0, 1, 7, 0, 0, 2]
+        ]
+        for (let r = 0; r < boardNumbers.length; r++) {
+            for (let c = 0; c < boardNumbers.length; c++) {
+                if (boardNumbers[r][c] == 0)
+                    boardNumbers[r][c] = new Tile(r, c, null, "", true, boardNumbers.length)
+                else if (boardNumbers[r][c] != 0)
+                    boardNumbers[r][c] = new Tile(r, c, boardNumbers[r][c], "", false, boardNumbers.length)
+            }
+        }
+        board.setBoard(boardNumbers)
+        board.generateRelatedTiles()
+        board.assignCandidateLists()
+        expect(board.singleCandidates(true)).toEqual("Try using single candidate on tile (9,3)")
     })
     it("hiddenSingles() should set values according to the strategy", () => {
-        const board = new Board()
+        let board = new Board()
         let boardNumbers = [
             [2, 0, 0, 0, 7, 0, 0, 3, 8],
             [0, 0, 0, 0, 0, 6, 0, 7, 0],
@@ -307,7 +430,7 @@ describe("Board", () => {
         board.setBoard(boardNumbers)
         board.generateRelatedTiles()
         board.assignCandidateLists()
-        const b = board.getBoard()
+        let b = board.getBoard()
         let t = null; let tc = null
 
         // tiles [r,c] = [0,0], [1,0] (shouldn't change a value and should remove candidates)
@@ -351,6 +474,41 @@ describe("Board", () => {
         // tiles [r,c] = [7,0] (by box (z === 2))
         t = b[7][0];tc = t.getCandidateList()
         expect(t.value).toBe(8);expect(tc.length).toBe(0)
+
+        // Testing Hints
+        board = new Board()
+        boardNumbers = [
+            [2, 0, 6, 0, 7, 0, 0, 3, 8],
+            [0, 0, 0, 0, 0, 6, 0, 7, 0],
+            [3, 0, 0, 0, 4, 0, 6, 0, 0],
+            [0, 0, 8, 0, 2, 0, 7, 0, 0],
+            [1, 0, 0, 0, 0, 0, 0, 0, 6],
+            [6, 0, 7, 0, 3, 0, 4, 0, 0],
+            [0, 0, 4, 0, 8, 0, 0, 0, 9],
+            [0, 6, 0, 4, 0, 0, 0, 0, 0],
+            [9, 1, 0, 0, 6, 0, 0, 0, 2]
+        ]
+        for (let r = 0; r < boardNumbers.length; r++) {
+            for (let c = 0; c < boardNumbers.length; c++) {
+                if (boardNumbers[r][c] == 0)
+                    boardNumbers[r][c] = new Tile(r, c, null, "", true, boardNumbers.length)
+                else if (boardNumbers[r][c] != 0)
+                    boardNumbers[r][c] = new Tile(r, c, boardNumbers[r][c], "", false, boardNumbers.length)
+            }
+        }
+        board.setBoard(boardNumbers)
+        board.generateRelatedTiles()
+        board.assignCandidateLists()
+        b = board.getBoard()
+        t = null
+
+        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on row 1<br> Learn more at sudokuwiki.org/Getting_Started")
+        t = b[0][1]; t.setValue(4); t.setCandidateList([]); t.removeCandidateFromRelatedTiles(4)
+        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on column 1<br> Learn more at sudokuwiki.org/Getting_Started")
+        t = b[3][0]; t.setValue(4); t.setCandidateList([]); t.removeCandidateFromRelatedTiles(4)
+        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on box 1<br> Learn more at sudokuwiki.org/Getting_Started")
+        t = b[2][1]; t.setValue(7); t.setCandidateList([]); t.removeCandidateFromRelatedTiles(7)
+        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on row 2<br> Learn more at sudokuwiki.org/Getting_Started")
     })
     it("nakedCandidatesPair() should remove numbers from candidateLists according to the strategy", () => {
         const board = new Board()
@@ -656,6 +814,7 @@ describe("Board", () => {
         boardObj.setBoard(board)
        
         boardObj.assignCandidateLists()
+        expect(boardObj.xWing(true)).toEqual("Try and look at the following rows: 6 and 2. You can use the x-wing strategy with the candidate: 7<br>Learn more at sudokuwiki.org/X_Wing_Strategy")
         boardObj.xWing()
         expect(boardObj.getBoard()[0][3].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,8]))
         expect(boardObj.getBoard()[4][3].getCandidateList()).toEqual(expect.arrayContaining([2,8,9]))
@@ -664,7 +823,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[7][7].getCandidateList()).toEqual(expect.arrayContaining([3,8]))
         expect(boardObj.getBoard()[8][7].getCandidateList()).toEqual(expect.arrayContaining([3,8,9]))
 
-         // Test row removal x-wing
+        // Test row removal x-wing
         board =
         [
             [0, 0, 0, 0, 0, 0, 0, 9, 4],
@@ -691,6 +850,7 @@ describe("Board", () => {
         boardObj.setBoard(board)
        
         boardObj.assignCandidateLists()
+        expect(boardObj.xWing(true)).toEqual("Try and look at the following columns: 8 and 5. You can use the x-wing strategy with the candidate: 2<br>Learn more at sudokuwiki.org/X_Wing_Strategy")
         boardObj.xWing()
         expect(boardObj.getBoard()[4][1].getCandidateList()).toEqual(expect.arrayContaining([3,5]))
         expect(boardObj.getBoard()[4][2].getCandidateList()).toEqual(expect.arrayContaining([1,3,4,5,6]))
@@ -698,6 +858,37 @@ describe("Board", () => {
         expect(boardObj.getBoard()[4][8].getCandidateList()).toEqual(expect.arrayContaining([3,8]))
         expect(boardObj.getBoard()[8][3].getCandidateList()).toEqual(expect.arrayContaining([3,4,5,6,8]))
         expect(boardObj.getBoard()[8][8].getCandidateList()).toEqual(expect.arrayContaining([3,6,8]))
+
+        // Test method on a board where it can't be used.
+        board = // puzzle_2_4_110.dat
+        [
+            [0, 0, 1, 0, 0, 0, 0, 7, 0],
+            [2, 0, 0, 0, 0, 6, 9, 0, 4],
+            [0, 9, 4, 0, 0, 8, 0, 0, 0],
+            [0, 0, 0, 1, 0, 0, 0, 0, 0],
+            [0, 1, 0, 5, 0, 0, 0, 0, 3],
+            [7, 0, 6, 0, 2, 0, 0, 4, 0],
+            [0, 0, 7, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 4, 6, 0, 0],
+            [0, 0, 9, 0, 3, 0, 4, 8, 1]
+        ]
+     
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c < board.length; c++){
+                if(board[r][c] === 0 ){
+                    board[r][c] = new Tile(r, c, 0, "", true, board.length)
+                } else {
+                    board[r][c] = new Tile(r, c, board[r][c], "", false, board.length) 
+                }
+            }
+        }
+
+        boardObj.setBoard(board)
+       
+        boardObj.assignCandidateLists()
+        expect(boardObj.xWing(true)).toEqual("")
+        expect(boardObj.xWing()).toBeFalsy()
+
     })
     it("pointingRemoval() should remove numbers from candidateLists according to the strategy", () => {
         const boardObj = new Board();
@@ -732,12 +923,42 @@ describe("Board", () => {
         expect(boardObj.getBoard()[1][8].getCandidateList()).toEqual(expect.arrayContaining([2,3,6,7,8]))
         expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,5,8,9]))
         expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5,8]))
+        expect(boardObj.pointingRemoval(true)).toEqual("Try looking at the tile at (4,2) and use pointing pairs with the candidate 2<br>Learn more at sudokuwiki.org/Intersection_Removal")
         boardObj.pointingRemoval()
         expect(boardObj.getBoard()[1][6].getCandidateList()).toEqual(expect.arrayContaining([3,7,9]))
         expect(boardObj.getBoard()[1][7].getCandidateList()).toEqual(expect.arrayContaining([3,5,9]))
         expect(boardObj.getBoard()[1][8].getCandidateList()).toEqual(expect.arrayContaining([3,6,7,8]))
         expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,5,9]))
         expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5]))
+        boardObj.pointingRemoval() // Used to remove the last pointing pair.
+        expect(boardObj.pointingRemoval(true)).toEqual("")
+        
+        board =
+        [
+            [0, 0, 0, 0, 0, 0, 0, 9, 4],
+            [7, 6, 0, 9, 1, 0, 0, 5, 0],
+            [0, 9, 0, 0, 0, 2, 0, 8, 1],
+            [0, 7, 0, 0, 5, 0, 0, 1, 0],
+            [0, 0, 0, 7, 0, 9, 0, 0, 0],
+            [0, 8, 0, 0, 3, 1, 0, 6, 7],
+            [2, 4, 0, 1, 0, 0, 0, 7, 0],
+            [0, 1, 0, 0, 9, 0, 0, 4, 5],
+            [9, 0, 0, 0, 0, 0, 1, 0, 0]
+        ]
+        for (let r = 0; r < board.length; r++){
+            for (let c = 0; c < board.length; c++){
+                if(board[r][c] === 0 ){
+                    board[r][c] = new Tile(r, c, 0, "", true, board.length)
+                } else {
+                    board[r][c] = new Tile(r, c, board[r][c], "", false, board.length) 
+                }
+            }
+        }
+
+        boardObj.setBoard(board)
+       
+        boardObj.assignCandidateLists()
+        expect(boardObj.pointingRemoval(true)).toEqual("Try looking at the tile at (7,3) and use pointing pairs with the candidate 6<br>Learn more at sudokuwiki.org/Intersection_Removal")
     })
     it("copyBoard() should make a new board which is equivalent, but changeable without changing the original board", () => {
         let board = new Board()
