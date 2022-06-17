@@ -329,7 +329,7 @@ class UI{
 						result = "No strategy could be used."
 				}
 			} while (result == "")
-			_this.textBox.innerHTML = result
+			_this.textBox.innerHTML = result 
 		})
 	}
 	initValidateSolutionButton() {

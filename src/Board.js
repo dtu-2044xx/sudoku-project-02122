@@ -302,6 +302,7 @@ class Board {
             })
         }
 
+        //console.log(this.getBoxTiles(4))
         return msg
 
     }

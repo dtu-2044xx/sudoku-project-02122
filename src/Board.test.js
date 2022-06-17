@@ -352,6 +352,87 @@ describe("Board", () => {
         t = b[7][0];tc = t.getCandidateList()
         expect(t.value).toBe(8);expect(tc.length).toBe(0)
     })
+    it("hiddenCandidates() should remove candidates arcording to strategy", () => {
+        const boardObj = new Board()
+        let boardNumbers = [
+            [9,0,1,5,0,0,0,4,6],
+            [4,2,5,0,9,0,0,8,1],
+            [8,6,0,0,1,0,0,2,0],
+            [5,0,2,0,0,0,0,0,0],
+            [0,1,9,0,0,0,4,6,0],
+            [6,0,0,0,0,0,0,0,2],
+            [1,9,6,0,4,0,2,5,3],
+            [2,0,0,0,6,0,8,1,7],
+            [0,0,0,0,0,1,6,9,4]
+        ]
+
+        for (let r = 0; r < boardNumbers.length; r++) {
+            for (let c = 0; c < boardNumbers.length; c++) {
+                if (boardNumbers[r][c] == 0)
+                    boardNumbers[r][c] = new Tile(r, c, null, "", true, boardNumbers.length)
+                else if (boardNumbers[r][c] != 0)
+                    boardNumbers[r][c] = new Tile(r, c, boardNumbers[r][c], "", false, boardNumbers.length)
+            }
+        }
+        boardObj.setBoard(boardNumbers)
+        boardObj.generateRelatedTiles()
+        boardObj.assignCandidateLists()
+        const board = boardObj.getBoard()
+
+        expect([1,3,4,6,7,8,9]).toEqual(expect.arrayContaining(board[3][3].getCandidateList()))
+        expect([3,4,6,7,8,9]).toEqual(expect.arrayContaining(board[3][5].getCandidateList()))
+        expect([1,3,4,7,8,9]).toEqual(expect.arrayContaining(board[5][3].getCandidateList()))
+        expect([3,4,5,7,8,9]).toEqual(expect.arrayContaining(board[5][5].getCandidateList()))
+
+        boardObj.hiddenCandidates()
+
+        expect([1,4,6,9]).toEqual(expect.arrayContaining(board[3][3].getCandidateList()))
+        expect([4,6,9]).toEqual(expect.arrayContaining(board[3][5].getCandidateList()))
+        expect([1,4,9]).toEqual(expect.arrayContaining(board[5][3].getCandidateList()))
+        expect([4,9]).toEqual(expect.arrayContaining(board[5][5].getCandidateList()))
+        
+
+    })
+    it("hiddenCandidates() hint mode", () => {
+        const boardObj = new Board()
+        let boardNumbers = [
+            [9,0,1,5,0,0,0,4,6],
+            [4,2,5,0,9,0,0,8,1],
+            [8,6,0,0,1,0,0,2,0],
+            [5,0,2,0,0,0,0,0,0],
+            [0,1,9,0,0,0,4,6,0],
+            [6,0,0,0,0,0,0,0,2],
+            [1,9,6,0,4,0,2,5,3],
+            [2,0,0,0,6,0,8,1,7],
+            [0,0,0,0,0,1,6,9,4]
+        ]
+
+        for (let r = 0; r < boardNumbers.length; r++) {
+            for (let c = 0; c < boardNumbers.length; c++) {
+                if (boardNumbers[r][c] == 0)
+                    boardNumbers[r][c] = new Tile(r, c, null, "", true, boardNumbers.length)
+                else if (boardNumbers[r][c] != 0)
+                    boardNumbers[r][c] = new Tile(r, c, boardNumbers[r][c], "", false, boardNumbers.length)
+            }
+        }
+        boardObj.setBoard(boardNumbers)
+        boardObj.generateRelatedTiles()
+        boardObj.assignCandidateLists()
+        const board = boardObj.getBoard()
+
+
+        expect([3,7]).toEqual(expect.arrayContaining(board[0][1].getCandidateList()))
+        expect([2,3,7,8]).toEqual(expect.arrayContaining(board[0][4].getCandidateList()))
+        expect([2,3,7,8]).toEqual(expect.arrayContaining(board[0][5].getCandidateList()))
+
+        expect(boardObj.hiddenCandidates(true)).toEqual("There are 2 hidden candidates in row 1")
+
+        expect([3,7]).toEqual(expect.arrayContaining(board[0][1].getCandidateList()))
+        expect([2,3,7,8]).toEqual(expect.arrayContaining(board[0][4].getCandidateList()))
+        expect([2,3,7,8]).toEqual(expect.arrayContaining(board[0][5].getCandidateList()))
+
+
+    })
     it("nakedCandidatesPair() should remove numbers from candidateLists according to the strategy", () => {
         const board = new Board()
         let boardNumbers = [
