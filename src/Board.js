@@ -237,10 +237,11 @@ class Board {
 
         const found = []
         let rcb = []
+        const size = this.board.length
 
-        for(let limit = 2; limit < this.board.length/2; limit++){
+        for(let limit = 2; limit < size/2; limit++){
             for(let j = 0; j<3; j++){
-                for(let index = 0; index < this.board.length; index++){
+                for(let index = 0; index < size; index++){
 
                     let counts = []
                     let possibleHidden  = []
@@ -276,7 +277,13 @@ class Board {
 
         let msg = ""
         if(found.length != 0) {
-            msg = "There are " + found[0][0].length + " hidden candidates in " + ["row","column","box"][found[0][2][0]] + " " + (found[0][2][1] + 1)
+            msg = "There are " + found[0][0].length + " hidden candidates in " + 
+            [
+                "row " + getTileRowName(found[0][2][1],size),
+                "column " + getTileColumnName(found[0][2][1],size),
+                "box " + (found[0][2][1] + 1)
+            ][found[0][2][0]] 
+            
 
             if(!hint)
             found.forEach(hidden => {
@@ -286,7 +293,7 @@ class Board {
             })
         }
 
-        //console.log(this.getBoxTiles(4))
+        console.log(found[0])
         return msg
 
     }
