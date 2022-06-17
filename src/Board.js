@@ -779,7 +779,7 @@ class Board {
 			let innerBoard = []
 			for (let c = 0; c < this.board.length; c++) {
 				let value = b[r][c].getValue()
-				let tile = new Tile(r, c, value, "", value === null ? true : false, b[r][c].boardSize)
+				let tile = new Tile(r, c, value, "", value === null || value === null? true : false, b[r][c].boardSize)
                 tile.setUserValue(b[r][c].getUserValue())
 				let candidateList = []
 				for (let i = 0; i < b[r][c].getCandidateList().length; i++) {
