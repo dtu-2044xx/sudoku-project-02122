@@ -8,7 +8,6 @@ const gridInputField = (attributes)=>{
             inputFieldNode.setAttribute(attribute, attributes[attribute])
     })
     return inputFieldNode
-
 }
 
 const gridTextField = (attributes)=>{

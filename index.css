@@ -122,10 +122,20 @@ textarea::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+.tile-indicator{
+  font-family: Arial;
+  color: #344861;
+  font-size: 12px;
+  display: flex;
+  width:46px;
+  height:46px;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+}
 .grid-game{
     padding:0;
     width: max-content;
-    border: 3px solid #344861;
 }
 .menu-wrapper{
     display: flex;
