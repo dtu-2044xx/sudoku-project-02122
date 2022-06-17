@@ -82,7 +82,7 @@ class Board {
 
             console.log("count: " + count++)
 
-            console.log(Object.assign({}, this.solutions));
+            // console.log(Object.assign({}, this.solutions));
          
             console.log("Numbers left: " + (size * size - numbersRemoved) + "/" + size*size)
 
@@ -190,13 +190,13 @@ class Board {
                     if (amount === 1) {
                         if (hint) {
                             let rowColumnBoxString = ""
-                            if (z === 0)
-                                rowColumnBoxString = "row"
+                            if (z === 0) 
+                                rowColumnBoxString = "row " + getTileRowName(tiles[tileIndexWithCandidate])
                             else if (z === 1)
-                                rowColumnBoxString = "column"
+                                rowColumnBoxString = "column " + getTileColumnName(tiles[tileIndexWithCandidate])
                             else if (z === 2)
-                                rowColumnBoxString = "box"
-                            return "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1) + "<br> Learn more at sudokuwiki.org/Getting_Started"
+                                rowColumnBoxString = "box " + (rowColumnBoxIndex + 1)
+                            return "Use Hidden Singles on " + rowColumnBoxString + "<br> Learn more at sudokuwiki.org/Getting_Started"
                         } else {
                             tiles[tileIndexWithCandidate].setValue(candidate)
                             tiles[tileIndexWithCandidate].setCandidateList([])
@@ -214,7 +214,6 @@ class Board {
     nakedCandidates(int, hint) {
         // I don't think nakedCandidates(3) can find (12) (23) (13)
         console.log("Solver: Finding naked candidates (" + int + ")")
-        let hintString = ""
         let didSomething = false
         let tiles = this.getInputTiles()
         for (let i = 0; i < tiles.length; i++){
@@ -280,15 +279,15 @@ class Board {
                             found[int - 2] = true
                         }
                         if (hint) {
-                            let string = "[" + (tiles[i].getRow() + 1) + "," + (tiles[i].getColumn() + 1) + "]"
+                            let string = "" + getTileRowName(tiles[i]) + getTileColumnName(tiles[i])
                             for (let q = 0; q < tile.length; q++) {
                                 if (q === tile.length - 1)
                                     string += " and "
                                 else
                                     string += ", "
-                                string += "[" + (tile[q].getRow() + 1) + "," + (tile[q].getColumn() + 1) + "]"
+                                string += "" + getTileRowName(tile[q]) + getTileColumnName(tile[q])
                             }
-                            return "Use Naked Candidates on tile [r,c] = " + string + ".<br> Learn more at sudokuwiki.org/Naked_Candidates"
+                            return "Use Naked Candidates on tiles " + string + ".<br> Learn more at sudokuwiki.org/Naked_Candidates"
                         } else {
                             for (let k = 0; k < relatedTiles.length; k++) {
                                 let currentTile = relatedTiles[k]
@@ -424,9 +423,9 @@ class Board {
         if (hint) {
             let msg = ""
             if (rowRectangles.length > 0) {
-                msg = ("rows: " + (getTileRowName(rowRectangles[0][0],size)) + " and " + (getTileRowName(rowRectangles[0][1],size)) + ". You can use the x-wing strategy with the candidate: " + rowRectangles[0][4])
+                msg = ("rows: " + getTileRowName(rowRectangles[0][0]) + " and " + getTileRowName(rowRectangles[0][1]) + ". You can use the x-wing strategy with the candidate: " + rowRectangles[0][4])
             } else if (colRectangles.length > 0) {
-                msg = ("columns: " + (getTileColumnName(colRectangles[0][0],size)) + " and " + (getTileColumnName(colRectangles[0][1],size)) + ". You can use the x-wing strategy with the candidate: " + colRectangles[0][4])
+                msg = ("columns: " + getTileColumnName(colRectangles[0][0]) + " and " + getTileColumnName(colRectangles[0][1]) + ". You can use the x-wing strategy with the candidate: " + colRectangles[0][4])
             } else {
                 return ""
             }
@@ -552,7 +551,7 @@ class Board {
         console.log("Solver: Box/line reduction start")
         const board = this.board
         let result = null
-        console.log(board)
+        // console.log(board)
         for (let i =0; i<this.board.length; i++){
             const row = this.board[i]
             const column = board.map(_row =>_row[i])
@@ -612,7 +611,7 @@ class Board {
                     tiles[i].removeCandidateFromRelatedTiles(value)
                     didSomething = true
                 } else {
-                    return "Try using single candidate on tile (" + (tiles[i].getColumn()+1) + "," + (tiles[i].getRow()+1) + ")"
+                    return "Try using Single Candidate on tile " + getTileRowName(tiles[i]) + getTileColumnName(tiles[i]) + "."
                 }
             }
         }
@@ -733,9 +732,9 @@ class Board {
         if (hint) {
             let msg = ""
             if (deleteCandidateRows.length > 0) {
-                msg = (getTileRowName(deleteCandidateRows[0][1].getRow(), size) + getTileColumnName(deleteCandidateRows[0][1].getColumn()) + " and use pointing pairs with the candidate " + deleteCandidateRows[0][0])
+                msg = (getTileRowName(deleteCandidateRows[0][1]) + getTileColumnName(deleteCandidateRows[0][1]) + " and use pointing pairs with the candidate " + deleteCandidateRows[0][0])
             } else if (deleteCandidateCols.length > 0) {
-                msg = (getTileRowName(deleteCandidateCols[0][1].getRow(), size) + getTileColumnName(deleteCandidateCols[0][1].getColumn()) + " and use pointing pairs with the candidate " + deleteCandidateCols[0][0])
+                msg = (getTileRowName(deleteCandidateCols[0][1]) + getTileColumnName(deleteCandidateCols[0][1]) + " and use pointing pairs with the candidate " + deleteCandidateCols[0][0])
             } else {
                 return ""
             }
