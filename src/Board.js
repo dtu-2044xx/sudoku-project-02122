@@ -147,18 +147,6 @@ class Board {
         }
         return true;
     }
-    boardToString() {
-        const board = this.board;
-        let output = "" + Math.sqrt(board.length) + ";" + Math.sqrt(board.length) + "\n";
-        for (let r = 0; r < board.length; r++) {
-            output += board[r][0].value;
-            for (let c = 1; c < board.length; c++) {
-                output += ";" + board[r][c].value;
-            }
-            output += "\n";
-        }
-        return output;
-    }
     getRowTiles(int) {
         return this.board[int]
     }
@@ -179,6 +167,7 @@ class Board {
     }
     hiddenSingles(hint) {
         console.log("Solver: Finding hidden singles")
+        let didSomething = false
         let hintString = ""
         for (let rowColumnBoxIndex = 0; rowColumnBoxIndex < this.board.length; rowColumnBoxIndex++) {
             for (let z = 0; z < 3; z++) {
@@ -214,16 +203,12 @@ class Board {
                             else if (z === 2)
                                 rowColumnBoxString = "box"
                             hintString = "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1) + "<br> Learn more at sudokuwiki.org/Getting_Started"
+                            didSomething = true
                         }
                     }
                 }
             }
         }
-        let didSomething
-        if (hintString == "")
-            didSomething = false
-        else
-            didSomething = true
         console.log("Solver: Found hidden singles = ", didSomething)
         return hintString
     }
@@ -300,8 +285,7 @@ class Board {
                                 let currentTile = relatedTiles[k]
                                 if (!tile.includes(currentTile)) {
                                     for (let l = 0; l < tiles[i].getCandidateList().length; l++)
-                                        if (currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l]))
-                                            didSomething = true
+                                        currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l])
                                 }
                             }
                         }
@@ -315,15 +299,12 @@ class Board {
                                 string += "[" + (tile[q].getRow() + 1) + "," + (tile[q].getColumn() + 1) + "]"
                             }
                             hintString = "Use Naked Candidates on tile [r,c] = " + string + ".<br> Learn more at sudokuwiki.org/Naked_Candidates"
+                            didSomething = true
                         }
                     }
                 }
             }
         }
-        if (hintString == "")
-            didSomething = false
-        else
-            didSomething = true
         console.log("Solver: Found naked candidates (" + int + ") = ", didSomething)
         return hintString
     }
