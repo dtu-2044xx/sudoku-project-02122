@@ -169,7 +169,6 @@ class Board {
     hiddenSingles(hint) {
         console.log("Solver: Finding hidden singles")
         let didSomething = false
-        let hintString = ""
         for (let rowColumnBoxIndex = 0; rowColumnBoxIndex < this.board.length; rowColumnBoxIndex++) {
             for (let z = 0; z < 3; z++) {
                 let tiles = null
@@ -189,13 +188,7 @@ class Board {
                         }
                     }
                     if (amount === 1) {
-                        if (!hint) {
-                            tiles[tileIndexWithCandidate].setValue(candidate)
-                            tiles[tileIndexWithCandidate].setCandidateList([])
-                            tiles[tileIndexWithCandidate].removeCandidateFromRelatedTiles(candidate)
-                            tiles[tileIndexWithCandidate].setIsTextfield(false)
-                        }
-                        if (hintString == "") {
+                        if (hint) {
                             let rowColumnBoxString = ""
                             if (z === 0)
                                 rowColumnBoxString = "row"
@@ -203,7 +196,12 @@ class Board {
                                 rowColumnBoxString = "column"
                             else if (z === 2)
                                 rowColumnBoxString = "box"
-                            hintString = "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1) + "<br> Learn more at sudokuwiki.org/Getting_Started"
+                            return "Use Hidden Singles on " + rowColumnBoxString + " " + (rowColumnBoxIndex + 1) + "<br> Learn more at sudokuwiki.org/Getting_Started"
+                        } else {
+                            tiles[tileIndexWithCandidate].setValue(candidate)
+                            tiles[tileIndexWithCandidate].setCandidateList([])
+                            tiles[tileIndexWithCandidate].removeCandidateFromRelatedTiles(candidate)
+                            tiles[tileIndexWithCandidate].setIsTextfield(false)
                             didSomething = true
                         }
                     }
@@ -211,7 +209,7 @@ class Board {
             }
         }
         console.log("Solver: Found hidden singles = ", didSomething)
-        return hintString
+        return didSomething
     }
     nakedCandidates(int, hint) {
         // I don't think nakedCandidates(3) can find (12) (23) (13)
@@ -281,16 +279,7 @@ class Board {
                             tile[int - 2] = relatedTiles[j]
                             found[int - 2] = true
                         }
-                        if (!hint) {
-                            for (let k = 0; k < relatedTiles.length; k++) {
-                                let currentTile = relatedTiles[k]
-                                if (!tile.includes(currentTile)) {
-                                    for (let l = 0; l < tiles[i].getCandidateList().length; l++)
-                                        currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l])
-                                }
-                            }
-                        }
-                        if (hintString == "") {
+                        if (hint) {
                             let string = "[" + (tiles[i].getRow() + 1) + "," + (tiles[i].getColumn() + 1) + "]"
                             for (let q = 0; q < tile.length; q++) {
                                 if (q === tile.length - 1)
@@ -299,15 +288,24 @@ class Board {
                                     string += ", "
                                 string += "[" + (tile[q].getRow() + 1) + "," + (tile[q].getColumn() + 1) + "]"
                             }
-                            hintString = "Use Naked Candidates on tile [r,c] = " + string + ".<br> Learn more at sudokuwiki.org/Naked_Candidates"
-                            didSomething = true
+                            return "Use Naked Candidates on tile [r,c] = " + string + ".<br> Learn more at sudokuwiki.org/Naked_Candidates"
+                        } else {
+                            for (let k = 0; k < relatedTiles.length; k++) {
+                                let currentTile = relatedTiles[k]
+                                if (!tile.includes(currentTile)) {
+                                    for (let l = 0; l < tiles[i].getCandidateList().length; l++) {
+                                        currentTile.removeFromCandidateList(tiles[i].getCandidateList()[l])
+                                        didSomething = true
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
         console.log("Solver: Found naked candidates (" + int + ") = ", didSomething)
-        return hintString
+        return didSomething
     }
     xWing(hint) {
         console.log("Solver: Finding X-Wings")
