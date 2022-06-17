@@ -1,9 +1,9 @@
 
 
-const getRowNames = (boardSize) =>{
+const getColumnNames = (boardSize) =>{
     return Array.from({length: boardSize}, (_, i) => i + 1)
 }
-const getColumnNames = (boardSize) =>{
+const getRowNames = (boardSize) =>{
     const alphabet = Array.from(Array(26)).map((e, i) => i + 65).map((x) => String.fromCharCode(x))
     const repeated = [].concat(...Array.from({ length: Math.ceil(boardSize/26) }, () => alphabet));
     let newArr = []
@@ -13,12 +13,11 @@ const getColumnNames = (boardSize) =>{
     }
     return newArr
 }
-
-const getTileRowName=(index, _)=>{
+const getTileColumnName=(index, _)=>{
     return index+1
 }
-const getTileColumnName=(index, size)=>{
-    return getColumnNames(size)[index]
+const getTileRowName=(index, size)=>{
+    return getRowNames(size)[index]
 }
 
 exports.getRowNames = getRowNames;
