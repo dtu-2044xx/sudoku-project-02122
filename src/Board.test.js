@@ -932,6 +932,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[2][7].getCandidateList()).toEqual(expect.arrayContaining([2,3,4,5]))
         boardObj.pointingRemoval() // Used to remove the last pointing pair.
         expect(boardObj.pointingRemoval(true)).toEqual("")
+        expect(boardObj.pointingRemoval()).toBeFalsy()
         
         board =
         [
