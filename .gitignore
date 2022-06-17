@@ -1,3 +1,4 @@
 node_modules/
 coverage/
 .ionide/
+elec-win32-x64/
