@@ -39,12 +39,12 @@ class UI{
 			}
 				if (j<0 ){
 					const d = gridTextField({className:`tile-indicator tile-indicator-col`})
-					d.innerText= getTileColumnName(i, boardSize)
+					d.innerText= getTileRowName(i, boardSize)
 					rowWrapper.insertAdjacentElement("beforeend", d)
 				}
 				else if (i<0){
 					const d = gridTextField({className:`tile-indicator tile-indicator-row`})
-					d.innerText= getTileRowName(j, boardSize-1)
+					d.innerText= getTileColumnName(j, boardSize)
 					rowWrapper.insertAdjacentElement("beforeend", d)
 				}
 				else{
