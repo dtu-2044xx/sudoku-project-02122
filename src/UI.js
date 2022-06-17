@@ -308,21 +308,26 @@ class UI{
 						break
 					case 2:
 						result = _this.board.hiddenSingles(true)
+						result += "<br>Learn more at sudokuwiki.org/Getting_Started"
 						break
 					case 3:
 						for (let i = 2; i <= _this.board.board.length / 2; i++) {
 							result = _this.board.nakedCandidates(i, true)
 							if (result != "") break
 						}
+						result += "<br>Learn more at sudokuwiki.org/Naked_Candidates"
 						break
 					case 4:
 						result = _this.board.pointingRemoval(true)
+						result += "<br>Learn more at sudokuwiki.org/Intersection_Removal"
 						break
 					case 5:
 						result = _this.board.boxLineReduction(true)
+						result += "<br>Learn more at sudokuwiki.org/Intersection_Removal"
 						break
 					case 6:
 						result = _this.board.xWing(true)
+						result += "<br>Learn more at sudokuwiki.org/X_Wing_Strategy"
 						break
 					default:
 						result = "No strategy could be used."
