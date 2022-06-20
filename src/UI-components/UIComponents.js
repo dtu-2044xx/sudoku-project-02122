@@ -23,15 +23,15 @@ const gridTextField = (attributes)=>{
 
 const feedbackBanner = (feedbackTex, type)=>{
     const wrapper = document.createElement('div')
-    const icon = type === "success" ? `<i class="fa-regular fa-circle-check"></i>` : ``
+    // const icon = type === "success" ? `<i class="fa-regular fa-circle-check"></i>` : ``
     wrapper.innerHTML = [
         `<div class="alert alert-${type} alert-dismissible fade show" role="alert">`,
+        // icon,
         feedbackTex,
-        icon,
-        `<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>`,
+        // `<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>`,
       `</div>`
     ].join('')
-    
+
     return wrapper
 }
 
