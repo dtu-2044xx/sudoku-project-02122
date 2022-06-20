@@ -890,8 +890,6 @@ class Board {
 				continue
             if (this.hiddenSingles())
                 continue
-            if (this.hiddenCandidates())
-                continue
             if (this.pointingRemoval())
                 continue
             if (this.boxLineReduction())
@@ -905,6 +903,8 @@ class Board {
 			}
 			if (shouldContinue)
 				continue
+            if (this.hiddenCandidates())
+                continue
 			if (this.xWing())
 				continue
 			break
