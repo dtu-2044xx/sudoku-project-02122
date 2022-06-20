@@ -477,7 +477,6 @@ class UI{
 		for (let i = 0; i < buttons.length; i++)
 			buttons[i].disabled = boolean
 		document.getElementById("home-button").disabled = false
-		document.getElementById("return-to-known-valid-board").disabled = false
 	}
 	fadeOutLoadingScreen() {
 		var loadingScreen = document.getElementById("loading-screen")
