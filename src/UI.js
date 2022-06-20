@@ -257,7 +257,7 @@ class UI{
 						inputTiles[index].setCandidateList([])
 						_this.syncCandidateLists()
 						_this.getTileHTML(inputTiles[index]).disabled = true
-						_this.textBox.innerHTML = "I've written " + value + " in tile (" + (inputTiles[index].getColumn() + 1) + ", " + (inputTiles[index].getRow() + 1) + ")."
+						_this.textBox.innerHTML = "I've written " + value + " in tile " + getTileRowName(inputTiles[index]) + getTileColumnName(inputTiles[index])
 					} catch (e) {
 						_this.textBox.innerHTML = _this.missingCandidatesMessage
 					}
