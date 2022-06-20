@@ -183,6 +183,7 @@ class UI{
 				const node = this.getTileHTML(i, j)
 				let tile = _this.board.board[i][j]
 				node.addEventListener("beforeinput", function() {
+					node.classList.remove("invalid-input")
 					if (_this.isNoteInput || size < 10) {
 						_this.previousValue = this.value
 						_this.setValue(tile, "")
@@ -301,41 +302,19 @@ class UI{
 			_this.textBox.innerHTML = _this.board.getHint() 
 		})
 	}
-	initValidateSolutionButton() {
-		let _this = this
-		let inputTiles = this.board.getInputTiles()
+	validateBoardHandler() {
+		const _this = this
 		document.getElementById("validate-solution-button").addEventListener("click", function() {
-			if (!_this.isBoardValid())
-				return
-			_this.previousValidBoard = _this.board.copyBoard()
-			let amountOfTilesDisabled = 0
-			_this.textBox.innerHTML = "Tile "
-			for (let i = 0; i < inputTiles.length; i++){
-				let tile =  _this.getTileHTML(inputTiles[i])
-				if (tile.value == _this.board.solutions[0][inputTiles[i].getRow()][inputTiles[i].getColumn()]) {
-					inputTiles[i].setIsTextfield(false)
-					if (!tile.disabled) {
-						_this.textBox.innerHTML += getTileRowName(inputTiles[i]) + getTileColumnName(inputTiles[i]) + " "
-						amountOfTilesDisabled++
-						tile.disabled = true
-					}
-					inputTiles.splice(i, 1)
-				}
-			}
-			if (amountOfTilesDisabled < inputTiles.length) {
-				if (amountOfTilesDisabled === 0)
-					_this.textBox.innerHTML = "No tiles have "
-				else if (amountOfTilesDisabled === 1)
-					_this.textBox.innerHTML += " has "
-				else
-					_this.textBox.innerHTML += " have "
-				_this.textBox.innerHTML += "been disabled."
-			}
-			else if (amountOfTilesDisabled === amountOfTilesDisabled) {
-				_this.boardSolved = true
-				_this.textBox.innerHTML = "The sudoku is solved. Congratulations!"
-			}
-
+			if (!_this.board.solutions.length) _this.displayFeedback("Board has no solutions :/", "danger")
+			const invalidUserInputs = _this.board.getInvalidUserInputs()
+			if(!invalidUserInputs.length) _this.displayFeedback("Board is valid :)", "success")
+			else _this.markInvalidUserInput(invalidUserInputs)
+		})
+	}
+	markInvalidUserInput(invalidUserInputs){
+		invalidUserInputs.map(input=>{
+			const inputField = document.getElementById(`${input.getRow()},${input.getColumn()}`)
+			inputField.classList.add("invalid-input")
 		})
 	}
 	handleTimer(){
@@ -487,7 +466,7 @@ class UI{
 		this.saveGameHandler()
 		this.initRandomHintButton()
 		this.userInputHandler()
-		this.initValidateSolutionButton()
+		this.validateBoardHandler()
 		this.noteSwtichButtonHandler()
 		this.eraseButtonToggleHandler()
 		this.eraseFieldHandler()

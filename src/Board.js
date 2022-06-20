@@ -138,6 +138,19 @@ class Board {
         }
         return true;
     }
+    getInvalidUserInputs(){
+        const board = this.board;
+        let invalidUserInputs = []
+        if(this.solutions.length){
+            for (let r = 0; r < board.length; r++) {
+                for (let c = 0; c < board.length; c++) {
+                    if (!board[r][c].value) continue
+                    if(board[r][c].value !== this.solutions[0][r][c]) invalidUserInputs.push(board[r][c])
+                }
+            }
+            return invalidUserInputs
+        }else return 
+    }
     initialBoardValidation() {
         const board = this.board;
         for (let r = 0; r < board.length; r++) {
