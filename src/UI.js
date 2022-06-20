@@ -480,6 +480,19 @@ class UI{
 			window.location.replace("../start-page/index.html")
 		})
 	}
+	initClear() {
+		let _this = this
+		document.getElementById("clear").addEventListener("click", function() {
+			let inputTiles = document.getElementsByClassName("input-element")
+			for (let i = 0; i < inputTiles.length; i++) {
+				_this.setValue(inputTiles[i])
+				inputTiles[i].disabled = false
+				_this.getTileFromHTML(inputTiles[i]).setCandidateList([])
+			}
+			_this.syncCandidateLists()
+			_this.textBox.innerHTML = "Cleared input tiles."
+		})
+	}
 	display(){
 		this.homeButtonHandler()
 		this.initBoard()
@@ -496,6 +509,7 @@ class UI{
 		this.initAssignCandidatesButton()
 		this.initHintController()
 		this.initSaveAndReturnToValidBoardButton()
+		this.initClear()
 	}
 }
 
