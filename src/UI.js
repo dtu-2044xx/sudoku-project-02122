@@ -39,12 +39,12 @@ class UI{
 			}
 				if (j<0 ){
 					const d = gridTextField({className:`tile-indicator tile-indicator-col`})
-					d.innerText= getTileRowName(i, boardSize)
+					d.innerText= getTileRowName(i)
 					rowWrapper.insertAdjacentElement("beforeend", d)
 				}
 				else if (i<0){
 					const d = gridTextField({className:`tile-indicator tile-indicator-row`})
-					d.innerText= getTileColumnName(j, boardSize)
+					d.innerText= getTileColumnName(j)
 					rowWrapper.insertAdjacentElement("beforeend", d)
 				}
 				else{
@@ -126,7 +126,6 @@ class UI{
 	}
 	saveGameHandler(){
 		const board = this.board
-		let _this = this
 		let saveGameBtn = document.getElementById("saveGame")
 		saveGameBtn.addEventListener("click", ()=>{
 			let div = document.getElementById("grid-wrapper").childNodes;
@@ -258,7 +257,7 @@ class UI{
 						inputTiles[index].setCandidateList([])
 						_this.syncCandidateLists()
 						_this.getTileHTML(inputTiles[index]).disabled = true
-						_this.textBox.innerHTML = "I've written " + value + " in tile (" + (inputTiles[index].getColumn() + 1) + ", " + (inputTiles[index].getRow() + 1) + ")."
+						_this.textBox.innerHTML = "I've written " + value + " in tile " + getTileRowName(inputTiles[index]) + getTileColumnName(inputTiles[index])
 					} catch (e) {
 						_this.textBox.innerHTML = _this.missingCandidatesMessage
 					}
@@ -296,7 +295,8 @@ class UI{
 			if (!_this.candidateListsAreAssigned()) {
 				_this.textBox.innerHTML = _this.missingCandidatesMessage
 				return
-			}
+			} else if (!_this.isBoardValid())
+				return
 			let result = ""
 			let chooser = 0
 			do {
@@ -480,7 +480,6 @@ class UI{
 		for (let i = 0; i < buttons.length; i++)
 			buttons[i].disabled = boolean
 		document.getElementById("home-button").disabled = false
-		document.getElementById("return-to-known-valid-board").disabled = false
 	}
 	fadeOutLoadingScreen() {
 		var loadingScreen = document.getElementById("loading-screen")

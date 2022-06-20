@@ -1,5 +1,6 @@
 const { systemPreferences } = require("electron");
 const { Board } = require("./Board");
+const { getTileRowName } = require("./helpers/rowAndColumnNames");
 const { Tile } = require("./Tile");
 
 describe("Board", () => {
@@ -404,7 +405,7 @@ describe("Board", () => {
         board.setBoard(boardNumbers)
         board.generateRelatedTiles()
         board.assignCandidateLists()
-        expect(board.singleCandidates(true)).toEqual("Try using single candidate on tile (9,3)")
+        expect(board.singleCandidates(true)).toEqual("Try using Single Candidate on tile C9.")
     })
     it("hiddenSingles() should set values according to the strategy", () => {
         let board = new Board()
@@ -502,13 +503,13 @@ describe("Board", () => {
         b = board.getBoard()
         t = null
 
-        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on row 1<br> Learn more at sudokuwiki.org/Getting_Started")
+        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on row A<br> Learn more at sudokuwiki.org/Getting_Started")
         t = b[0][1]; t.setValue(4); t.setCandidateList([]); t.removeCandidateFromRelatedTiles(4)
         expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on column 1<br> Learn more at sudokuwiki.org/Getting_Started")
         t = b[3][0]; t.setValue(4); t.setCandidateList([]); t.removeCandidateFromRelatedTiles(4)
         expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on box 1<br> Learn more at sudokuwiki.org/Getting_Started")
         t = b[2][1]; t.setValue(7); t.setCandidateList([]); t.removeCandidateFromRelatedTiles(7)
-        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on row 2<br> Learn more at sudokuwiki.org/Getting_Started")
+        expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on row B<br> Learn more at sudokuwiki.org/Getting_Started")
     })
     it("hiddenCandidates() should remove candidates arcording to strategy", () => {
         const boardObj = new Board()
@@ -762,7 +763,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[4][7].getCandidateList()).toEqual(expect.arrayContaining([3,4,5,6,8,9]))
         expect([3,4,5,6,8,9]).toEqual(expect.arrayContaining(boardObj.getBoard()[4][7].getCandidateList()))
 
-        expect(boardObj.nakedCandidates(3, true)).toEqual("Use Naked Candidates on tile [r,c] = [5,4], [5,5] and [5,6].<br> Learn more at sudokuwiki.org/Naked_Candidates")
+        expect(boardObj.nakedCandidates(3, true)).toEqual("Use Naked Candidates on tiles E4, E5 and E6.<br> Learn more at sudokuwiki.org/Naked_Candidates")
         boardObj.nakedCandidates(3)
 
         expect(boardObj.getBoard()[4][0].getCandidateList()).toEqual(expect.arrayContaining([4,6,7]))
@@ -1121,5 +1122,20 @@ describe("Board", () => {
         expect(board.board[0][2].getCandidateList().length).toBe(1);expect(board.board[0][2].getCandidateList().includes(9)).toBeTruthy()
         expect(board.board[2][0].getCandidateList().length).toBe(2);expect(board.board[2][0].getCandidateList().includes(4)).toBeTruthy();expect(board.board[2][0].getCandidateList().includes(5)).toBeTruthy()
         expect(board.board[0][0].getCandidateList().length).toBe(0)
+    })
+    it("getTileRowName() in rowAndColumnNames.js should return one or two letters for enumerating tile rows", () => {
+        let t = new Tile(0, null, null, null, null, null);expect(getTileRowName(t)).toEqual("A")
+        t = new Tile(1, null, null, null, null, null);expect(getTileRowName(t)).toEqual("B")
+        t = new Tile(25, null, null, null, null, null);expect(getTileRowName(t)).toEqual("Z")
+        t = new Tile(26, null, null, null, null, null);expect(getTileRowName(t)).toEqual("AA")
+        t = new Tile(28, null, null, null, null, null);expect(getTileRowName(t)).toEqual("AC")
+        t = new Tile(53, null, null, null, null, null);expect(getTileRowName(t)).toEqual("BB")
+
+        expect(getTileRowName(0)).toEqual("A")
+        expect(getTileRowName(1)).toEqual("B")
+        expect(getTileRowName(25)).toEqual("Z")
+        expect(getTileRowName(26)).toEqual("AA")
+        expect(getTileRowName(28)).toEqual("AC")
+        expect(getTileRowName(53)).toEqual("BB")
     })
 });
