@@ -298,40 +298,7 @@ class UI{
 				return
 			} else if (!_this.isBoardValid())
 				return
-			let result = ""
-			let chooser = 0
-			do {
-				++chooser
-				switch (chooser) {
-					case 1:
-						result = _this.board.singleCandidates(true)
-						break
-					case 2:
-						result = _this.board.hiddenSingles(true)
-						break
-					case 3:
-						for (let i = 2; i <= _this.board.board.length / 2; i++) {
-							result = _this.board.nakedCandidates(i, true)
-							if (result != "") break
-						}
-						break
-					case 4:
-						result = _this.board.hiddenCandidates(true)
-						break
-					case 5:
-						result = _this.board.pointingRemoval(true)
-						break
-					case 6:
-						result = _this.board.boxLineReduction(true)
-						break
-					case 7:
-						result = _this.board.xWing(true)
-						break
-					default:
-						result = "No strategy could be used."
-				}
-			} while (result == "")
-			_this.textBox.innerHTML = result 
+			_this.textBox.innerHTML = _this.board.getHint() 
 		})
 	}
 	initValidateSolutionButton() {

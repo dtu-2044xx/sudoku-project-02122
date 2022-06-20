@@ -899,5 +899,41 @@ class Board {
        
 		this.bruteforce(amountOfSolutionsToFind)
     }
+    getHint() {
+        let result = ""
+        let chooser = 0
+        do {
+            ++chooser
+            switch (chooser) {
+                case 1:
+                    result = this.singleCandidates(true)
+                    break
+                case 2:
+                    result = this.hiddenSingles(true)
+                    break
+                case 3:
+                    for (let i = 2; i <= this.board.length / 2; i++) {
+                        result = this.nakedCandidates(i, true)
+                        if (result != "") break
+                    }
+                    break
+                case 4:
+                    result = this.hiddenCandidates(true)
+                    break
+                case 5:
+                    result = this.pointingRemoval(true)
+                    break
+                case 6:
+                    result = this.boxLineReduction(true)
+                    break
+                case 7:
+                    result = this.xWing(true)
+                    break
+                default:
+                    result = "No strategy could be used."
+            }
+        } while (result == "")
+        return result
+    }
 }
 exports.Board = Board;
