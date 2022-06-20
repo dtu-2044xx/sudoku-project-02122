@@ -140,9 +140,9 @@ class UI{
 			try{
 				writeBoardToFile(board)
 				writeTimeToFile(this.timerInterval)
-				_this.textBox.innerHTML = "Game saved succesfully."		
+				_this.displayFeedback("Game saved succesfully.", "success")
 			}catch(err){
-				_this.textBox.innerHTML = "Error while saving game."
+				_this.displayFeedback("Error while saving game :/", "danger")
 			}
 		})
 	}
@@ -452,6 +452,9 @@ class UI{
 	displayFeedback(feedbackText, type){
 		const node = document.getElementById("alert-wrapper")
 		node.append(feedbackBanner(feedbackText, type))
+		setTimeout(()=>{
+			node.removeChild(node.firstElementChild);
+		}, 5000)
 	}
 	homeButtonHandler(){
 		document.getElementById("home-button").addEventListener("click", function() {
