@@ -100,7 +100,6 @@ class UI{
 		btn.addEventListener("click", ()=> this.solveButtonHandler());
 	}
 	solveButtonHandler(){
-		console.log(this.board.boardValueToArray())
 		this.board.assignUnassignedCandidateLists()
 		this.board.solve()
 		if (this.board.solutions.length === 0) {
@@ -109,6 +108,7 @@ class UI{
 			this.boardSolved = true
 			this.displaySolutionBoard(this.board.solutions[0], "solution")
 			this.setUIToDisabled(true)
+			this.textBox.innerHTML = "Board solved."
 		}	
 	}
 
@@ -126,6 +126,7 @@ class UI{
 	}
 	saveGameHandler(){
 		const board = this.board
+		let _this = this
 		let saveGameBtn = document.getElementById("saveGame")
 		saveGameBtn.addEventListener("click", ()=>{
 			let div = document.getElementById("grid-wrapper").childNodes;
@@ -139,9 +140,9 @@ class UI{
 			try{
 				writeBoardToFile(board)
 				writeTimeToFile(this.timerInterval)
-				this.displayFeedback("Game saved successfully", "success")				
+				_this.textBox.innerHTML = "Game saved succesfully."		
 			}catch(err){
-				this.displayFeedback("Error while saving game :/", "danger")
+				_this.textBox.innerHTML = "Error while saving game."
 			}
 		})
 	}
@@ -340,21 +341,33 @@ class UI{
 			if (!_this.isBoardValid())
 				return
 			_this.previousValidBoard = _this.board.copyBoard()
-			let isDone = true
+			let amountOfTilesDisabled = 0
+			_this.textBox.innerHTML = "Tile "
 			for (let i = 0; i < inputTiles.length; i++){
 				let tile =  _this.getTileHTML(inputTiles[i])
 				if (tile.value == _this.board.solutions[0][inputTiles[i].getRow()][inputTiles[i].getColumn()]) {
 					inputTiles[i].setIsTextfield(false)
-					tile.disabled = true
-				}
-				else {
-					isDone = false
+					if (!tile.disabled) {
+						_this.textBox.innerHTML += getTileRowName(inputTiles[i]) + getTileColumnName(inputTiles[i]) + " "
+						amountOfTilesDisabled++
+						tile.disabled = true
+					}
+					inputTiles.splice(i, 1)
 				}
 			}
-			if (isDone) {
+			if (amountOfTilesDisabled < inputTiles.length) {
+				if (amountOfTilesDisabled === 0)
+					_this.textBox.innerHTML = "No tiles have "
+				else if (amountOfTilesDisabled === 1)
+					_this.textBox.innerHTML += " has "
+				else
+					_this.textBox.innerHTML += " have "
+				_this.textBox.innerHTML += "been disabled."
+			}
+			else if (amountOfTilesDisabled === amountOfTilesDisabled) {
 				_this.boardSolved = true
-				_this.displayFeedback("Board is valid, congratulations", "success")
-			}else _this.displayFeedback("Board is not valid :/", "danger")
+				_this.textBox.innerHTML = "The sudoku is solved. Congratulations!"
+			}
 
 		})
 	}
@@ -458,6 +471,7 @@ class UI{
 		document.getElementById("assign-candidate-lists-button").addEventListener("click", function() {
 			_this.board.assignCandidateLists()
 			_this.syncCandidateLists()
+			_this.textBox.innerHTML = "Candidate lists have been assigned for all input tiles."
 		})
 	}
 	syncCandidateLists() {
