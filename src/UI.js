@@ -450,11 +450,11 @@ class UI{
 		}, 50)
 	}
 	displayFeedback(feedbackText, type){
+		const feedbackElement = feedbackBanner(feedbackText, type)
 		const node = document.getElementById("alert-wrapper")
-		node.append(feedbackBanner(feedbackText, type))
-		setTimeout(()=>{
-			node.removeChild(node.firstElementChild);
-		}, 5000)
+		if(node.firstElementChild) node.replaceChild(feedbackElement, node.firstElementChild)
+		if (!node.firstElementChild) node.appendChild(feedbackElement)
+		setTimeout(()=> node.removeChild(feedbackElement), 4000)	
 	}
 	homeButtonHandler(){
 		document.getElementById("home-button").addEventListener("click", function() {
