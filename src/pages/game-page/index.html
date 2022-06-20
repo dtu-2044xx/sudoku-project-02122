@@ -18,41 +18,52 @@
         <script>require('bootstrap');</script>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
         <title>Sudoku</title>
-        <script src="../homeButton.js"></script>
-
-        <div id="alert-wrapper"></div>
-        <h1>Sudoku</h1>
         
-        <div class="game-container">
-          <div class="grid-timer-container">  
-            <div class="timer-container">
-              <div id="timer" class="timer"></div>
-              <i class="fa-regular fa-circle-pause pause-play-btn fa-2x" id="pause-play-btn"></i>
+        <nav class="navbar navbar-expand-lg bg-light navbar-expand">
+          <div class="container-fluid">
+
+            <div class="collapse navbar-collapse d-flex justify-content-center">
+              <div class="navbar-nav nav-container">
+                <div>
+                  <button id="home-button"  class="btn btn-outline-secondary ">Main menu</button>
+                </div>
+                <div class="timer-container">
+                  <div id="timer" class="timer">00:00</div>
+                  <i class="fa-regular fa-circle-pause pause-play-btn fa-2x" id="pause-play-btn"></i>
+                </div>
+                <div>
+                  <button id="saveGame" class="btn btn-outline-success">Save game</button>
+                </div>
+              </div>
             </div>
+          </div>
+        </nav>
+
+        <div id="alert-wrapper"></div>    
+        <div class="game-container">
+          <div class="grid-nudge-box-container">  
             <div id="grid-wrapper" class="grid-game"></div>
+            <div id="hint-textbox" class="hint-area"></div>
           </div>
           <div class="btn-container">
-            <button id="solveForMe" class="game-page-btn">Solve</button>
-            <button id="saveGame" class="game-page-btn">Save Game</button>
-            <button id="random-hint-button" class="game-page-btn">Random Hint</button>
-            <button id="validate-solution-button" class="game-page-btn">Validate</button>
-            <button id="assign-candidate-lists-button" class="game-page-btn">Assign Candidates</button>
-            <button id="nudge-btn" class="game-page-btn">Nudge me</button>
-            <button id="save-as-known-valid-board" class="game-page-btn">Save As Valid Board</button>
-            <button id="return-to-known-valid-board" class="game-page-btn">Return To Valid Board</button>
             <div>
-              <button id="notes-btn" class="notes-button">
+              <button id="notes-btn" class="btn btn-outline-secondary">
                 <i class="fa-solid fa-pen-to-square"></i>
                 notes
               </button>
-              <button id="erase-btn" class="notes-button">
+              <button id="erase-btn" class="btn btn-outline-secondary">
                 <i class="fa-solid fa-eraser"></i>
                 erase
               </button>
             </div>
+            <button id="solveForMe" class="btn btn-primary">Solve</button>
+            <button id="random-hint-button" class="btn btn-primary">Random Hint</button>
+            <button id="validate-solution-button" class="btn btn-primary">Validate</button>
+            <button id="assign-candidate-lists-button" class="btn btn-primary">Assign Candidates</button>
+            <button id="nudge-btn" class="btn btn-primary">Nudge me</button>
+            <button id="save-as-known-valid-board" class="btn btn-primary">Save As Valid Board</button>
+            <button id="return-to-known-valid-board" class="btn btn-primary">Return To Valid Board</button>
           </div>
-          <div id="hint-textbox" class="hint-area"></div>
-          <div id="solutions-wrapper"></div>
         </div>
       </div>
     </body>

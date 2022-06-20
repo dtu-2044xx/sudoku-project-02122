@@ -415,7 +415,7 @@ class UI{
 		const notesButton = document.getElementById("notes-btn")
 		notesButton.addEventListener("click", (e)=>{
 			this.isNoteInput = !this.isNoteInput
-			notesButton.setAttribute("class", this.isNoteInput ? "notes-button checked": "notes-button")
+			notesButton.setAttribute("class", this.isNoteInput ? "btn btn-outline-primary": "btn btn-outline-secondary")
 		})
 
 	}
@@ -423,7 +423,7 @@ class UI{
 		const node = document.getElementById("erase-btn")
 		node.addEventListener("click", ()=>{
 			this.isEraseInput = !this.isEraseInput
-			node.setAttribute("class", this.isEraseInput ? "notes-button checked": "notes-button")
+			node.setAttribute("class", this.isEraseInput ? "btn btn-outline-primary": "btn btn-outline-secondary")
 		})
 
 	}
@@ -493,7 +493,14 @@ class UI{
 		const node = document.getElementById("alert-wrapper")
 		node.append(feedbackBanner(feedbackText, type))
 	}
+	homeButtonHandler(){
+		document.getElementById("home-button").addEventListener("click", function() {
+			sessionStorage.clear()
+			window.location.replace("../start-page/index.html")
+		})
+	}
 	display(){
+		this.homeButtonHandler()
 		this.initBoard()
 		this.displayBoardElements(this.board, "game")
 		this.saveGameHandler()
