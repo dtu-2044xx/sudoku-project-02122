@@ -6,7 +6,7 @@ const path = require("path");
 const readFileToBoardContinue = () => {
     let grid
 	try {
-		const textData = fs.readFileSync("src/data/savedGame.dat", "utf8");
+		const textData = fs.readFileSync("data/savedGame.dat", "utf8");
 		const rows = textData.split(/\r?\n/);
 		let boardSize = Math.sqrt(rows.length - 1)
 		if (boardSize != parseInt(boardSize)) {

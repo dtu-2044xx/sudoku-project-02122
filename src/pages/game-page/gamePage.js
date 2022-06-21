@@ -17,7 +17,7 @@ const handleContinueGame =() =>{
     ui = new UI(board, readSavedBoardTime())
 }
 const handleLoadGame =() =>{
-    board.setBoard(readFileToBoard("src/data/uploadedFileData.dat"))
+    board.setBoard(readFileToBoard("data/uploadedFileData.dat"))
     ui = new UI(board)
 }
 

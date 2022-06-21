@@ -1,3 +1,5 @@
+const fs = require("fs");
+if (!fs.existsSync('./data')) fs.mkdirSync('./data')
 const newGameBtn = document.getElementById("new-game-btn");
 newGameBtn.addEventListener("click", () => {
 	sessionStorage.setItem("GameCreationMode", "New Game")

@@ -2,7 +2,7 @@ const fs = require("fs");
 
 const writeStringToFile = (stringContent)=>{
     try {
-        fs.writeFileSync('src/data/uploadedFileData.dat', stringContent)
+        fs.writeFileSync('data/uploadedFileData.dat', stringContent)
     } 
     catch (err) {
         throw new Error(err)
@@ -12,7 +12,7 @@ const writeStringToFile = (stringContent)=>{
 const writeBoardToFile = (board) =>{
     let fileData = ""
     const boardGame = board.getBoard()
-    const fileName = "src/data/savedGame.dat"
+    const fileName = "data/savedGame.dat"
     for (let r = 0; r < boardGame.length; r++){
         for (let c = 0; c < boardGame.length; c++){
             fileData += JSON.stringify( boardGame[r][c], function( key, value) {
@@ -22,17 +22,15 @@ const writeBoardToFile = (board) =>{
             fileData += "\n"
         }
     }
-    if(!fs.existsSync(fileName)) throw new Error(err)
     try {
-        fs.writeFileSync(fileName, fileData)
-    } 
-    catch (err) {
+        fs.writeFileSync(fileName, fileData) 
+    } catch (err) {
         throw new Error(err)
     }
 }
 const writeTimeToFile = (time) => {
     try {
-        fs.writeFileSync('src/data/savedGameTime.txt', time.toString())
+        fs.writeFileSync('data/savedGameTime.txt', time.toString())
     } 
     catch (err) {
         throw new Error(err)
