@@ -433,10 +433,10 @@ class UI{
 			for (let j = 0; j < this.board.board.length; j++)
 				this.getTileHTML(i, j).disabled = boolean
 		}
-		let buttons = document.getElementsByClassName("game-page-btn")
+		let buttons = document.getElementsByClassName("btn-primary")
 		for (let i = 0; i < buttons.length; i++)
 			buttons[i].disabled = boolean
-		buttons = document.getElementsByClassName("notes-button")
+		buttons = document.getElementsByClassName("btn-outline-secondary")
 		for (let i = 0; i < buttons.length; i++)
 			buttons[i].disabled = boolean
 		document.getElementById("home-button").disabled = false
