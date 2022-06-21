@@ -1229,4 +1229,109 @@ describe("Board", () => {
             }
         }
     })
+    it("getInvalidUserInputs() should return a list of tiles with an incorrect value", () => {
+        let board = new Board()
+        let values = [
+            [8, 9, 0, 7, 4, 0, 1, 5, 0],
+            [7, 0, 1, 0, 2, 0, 4, 8, 6],
+            [0, 6, 0, 1, 3, 0, 0, 0, 0],
+            [0, 1, 9, 0, 8, 3, 7, 4, 2],
+            [2, 0, 7, 5, 0, 9, 6, 0, 0],
+            [0, 0, 6, 0, 0, 4, 9, 0, 0],
+            [9, 0, 3, 0, 0, 7, 0, 2, 1],
+            [0, 2, 8, 3, 0, 0, 0, 7, 4],
+            [1, 0, 0, 8, 5, 2, 0, 0, 9]
+        ]
+        for (let r = 0; r < values.length; r++) {
+            for (let c = 0; c < values.length; c++) {
+                if (values[r][c] == 0) {
+                    values[r][c] = new Tile(r, c, null, "", true, values.length);
+                } else {
+                    values[r][c] = new Tile(r, c, values[r][c], "", false, values.length);
+                }
+            }
+        }
+        let solution =
+        [
+            [8, 9, 2, 7, 4, 6, 1, 5, 3],
+            [7, 3, 1, 9, 2, 5, 4, 8, 6],
+            [4, 6, 5, 1, 3, 8, 2, 9, 7],
+            [5, 1, 9, 6, 8, 3, 7, 4, 2],
+            [2, 4, 7, 5, 1, 9, 6, 3, 8],
+            [3, 8, 6, 2, 7, 4, 9, 1, 5],
+            [9, 5, 3, 4, 6, 7, 8, 2, 1],
+            [6, 2, 8, 3, 9, 1, 5, 7, 4],
+            [1, 7, 4, 8, 5, 2, 3, 6, 9]
+        ]
+        board.setBoard(values);
+        board.generateRelatedTiles()
+
+        expect(board.getInvalidUserInputs()).toBe(undefined)
+
+        board.solutions.push(solution)
+
+        expect(board.getInvalidUserInputs().length).toBe(0)
+        board.board[0][2].setValue(2)
+        board.assignCandidateLists()
+        expect(board.getInvalidUserInputs().length).toBe(0)
+        board.board[0][2].setValue(3)
+        expect(board.getInvalidUserInputs().length).toBe(1)
+        board.board[2][0].setCandidateList([5])
+        expect(board.getInvalidUserInputs().length).toBe(1)
+        board.board[0][2].setValue(null)
+        expect(board.getInvalidUserInputs().length).toBe(0)
+
+    })
+    it("validateCandidateLists() should return a list of tiles with an incorrect candidate list", () => {
+        let board = new Board()
+        let values = [
+            [8, 9, 0, 7, 4, 0, 1, 5, 0],
+            [7, 0, 1, 0, 2, 0, 4, 8, 6],
+            [0, 6, 0, 1, 3, 0, 0, 0, 0],
+            [0, 1, 9, 0, 8, 3, 7, 4, 2],
+            [2, 0, 7, 5, 0, 9, 6, 0, 0],
+            [0, 0, 6, 0, 0, 4, 9, 0, 0],
+            [9, 0, 3, 0, 0, 7, 0, 2, 1],
+            [0, 2, 8, 3, 0, 0, 0, 7, 4],
+            [1, 0, 0, 8, 5, 2, 0, 0, 9]
+        ]
+        for (let r = 0; r < values.length; r++) {
+            for (let c = 0; c < values.length; c++) {
+                if (values[r][c] == 0) {
+                    values[r][c] = new Tile(r, c, null, "", true, values.length);
+                } else {
+                    values[r][c] = new Tile(r, c, values[r][c], "", false, values.length);
+                }
+            }
+        }
+        let solution =
+        [
+            [8, 9, 2, 7, 4, 6, 1, 5, 3],
+            [7, 3, 1, 9, 2, 5, 4, 8, 6],
+            [4, 6, 5, 1, 3, 8, 2, 9, 7],
+            [5, 1, 9, 6, 8, 3, 7, 4, 2],
+            [2, 4, 7, 5, 1, 9, 6, 3, 8],
+            [3, 8, 6, 2, 7, 4, 9, 1, 5],
+            [9, 5, 3, 4, 6, 7, 8, 2, 1],
+            [6, 2, 8, 3, 9, 1, 5, 7, 4],
+            [1, 7, 4, 8, 5, 2, 3, 6, 9]
+        ]
+        board.setBoard(values);
+        board.generateRelatedTiles()
+
+        expect(board.validateCandidateLists()).toBe(undefined)
+
+        board.solutions.push(solution)
+
+        expect(board.validateCandidateLists().length).toBe(0)
+        board.assignCandidateLists()
+        board.board[2][0].setValue(5)
+        expect(board.validateCandidateLists().length).toBe(0)
+        board.board[0][2].setCandidateList([2, 4])
+        expect(board.validateCandidateLists().length).toBe(0)
+        board.board[0][2].setCandidateList([4])
+        expect(board.validateCandidateLists().length).toBe(1);
+        board.board[0][2].setCandidateList([])
+        expect(board.validateCandidateLists().length).toBe(0)
+    })
 });

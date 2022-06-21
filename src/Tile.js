@@ -25,15 +25,6 @@ class Tile {
 		}
 		return true
 	}
-	validInputValue(){
-		if (this.value === null || this.value === 0)
-		return true
-		for (const tile of this.relatedTiles) {
-			if (this.value === tile.value)
-				return false
-		}
-		return true
-	}
 	getColumn(){
 		return this.c
 	}

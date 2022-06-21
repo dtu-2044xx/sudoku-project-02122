@@ -356,7 +356,7 @@ class UI{
 		document.getElementById("validate-solution-button").addEventListener("click", function() {
 			if (!_this.board.solutions.length) _this.displayFeedback("Board has no solutions :/", "danger")
 			const invalidUserInputs = _this.board.getInvalidUserInputs()
-			const invalidUserLists = _this.board.validateCandiateLists()
+			const invalidUserLists = _this.board.validateCandidateLists()
 			if(!invalidUserInputs.length && !invalidUserLists.length) {
 				_this.displayFeedback("Board is valid :)", "success")
 			}
