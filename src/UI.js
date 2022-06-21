@@ -13,14 +13,14 @@ class UI{
 		this.loadingError = loadingError
 		this.textBox = document.getElementById("hint-textbox")
 		this.missingCandidatesMessage = 'Please assign the candidates first. This can be done manually or by pressing the button "Assign Candidates".'
-		this.noSolutionsFoundMessage = "I didn't find any solutions for the current board"
+		this.noSolutionsFoundMessage = "Board not valid"
 		this.onlyOneSolution = null
 		if (this.board.solutions.length === 0 && this.board.board.length <= 9) {
 			let boardCopy = this.board.copyBoard()
 			boardCopy.assignCandidateLists()
 			boardCopy.solve(2)
 			if (boardCopy.solutions.length === 0) {
-				this.textBox.innerHTML = "This board doesn't have a solution."
+				this.displayFeedback("This board doesn't have a solution.", "danger")
 			}
 			else if (boardCopy.solutions.length === 1) {
 				this.onlyOneSolution = true
@@ -112,12 +112,12 @@ class UI{
 		this.board.assignUnassignedCandidateLists()
 		this.board.solve()
 		if (this.board.solutions.length === 0) {
-			this.textBox.innerHTML = this.noSolutionsFoundMessage + "."
+			this.displayFeedback(this.noSolutionsFoundMessage + ".", "danger")
 		} else {
 			this.boardSolved = true
 			this.displaySolutionBoard(this.board.solutions[0], "solution")
 			this.setUIToDisabled(true)
-			this.textBox.innerHTML = "Board solved."
+			this.displayFeedback("Board solved.", "success")
 		}	
 	}
 	displaySolutionBoard(boardGame){
@@ -239,7 +239,7 @@ class UI{
 		newBoard.solve()
 		this.board.solutions = newBoard.solutions
 		if (this.board.solutions.length === 0) {
-			this.textBox.innerHTML = this.noSolutionsFoundMessage + "."
+			this.displayFeedback(this.noSolutionsFoundMessage + ".", "danger")
 			return false
 		}
 		return true
@@ -304,7 +304,7 @@ class UI{
 		let _this = this
 		document.getElementById("nudge-btn").addEventListener("click", function() {
 			if (!_this.candidateListsAreAssigned()) {
-				_this.textBox.innerHTML = _this.missingCandidatesMessage
+				_this.displayFeedback(_this.missingCandidatesMessage, "danger")
 				return
 			} else if (!_this.isBoardValid())
 				return
@@ -318,11 +318,11 @@ class UI{
 				return
 			if (_this.board.getInputTiles().length === 0) {
 				_this.boardSolved = true
-				_this.textBox.innerHTML = "The sudoku is solved. Congratulations!"
+				_this.displayFeedback("The sudoku is solved. Congratulations!", "succes")
 				_this.setUIToDisabled(true)
 			} 
 			else
-				_this.textBox.innerHTML = "The board is correct so far."
+				_this.displayFeedback("The board is correct so far.", "success")
 		})
 	}
 	validateBoardHandler() {
@@ -420,7 +420,7 @@ class UI{
 		document.getElementById("assign-candidate-lists-button").addEventListener("click", function() {
 			_this.board.assignCandidateLists()
 			_this.syncCandidateLists()
-			_this.textBox.innerHTML = "Candidate lists have been assigned for all input tiles."
+			_this.displayFeedback("Candidate lists have been assigned for all input tiles.", "success")
 		})
 	}
 	syncCandidateLists() {
@@ -475,7 +475,7 @@ class UI{
 				_this.getTileFromHTML(inputTiles[i]).setCandidateList([])
 			}
 			_this.syncCandidateLists()
-			_this.textBox.innerHTML = "Cleared input tiles."
+			_this.displayFeedback("Cleared input tiles.", "success")
 		})
 	}
 	loadingErrorHandler(loadingError){
