@@ -15,15 +15,25 @@ class UI{
 		this.missingCandidatesMessage = 'Please assign the candidates first. This can be done manually or by pressing the button "Assign Candidates".'
 		this.noSolutionsFoundMessage = "I didn't find any solutions for the current board"
 		this.previousValidBoard = this.board.copyBoard()
-		if (this.board.solutions.length === 0) {
-			this.previousValidBoard.solve()
-			if (this.isBoardValid())
+		this.onlyOneSolution = null
+		if (this.board.solutions.length === 0 && this.board.board.length <= 9) {
+			this.previousValidBoard.assignCandidateLists()
+			this.previousValidBoard.solve(2)
+			if (this.previousValidBoard.solutions === 0) {
+				this.textBox.innerHTML = "This board doesn't have a solution."
+			}
+			else if (this.previousValidBoard.solutions.length === 1) {
+				this.onlyOneSolution = true
+				this.board.solutions = this.previousValidBoard.solutions
 				this.previousValidBoard = this.board.copyBoard()
+			}
 			else {
+				this.onlyOneSolution = false
 				this.previousValidBoard = null
-				this.textBox.innerHTML = ""
 			}
 		}
+		else if (this.board.solutions.length === 1)
+			this.onlyOneSolution = true
 	}
 	initBoard() {
 		const board = this.board
@@ -112,7 +122,6 @@ class UI{
 			this.textBox.innerHTML = "Board solved."
 		}	
 	}
-
 	displaySolutionBoard(boardGame){
 		const board = boardGame
 		for (let i = 0; i < board.length; i++) {
@@ -185,6 +194,7 @@ class UI{
 				let tile = _this.board.board[i][j]
 				node.addEventListener("beforeinput", function() {
 					node.classList.remove("invalid-input")
+					node.classList.remove("invalid-lists")
 					if (_this.isNoteInput || size < 10) {
 						_this.previousValue = this.value
 						_this.setValue(tile, "")
@@ -303,19 +313,70 @@ class UI{
 			_this.textBox.innerHTML = _this.board.getHint() 
 		})
 	}
+	initValidateSolutionButton() {
+		let _this = this
+		let inputTiles = this.board.getInputTiles()
+		document.getElementById("validate-solution-button").addEventListener("click", function() {
+			if (!_this.isBoardValid())
+				return
+			_this.previousValidBoard = _this.board.copyBoard()
+			let amountOfTilesDisabled = 0
+			_this.textBox.innerHTML = "The board is correct so far. Tile "
+			for (let i = 0; i < inputTiles.length; i++){
+				let tile =  _this.getTileHTML(inputTiles[i])
+				if (tile.value == _this.board.solutions[0][inputTiles[i].getRow()][inputTiles[i].getColumn()]) {
+					inputTiles[i].setIsTextfield(false)
+					if (!tile.disabled) {
+						_this.textBox.innerHTML += getTileRowName(inputTiles[i]) + getTileColumnName(inputTiles[i]) + " "
+						amountOfTilesDisabled++
+						tile.disabled = true
+					}
+					inputTiles.splice(i, 1)
+				}
+			}
+			if (amountOfTilesDisabled < inputTiles.length) {
+				if (amountOfTilesDisabled === 0) {
+					_this.textBox.innerHTML = "You haven't written anything new in the input fields."
+					return
+				}
+				else if (amountOfTilesDisabled === 1)
+					_this.textBox.innerHTML += " has "
+				else
+					_this.textBox.innerHTML += " have "
+				_this.textBox.innerHTML += "been disabled."
+			}
+			else if (amountOfTilesDisabled === amountOfTilesDisabled) {
+				_this.boardSolved = true
+				_this.textBox.innerHTML = "The sudoku is solved. Congratulations!"
+			}
+
+		})
+	}
 	validateBoardHandler() {
 		const _this = this
 		document.getElementById("validate-solution-button").addEventListener("click", function() {
 			if (!_this.board.solutions.length) _this.displayFeedback("Board has no solutions :/", "danger")
 			const invalidUserInputs = _this.board.getInvalidUserInputs()
-			if(!invalidUserInputs.length) _this.displayFeedback("Board is valid :)", "success")
-			else _this.markInvalidUserInput(invalidUserInputs)
+			const invalidUserLists = _this.board.validateCandidateLists()
+			if(!invalidUserInputs.length && !invalidUserLists.length) {
+				_this.displayFeedback("Board is valid :)", "success")
+			}
+			else {
+				if (invalidUserInputs) _this.markInvalidUserInput(invalidUserInputs)
+				if (invalidUserLists) _this.markInvalidUserLists(invalidUserLists)
+			}
 		})
 	}
 	markInvalidUserInput(invalidUserInputs){
 		invalidUserInputs.map(input=>{
 			const inputField = document.getElementById(`${input.getRow()},${input.getColumn()}`)
 			inputField.classList.add("invalid-input")
+		})
+	}
+	markInvalidUserLists(invalidUserLists) {
+		invalidUserLists.map(input=>{
+			const inputField = document.getElementById(`${input.getRow()},${input.getColumn()}`)
+			inputField.classList.add("invalid-lists")
 		})
 	}
 	handleTimer(){
@@ -338,38 +399,6 @@ class UI{
 			const node = document.getElementById("timer")
 			node.innerText = timerString
 		}
-	}
-	initSaveAndReturnToValidBoardButton() {
-		let _this = this
-		document.getElementById("save-as-known-valid-board").addEventListener("click", function() {
-			if (_this.isBoardValid()) {
-				_this.previousValidBoard = _this.board.copyBoard()
-				_this.textBox.innerHTML = 'Current board can now be returned to by pressing "Back To Valid Board".'
-			} else
-				_this.textBox.innerHTML = _this.noSolutionsFoundMessage + " so the board was not saved."
-		})
-		document.getElementById("return-to-known-valid-board").addEventListener("click", function() {
-			if (_this.previousValidBoard === null) {
-				_this.textBox.innerHTML = "I don't know the last valid board as the board you started with was invalid."
-				return
-			}
-			for (let r = 0; r < _this.board.board.length; r++) {
-				for (let c = 0; c < _this.board.board.length; c++) {
-					let tile = _this.board.board[r][c]
-					let validTile = _this.previousValidBoard.board[r][c]
-					let userValue = validTile.getUserValue()
-					_this.setValue(tile, validTile.getValue())
-					tile.setUserValue(userValue)
-					let candidateList = []
-					for (let i = 0; i < validTile.getCandidateList().length; i++) {
-						candidateList.push(validTile.getCandidateList()[i])
-					}
-					tile.setCandidateList(candidateList)
-				}
-			}
-			_this.syncCandidateLists()
-			_this.textBox.innerHTML = "Returned to lastly known, valid board."
-		})
 	}
 	noteSwtichButtonHandler(){
 		const notesButton = document.getElementById("notes-btn")
@@ -434,10 +463,10 @@ class UI{
 			for (let j = 0; j < this.board.board.length; j++)
 				this.getTileHTML(i, j).disabled = boolean
 		}
-		let buttons = document.getElementsByClassName("game-page-btn")
+		let buttons = document.getElementsByClassName("btn-primary")
 		for (let i = 0; i < buttons.length; i++)
 			buttons[i].disabled = boolean
-		buttons = document.getElementsByClassName("notes-button")
+		buttons = document.getElementsByClassName("btn-outline-secondary")
 		for (let i = 0; i < buttons.length; i++)
 			buttons[i].disabled = boolean
 		document.getElementById("home-button").disabled = false
@@ -486,7 +515,10 @@ class UI{
 		this.saveGameHandler()
 		this.initRandomHintButton()
 		this.userInputHandler()
-		this.validateBoardHandler()
+		if (this.onlyOneSolution)
+			this.validateBoardHandler()
+		else
+			this.initValidateSolutionButton()
 		this.noteSwtichButtonHandler()
 		this.eraseButtonToggleHandler()
 		this.eraseFieldHandler()
@@ -494,7 +526,6 @@ class UI{
 		this.pauseButtonHandler()
 		this.initAssignCandidatesButton()
 		this.initHintController()
-		this.initSaveAndReturnToValidBoardButton()
 		this.initClear()
 	}
 }
