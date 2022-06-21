@@ -2,7 +2,7 @@ const fs = require("fs");
 const {Tile} = require("../Tile")
 
 function isNumber(char) {
-    return /^\d$/.test(char);
+    return !isNaN(parseInt(char));
 }
 const isValidCharacter = (c)=> isNumber(c) || c=== "." || c === ";"
 
@@ -19,7 +19,11 @@ const rawTextDataToBoard = (textData) =>{
         }
         for (let j = 0; j < line.length; j++) {
             const chr = line[j]
-            if (!isValidCharacter(chr)) throw new Error("File is not Valid")
+            if (!isValidCharacter(chr)) {
+                console.log(chr)
+                console.log(isNumber())
+                throw new Error("File is not Valid"+ chr)
+            }
             if (line[j] === ".") arr.push(0);
             else arr.push(parseInt(chr));
         }
@@ -41,6 +45,7 @@ const readFileToBoard = (path) => {
         }
         return grid
     } catch (err) {
+        console.log(err)
         throw new Error (err)
     }
 };
