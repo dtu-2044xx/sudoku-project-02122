@@ -1,18 +1,27 @@
 const fs = require("fs");
 const {Tile} = require("../Tile")
+
+function isNumber(char) {
+    return /^\d$/.test(char);
+}
+const isValidCharacter = (c)=> isNumber(c) || c=== "." || c === ";"
+
 const rawTextDataToBoard = (textData) =>{
 	let data = [];
     const rows = textData.trim().split(/\r?\n/);
     for (let i = 0; i < rows.length; i++) {
-        if (i === 0) continue;
-        let arr = [];
         const line = rows[i].split(";");
+        let arr = [];
+        if (i === 0) {
+            if (line.length !== 2 || !isValidCharacter(line[0]) || !isValidCharacter(line[1])) 
+                throw new Error("File not valid")
+            continue
+        }
         for (let j = 0; j < line.length; j++) {
-            if (line[j] === ".") {
-                arr.push(0);
-            } else {
-                arr.push(parseInt(line[j]));
-            }
+            const chr = line[j]
+            if (!isValidCharacter(chr)) throw new Error("File is not Valid")
+            if (line[j] === ".") arr.push(0);
+            else arr.push(parseInt(chr));
         }
         data.push(arr);
     }

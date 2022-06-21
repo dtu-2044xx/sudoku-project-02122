@@ -2,7 +2,7 @@ const { writeBoardToFile , writeTimeToFile} = require("./helpers/writeToFile")
 const { gridInputField, gridTextField, feedbackBanner } = require("./UI-components/UIComponents")
 const { getTileColumnName, getTileRowName} = require("./helpers/rowAndColumnNames")
 class UI{
-	constructor(board, constinueTime){
+	constructor(board, constinueTime, loadingError){
 		this.board = board
 		this.isNoteInput = false
 		this.isEraseInput = false
@@ -10,6 +10,7 @@ class UI{
 		this.pausedTimer = false
 		this.previousValue = null
 		this.boardSolved = false
+		this.loadingError = loadingError
 		this.textBox = document.getElementById("hint-textbox")
 		this.missingCandidatesMessage = 'Please assign the candidates first. This can be done manually or by pressing the button "Assign Candidates".'
 		this.noSolutionsFoundMessage = "I didn't find any solutions for the current board"
@@ -503,6 +504,9 @@ class UI{
 			_this.syncCandidateLists()
 			_this.textBox.innerHTML = "Cleared input tiles."
 		})
+	}
+	loadingErrorHandler(loadingError){
+		if(loadingError) this.displayFeedback("File not valid :/", "danger")
 	}
 	display(){
 		this.homeButtonHandler()
