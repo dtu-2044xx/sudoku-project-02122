@@ -15,7 +15,7 @@ class UI{
 		this.noSolutionsFoundMessage = "I didn't find any solutions for the current board"
 		this.previousValidBoard = this.board.copyBoard()
 		this.onlyOneSolution = null
-		if (this.board.solutions.length === 0) {
+		if (this.board.solutions.length === 0 && this.board.board.length <= 9) {
 			this.previousValidBoard.assignCandidateLists()
 			this.previousValidBoard.solve(2)
 			if (this.previousValidBoard.solutions === 0) {
