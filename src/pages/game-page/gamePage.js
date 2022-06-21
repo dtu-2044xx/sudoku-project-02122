@@ -16,8 +16,9 @@ const handleNewGame = ()=>{
 }
 const handleContinueGame =() =>{
     try{
+        const rawLoadedBoard = readSavedBoardTime()
         board.setBoard(readFileToBoardContinue())
-        ui = new UI(board, readSavedBoardTime())
+        ui = new UI(board, rawLoadedBoard)
         ui.display()
         ui.fadeOutLoadingScreen()
     }catch(err) {
@@ -26,7 +27,7 @@ const handleContinueGame =() =>{
 }
 const handleLoadGame =() =>{
     try{
-        rawLoadedBoard = readFileToBoard("data/uploadedFileData.dat")
+        const rawLoadedBoard = readFileToBoard("data/uploadedFileData.dat")
         board.setBoard(rawLoadedBoard)
         ui = new UI(board)
         ui.display()
