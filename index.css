@@ -226,6 +226,9 @@ textarea::-webkit-inner-spin-button {
   .invalid-input{
     color: #dc3545 !important;
   }
+  .invalid-lists{
+    background-color: pink !important;
+  }
   input:focus + .slider {
     box-shadow: 0 0 1px #2196F3;
   }

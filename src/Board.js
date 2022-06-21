@@ -151,6 +151,18 @@ class Board {
             return invalidUserInputs
         }else return 
     }
+    validateCandiateLists() {
+        const board = this.board
+        let invalidUserInputs = []
+        for (let r = 0; r < board.length; r++) {
+            for (let c = 0; c < board.length; c++) {
+                let cList = board[r][c].getCandidateList()
+                if (!board[r][c].value && cList.length > 0 && !cList.includes(this.solutions[0][r][c]))
+                    invalidUserInputs.push(board[r][c])
+            }
+        }
+        return invalidUserInputs 
+    }
     initialBoardValidation() {
         const board = this.board;
         for (let r = 0; r < board.length; r++) {
