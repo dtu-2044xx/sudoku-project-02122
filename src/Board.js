@@ -52,7 +52,6 @@ class Board {
 
             this.solutions.splice()
             this.assignCandidateLists()
-            //this.bruteforce(2)
             this.solve(2)
             if(this.solutions.length > 1){
 
@@ -79,13 +78,13 @@ class Board {
                 } 
             }
             
-            console.log(numbers[i] + ": " + c +"," + r + " = " + this.board[r][c].value)
+            //console.log(numbers[i] + ": " + c +"," + r + " = " + this.board[r][c].value)
 
-            console.log("count: " + count++)
+            //console.log("count: " + count++)
 
-            // console.log(Object.assign({}, this.solutions));
+            //console.log(Object.assign({}, this.solutions));
          
-            console.log("Numbers left: " + (size * size - numbersRemoved) + "/" + size*size)
+            //console.log("Numbers left: " + (size * size - numbersRemoved) + "/" + size*size)
 
             if(numbersRemoved === numbersToRemove) break
         }
@@ -138,6 +137,7 @@ class Board {
         }
         return true;
     }
+    // Returns a list of tiles that have an incorrect value, compared to the solution.
     getInvalidUserInputs(){
         const board = this.board;
         let invalidUserInputs = []
@@ -151,6 +151,7 @@ class Board {
             return invalidUserInputs
         }else return 
     }
+    // Returns a list of tiles that have has a candidate list that does not contain the correct value, compared to the solution.
     validateCandidateLists() {
         const board = this.board
         let invalidUserInputs = []
@@ -165,17 +166,6 @@ class Board {
             return invalidUserInputs
         } else
             return
-    }
-    initialBoardValidation() {
-        const board = this.board;
-        for (let r = 0; r < board.length; r++) {
-            for (let c = 0; c < board.length; c++) {
-                let tile = board[r][c];
-                if (!(tile.value === null || tile.value === 0))
-                    if (!tile.validValue()) return false;
-            }
-        }
-        return true;
     }
     getRowTiles(int) {
         return this.board[int]
@@ -255,7 +245,7 @@ class Board {
         }
         
     }
-    makeCompinations(arr,r){
+    makeCombinations(arr,r){
         let out = []
         let data = new Array(r)
         const n = (arr.length - 1)
@@ -286,7 +276,7 @@ class Board {
                     }
 
                     if(possibleHidden.length < limit) continue
-                    this.makeCompinations(possibleHidden, limit).forEach(combination => {
+                    this.makeCombinations(possibleHidden, limit).forEach(combination => {
 
                         let count = 0
                         let hiddenTiles = []
@@ -327,7 +317,6 @@ class Board {
 
     }
     nakedCandidates(int, hint) {
-        // I don't think nakedCandidates(3) can find (12) (23) (13)
         console.log("Solver: Finding naked candidates (" + int + ")")
         let didSomething = false
         let tiles = this.getInputTiles()
@@ -888,7 +877,7 @@ class Board {
 		return newBoard
 	}
     assignUnassignedCandidateLists() {
-        // Assigns candiate lists for all input tiles that do not already have one
+        // Assigns candidate lists for all input tiles that do not already have one
         let inputTiles = this.getInputTiles()
         for (let i = 0; i < inputTiles.length; i++) {
             if (inputTiles[i].getCandidateList().length === 0) {

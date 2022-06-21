@@ -8,12 +8,14 @@ const board = new Board();
 let gameCreationMode = sessionStorage.getItem("GameCreationMode")
 let ui;
 
+// Setup for when a new game is made
 const handleNewGame = ()=>{
     board.generateBoard(sessionStorage.getItem('difficulty'), sessionStorage.getItem('boardSize'));
     ui = new UI(board)
     ui.display()
     ui.fadeOutLoadingScreen()
 }
+// Setup for when a game is continued
 const handleContinueGame =() =>{
     try{
         const rawLoadedBoard = readSavedBoardTime()
@@ -25,6 +27,7 @@ const handleContinueGame =() =>{
         window.location.replace("../error-page/index.html")
     }
 }
+// Setup for when a game is loaded
 const handleLoadGame =() =>{
     try{
         const rawLoadedBoard = readFileToBoard("data/uploadedFileData.dat")

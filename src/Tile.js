@@ -31,6 +31,7 @@ class Tile {
 	getRow() {
 		return this.r
 	}
+	// Checks if the passed tile is in the same box, row or column as the tile that called the method.
 	isInSameBox(tile){
 		let rowBool = this.getRow() - this.getRow() % Math.sqrt(this.boardSize) === tile.getRow() - tile.getRow() % Math.sqrt(tile.boardSize)
 		let columnBool = this.getColumn() - this.getColumn() % Math.sqrt(this.boardSize) === tile.getColumn() - tile.getColumn() % Math.sqrt(tile.boardSize)
@@ -39,11 +40,11 @@ class Tile {
 	isInSameRow(tile){
 		return this.getRow() === tile.getRow()
 	}
-	getBoardSize() {
-	    return this.boardSize;
-	}
 	isInSameColumn(tile) {
 	    return this.getColumn() === tile.getColumn()
+	}
+	getBoardSize() {
+	    return this.boardSize;
 	}
 	getIsTextfield() {
 		return this.isTextfield
@@ -51,6 +52,7 @@ class Tile {
 	setIsTextfield(bool) {
 		this.isTextfield = bool;
 	}
+	// The tile's value is set to the next element in its candidate list.
 	increaseValue() {
 		if (this.value === null) {
 			this.value = this.candidates[0]
@@ -94,6 +96,7 @@ class Tile {
 		}
 		return returnTiles
 	}
+	// Removes the candidates that is not in the passed list of candidates.
 	keepOnlyCandidateList(candidates){
 		let list = []
 		this.candidates.forEach(candidate => {

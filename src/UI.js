@@ -60,7 +60,6 @@ class UI{
 					const tile = board.getBoard()[i][j]
 					if (tile.getIsTextfield() || tile.getUserValue())
 						rowWrapper.insertAdjacentElement("beforeend", gridInputField({
-							placeholder:"",
 							id:`${i},${j}`, 
 							className: `grid-element ${this.getPositionClass(i, j)} input-element`,
 							cols:"1",
@@ -233,7 +232,7 @@ class UI{
 	isBoardValid() {
 		// Returns true if the board is valid and false if it's not.
 		// If it's valid, also sets the board's solution to the found one.
-		// If it's invalid, makes the text box to say so.
+		// If it's invalid, makes the text box say so.
 		let newBoard = this.board.copyBoard()
 		newBoard.assignUnassignedCandidateLists()
 		newBoard.solve()
@@ -318,7 +317,7 @@ class UI{
 				return
 			if (_this.board.getInputTiles().length === 0) {
 				_this.boardSolved = true
-				_this.displayFeedback("The sudoku is solved. Congratulations!", "succes")
+				_this.displayFeedback("The sudoku is solved. Congratulations!", "success")
 				_this.setUIToDisabled(true)
 			} 
 			else
@@ -411,7 +410,6 @@ class UI{
 			this.setUIToDisabled(this.pausedTimer)
 			document.getElementById("grid-wrapper").setAttribute("class",  this.pausedTimer ? "grid-game paused" : "grid-game")
 			e.target.setAttribute("class",  this.pausedTimer ? "fa-regular fa-circle-play pause-play-btn fa-2x": "fa-regular fa-circle-pause pause-play-btn fa-2x")
-			const node = document.getElementsByTagName("textarea")
 		})
 
 	}

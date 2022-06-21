@@ -1,3 +1,4 @@
+// Assigns methods to the main menu's buttons.
 const newGameBtn = document.getElementById("new-game-btn");
 newGameBtn.addEventListener("click", () => {
 	sessionStorage.setItem("GameCreationMode", "New Game")

@@ -661,11 +661,6 @@ describe("Board", () => {
         expect(t.length).toBe(1);expect(t.includes(8)).toBeTruthy()
 
     })
-    it("initalBoardValidation()", () => {
-        const board = new Board();
-        board.generateBoard("easy", 9);
-        expect(board.initialBoardValidation()).toBeTruthy();
-    })
 
     it("nakedCandidatesPair() should remove numbers from candidateLists according to the strategy", () => {
         const boardObj = new Board();
