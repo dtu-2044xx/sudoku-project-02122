@@ -399,38 +399,6 @@ class UI{
 			node.innerText = timerString
 		}
 	}
-	initSaveAndReturnToValidBoardButton() {
-		let _this = this
-		document.getElementById("save-as-known-valid-board").addEventListener("click", function() {
-			if (_this.isBoardValid()) {
-				_this.previousValidBoard = _this.board.copyBoard()
-				_this.textBox.innerHTML = 'Current board can now be returned to by pressing "Back To Valid Board".'
-			} else
-				_this.textBox.innerHTML = _this.noSolutionsFoundMessage + " so the board was not saved."
-		})
-		document.getElementById("return-to-known-valid-board").addEventListener("click", function() {
-			if (_this.previousValidBoard === null) {
-				_this.textBox.innerHTML = "I don't know the last valid board as the board you started with was invalid."
-				return
-			}
-			for (let r = 0; r < _this.board.board.length; r++) {
-				for (let c = 0; c < _this.board.board.length; c++) {
-					let tile = _this.board.board[r][c]
-					let validTile = _this.previousValidBoard.board[r][c]
-					let userValue = validTile.getUserValue()
-					_this.setValue(tile, validTile.getValue())
-					tile.setUserValue(userValue)
-					let candidateList = []
-					for (let i = 0; i < validTile.getCandidateList().length; i++) {
-						candidateList.push(validTile.getCandidateList()[i])
-					}
-					tile.setCandidateList(candidateList)
-				}
-			}
-			_this.syncCandidateLists()
-			_this.textBox.innerHTML = "Returned to lastly known, valid board."
-		})
-	}
 	noteSwtichButtonHandler(){
 		const notesButton = document.getElementById("notes-btn")
 		notesButton.addEventListener("click", (e)=>{
@@ -554,7 +522,6 @@ class UI{
 		this.pauseButtonHandler()
 		this.initAssignCandidatesButton()
 		this.initHintController()
-		this.initSaveAndReturnToValidBoardButton()
 		this.initClear()
 	}
 }
