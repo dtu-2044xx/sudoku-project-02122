@@ -10,6 +10,7 @@ const writeStringToFile = (stringContent)=>{
 }
 
 const writeBoardToFile = (board) =>{
+    if (!fs.existsSync('./data')) fs.mkdirSync('./data')
     let fileData = ""
     const boardGame = board.getBoard()
     const fileName = "data/savedGame.dat"
