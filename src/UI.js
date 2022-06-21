@@ -6,7 +6,7 @@ class UI{
 		this.board = board
 		this.isNoteInput = false
 		this.isEraseInput = false
-		this.timerInterval =  parseInt(constinueTime) || 0
+		this.timerInterval = parseInt(constinueTime) || 0
 		this.pausedTimer = false
 		this.previousValue = null
 		this.boardSolved = false
@@ -14,30 +14,28 @@ class UI{
 		this.textBox = document.getElementById("hint-textbox")
 		this.missingCandidatesMessage = 'Please assign the candidates first. This can be done manually or by pressing the button "Assign Candidates".'
 		this.noSolutionsFoundMessage = "I didn't find any solutions for the current board"
-		this.previousValidBoard = this.board.copyBoard()
 		this.onlyOneSolution = null
 		if (this.board.solutions.length === 0 && this.board.board.length <= 9) {
-			this.previousValidBoard.assignCandidateLists()
-			this.previousValidBoard.solve(2)
-			if (this.previousValidBoard.solutions === 0) {
+			let boardCopy = this.board.copyBoard()
+			boardCopy.assignCandidateLists()
+			boardCopy.solve(2)
+			if (boardCopy.solutions.length === 0) {
 				this.textBox.innerHTML = "This board doesn't have a solution."
 			}
-			else if (this.previousValidBoard.solutions.length === 1) {
+			else if (boardCopy.solutions.length === 1) {
 				this.onlyOneSolution = true
-				this.board.solutions = this.previousValidBoard.solutions
-				this.previousValidBoard = this.board.copyBoard()
+				this.board.solutions = boardCopy.solutions
 			}
 			else {
 				this.onlyOneSolution = false
-				this.previousValidBoard = null
 			}
 		}
 		else if (this.board.solutions.length === 1)
 			this.onlyOneSolution = true
+		console.log("onlyOnesolution = ", this.onlyOneSolution)
 	}
 	initBoard() {
 		const board = this.board
-		const boardSize = this.board.board.length
 		const  gridWrapper = document.getElementById("grid-wrapper");
 		const rowContainer = document.createElement("div")
 		rowContainer.setAttribute("class", "row-container")
@@ -315,41 +313,16 @@ class UI{
 	}
 	initValidateSolutionButton() {
 		let _this = this
-		let inputTiles = this.board.getInputTiles()
 		document.getElementById("validate-solution-button").addEventListener("click", function() {
 			if (!_this.isBoardValid())
 				return
-			_this.previousValidBoard = _this.board.copyBoard()
-			let amountOfTilesDisabled = 0
-			_this.textBox.innerHTML = "The board is correct so far. Tile "
-			for (let i = 0; i < inputTiles.length; i++){
-				let tile =  _this.getTileHTML(inputTiles[i])
-				if (tile.value == _this.board.solutions[0][inputTiles[i].getRow()][inputTiles[i].getColumn()]) {
-					inputTiles[i].setIsTextfield(false)
-					if (!tile.disabled) {
-						_this.textBox.innerHTML += getTileRowName(inputTiles[i]) + getTileColumnName(inputTiles[i]) + " "
-						amountOfTilesDisabled++
-						tile.disabled = true
-					}
-					inputTiles.splice(i, 1)
-				}
-			}
-			if (amountOfTilesDisabled < inputTiles.length) {
-				if (amountOfTilesDisabled === 0) {
-					_this.textBox.innerHTML = "You haven't written anything new in the input fields."
-					return
-				}
-				else if (amountOfTilesDisabled === 1)
-					_this.textBox.innerHTML += " has "
-				else
-					_this.textBox.innerHTML += " have "
-				_this.textBox.innerHTML += "been disabled."
-			}
-			else if (amountOfTilesDisabled === amountOfTilesDisabled) {
+			if (_this.board.getInputTiles().length === 0) {
 				_this.boardSolved = true
 				_this.textBox.innerHTML = "The sudoku is solved. Congratulations!"
-			}
-
+				_this.setUIToDisabled(true)
+			} 
+			else
+				_this.textBox.innerHTML = "The board is correct so far."
 		})
 	}
 	validateBoardHandler() {
