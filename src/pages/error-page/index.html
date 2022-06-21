@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <meta charset="UTF-8">
+        <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
+
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+        <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+        <link rel="stylesheet" href="./index.css">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
+
+
+        <title>Error page</title>
+        <script src="../homeButton.js"></script>
+
+        <div id="main">
+    	    <div class="fof">
+        		<h1>Error: file not vaild :/</h1>
+    	    </div>
+        </div>  
+        <div>
+            <button id="go-to-main-menu-btn"  class="btn btn-outline-primary go-to-main-btn">Go to main menu</button>
+        </div>
+        <div id="gif-wrapper"><div>
+    </body>
+    <script type="module" src="./returnErrorPage.js"></script>
+    <script>
+        document.getElementById("go-to-main-menu-btn").addEventListener("click", ()=>{
+            window.location.replace("../start-page/index.html")
+        })
+    </script>
+</html>

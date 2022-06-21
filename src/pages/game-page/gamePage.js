@@ -11,14 +11,29 @@ let ui;
 const handleNewGame = ()=>{
     board.generateBoard(sessionStorage.getItem('difficulty'), sessionStorage.getItem('boardSize'));
     ui = new UI(board)
+    ui.display()
+    ui.fadeOutLoadingScreen()
 }
 const handleContinueGame =() =>{
-    board.setBoard(readFileToBoardContinue())
-    ui = new UI(board, readSavedBoardTime())
+    try{
+        board.setBoard(readFileToBoardContinue())
+        ui = new UI(board, readSavedBoardTime())
+        ui.display()
+        ui.fadeOutLoadingScreen()
+    }catch(err) {
+        window.location.replace("../error-page/index.html")
+    }
 }
 const handleLoadGame =() =>{
-    board.setBoard(readFileToBoard("data/uploadedFileData.dat"))
-    ui = new UI(board)
+    try{
+        rawLoadedBoard = readFileToBoard("data/uploadedFileData.dat")
+        board.setBoard(rawLoadedBoard)
+        ui = new UI(board)
+        ui.display()
+        ui.fadeOutLoadingScreen()
+    }catch(err){
+        window.location.replace("../error-page/index.html")
+    }
 }
 
 switch (gameCreationMode) {
@@ -35,5 +50,3 @@ switch (gameCreationMode) {
     throw new Error("Error while loading page :/")
 }
 
-ui.display()
-ui.fadeOutLoadingScreen()
