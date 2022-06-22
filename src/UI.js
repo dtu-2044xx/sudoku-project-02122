@@ -269,9 +269,9 @@ class UI{
 						inputTiles[index].setCandidateList([])
 						_this.syncCandidateLists()
 						_this.getTileHTML(inputTiles[index]).disabled = true
-						_this.textBox.innerHTML = "I've written " + value + " in tile " + getTileRowName(inputTiles[index]) + getTileColumnName(inputTiles[index])
+						_this.getTextBox().innerHTML = "I've written " + value + " in tile " + getTileRowName(inputTiles[index]) + getTileColumnName(inputTiles[index])
 					} catch (e) {
-						_this.textBox.innerHTML = _this.getMissingCandidateListsMessage()
+						_this.getTextBox().innerHTML = _this.getMissingCandidateListsMessage()
 					}
 						break
 				} else {
@@ -309,7 +309,7 @@ class UI{
 				return
 			} else if (!_this.isBoardValid())
 				return
-			_this.textBox.innerHTML = _this.board.getHint() 
+			_this.getTextBox().innerHTML =_this.board.getHint()  
 		})
 	}
 	initValidateSolutionButton() {
