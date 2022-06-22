@@ -574,10 +574,23 @@ class Board {
         }
         return arr
     }
+    initialBoardValidation() {
+        const board = this.board;
+        for (let r = 0; r < board.length; r++) {
+            for (let c = 0; c < board.length; c++) {
+                let tile = board[r][c];
+                if (!(tile.value === null || tile.value === 0))
+                    if (!tile.validValue()) return false;
+            }
+        }
+        return true;
+    }
     bruteforce(amountOfSolutionsToFind) {
         console.log("Solver: Starting bruteforce")
         this.solutions = []
         if (!amountOfSolutionsToFind) amountOfSolutionsToFind = 1
+        if (!this.initialBoardValidation())
+            return
         //else if (amountOfSolutionsToFind > 1) this.assignCandidateLists()
         let tiles = this.getInputTiles();
 

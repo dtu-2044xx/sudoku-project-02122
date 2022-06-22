@@ -11,9 +11,6 @@ class UI{
 		this.previousValue = null
 		this.boardSolved = false
 		this.loadingError = loadingError
-		this.textBox = document.getElementById("hint-textbox")
-		this.missingCandidatesMessage = 'Please assign the candidates first. This can be done manually or by pressing the button "Assign Candidates".'
-		this.noSolutionsFoundMessage = "Board not valid"
 		this.onlyOneSolution = null
 		if (this.board.solutions.length === 0 && this.board.board.length <= 9) {
 			let boardCopy = this.board.copyBoard()
@@ -33,6 +30,15 @@ class UI{
 		else if (this.board.solutions.length === 1)
 			this.onlyOneSolution = true
 		console.log("onlyOnesolution = ", this.onlyOneSolution)
+	}
+	getTextBox() {
+		return document.getElementById("hint-textbox")
+	}
+	getMissingCandidateListsMessage() {
+		return 'Please assign the candidates first. This can be done manually or by pressing the button "Assign Candidates".'
+	}
+	getNoSolutionsFoundMessage() {
+		return "Board not valid."
 	}
 	initBoard() {
 		const board = this.board
@@ -108,16 +114,12 @@ class UI{
 		btn.addEventListener("click", ()=> this.solveButtonHandler());
 	}
 	solveButtonHandler(){
-		this.board.assignUnassignedCandidateLists()
-		this.board.solve()
-		if (this.board.solutions.length === 0) {
-			this.displayFeedback(this.noSolutionsFoundMessage + ".", "danger")
-		} else {
+		if (this.isBoardValid()) {
 			this.boardSolved = true
 			this.displaySolutionBoard(this.board.solutions[0], "solution")
 			this.setUIToDisabled(true)
 			this.displayFeedback("Board solved.", "success")
-		}	
+		} 
 	}
 	displaySolutionBoard(boardGame){
 		const board = boardGame
@@ -238,7 +240,7 @@ class UI{
 		newBoard.solve()
 		this.board.solutions = newBoard.solutions
 		if (this.board.solutions.length === 0) {
-			this.displayFeedback(this.noSolutionsFoundMessage + ".", "danger")
+			this.displayFeedback(this.getNoSolutionsFoundMessage(), "danger")
 			return false
 		}
 		return true
@@ -269,7 +271,7 @@ class UI{
 						_this.getTileHTML(inputTiles[index]).disabled = true
 						_this.textBox.innerHTML = "I've written " + value + " in tile " + getTileRowName(inputTiles[index]) + getTileColumnName(inputTiles[index])
 					} catch (e) {
-						_this.textBox.innerHTML = _this.missingCandidatesMessage
+						_this.textBox.innerHTML = _this.getMissingCandidateListsMessage()
 					}
 						break
 				} else {
@@ -303,7 +305,7 @@ class UI{
 		let _this = this
 		document.getElementById("nudge-btn").addEventListener("click", function() {
 			if (!_this.candidateListsAreAssigned()) {
-				_this.displayFeedback(_this.missingCandidatesMessage, "danger")
+				_this.displayFeedback(_this.getMissingCandidateListsMessage(), "danger")
 				return
 			} else if (!_this.isBoardValid())
 				return
