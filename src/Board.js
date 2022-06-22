@@ -1,3 +1,10 @@
+/*
+This file describe the class Board
+It contains various methods that manipulates directly manipulates the logical sudoku board, and indirectly the GUI sudoku board.
+It also contains the solve and hint controller.
+Written by everyone in the group. The bigger/complex/non-trivial methods has specific names for who made them.
+*/
+
 const {Tile} = require("./Tile.js")
 const { getTileColumnName, getTileRowName} = require("./helpers/rowAndColumnNames")
 
@@ -11,6 +18,10 @@ class Board {
         this.generateRelatedTiles()
     }
     generateBoard(difficulty, sizeP) {
+        // Input: the user choosen board difficulty and size
+        // Fills the board attribute with a sudoku board the player then can solve.
+        // Written by Mathias and Gustav
+
         let size = parseInt(sizeP.valueOf())
         this.board = Array.from(Array(size), _ => Array(size).fill(0))
         for (let r = 0; r < size; r++) {
@@ -95,6 +106,8 @@ class Board {
         }
     }
     getInputTiles() {
+        // Returns a list of the tile objects that the user can write in
+        // Written by Peter and Gustav
         const board = this.board;
         let inputTilesList = [];
         for (let r = 0; r < board.length; r++) {
@@ -105,6 +118,8 @@ class Board {
         return inputTilesList;
     }    
     generateRelatedTiles() {
+        // Goes through each tile objects in the board and assigns their tile.relatedTiles attribute.
+        // Written Peter and Gustav
         const board = this.board;
         for (let r = 0; r < board.length; r++) {
             for (let c = 0; c < board.length; c++) {
@@ -129,6 +144,8 @@ class Board {
         }
     }    
     checkBoard() {
+        // Returns true if all tile has a valid value, false otherwise
+        // Written by Gustav
         const board = this.board;
         for (let r = 0; r < board.length; r++) {
             for (let c = 0; c < board.length; c++) {
@@ -137,8 +154,9 @@ class Board {
         }
         return true;
     }
-    // Returns a list of tiles that have an incorrect value, compared to the solution.
-    getInvalidUserInputs(){
+    getInvalidUserInputs() {
+        // Returns a list of tiles that have an incorrect value, compared to the solution.
+        // Written by Abdulrahman
         const board = this.board;
         let invalidUserInputs = []
         if(this.solutions.length){
@@ -151,8 +169,9 @@ class Board {
             return invalidUserInputs
         }else return 
     }
-    // Returns a list of tiles that have has a candidate list that does not contain the correct value, compared to the solution.
     validateCandidateLists() {
+        // Returns a list of tiles that have has a candidate list that does not contain the correct value, compared to the solution.
+        // Written by Peter
         const board = this.board
         let invalidUserInputs = []
         if (this.solutions.length) {
@@ -168,9 +187,15 @@ class Board {
             return
     }
     getRowTiles(int) {
+        // Input: a row number (0-index)
+        // Output: List of all tiles in that row
+        // Written by Peter
         return this.board[int]
     }
     getColumnTiles(int) {
+        // Input: a column number (0-index)
+        // Output: List of all tiles in that column
+        // Written by Peter
         let arr = []
         for (let i = 0; i < this.board.length; i++) {
             arr.push(this.board[i][int])
@@ -178,6 +203,9 @@ class Board {
         return arr
     }
     getBoxTiles(int) {
+        // Input: a box number (0-index)
+        // Output: List of all tiles in that box
+        // Written by Peter
         let a = Math.floor((Math.sqrt(this.board.length) * int) / this.board.length) * Math.sqrt(this.board.length)
         let b = (Math.sqrt(this.board.length) * int) % this.board.length
         let arr = [this.board[a][b]]
@@ -186,6 +214,10 @@ class Board {
         return arr
     }
     hiddenSingles(hint) {
+        // Input: a boolean stating if the method is in hint-mode or not
+        // Non-hint mode: Applies the "Hidden Singles" strategy to the board. A boolean is returned that tells if the strategy manipulated the board or not.
+        // Hint mode: Uses the strategy, but doesn't manipulate the board. Returns a string that contains a hint for using the strategy.
+        // Written by Peter
         console.log("Solver: Finding hidden singles")
         let didSomething = false
         for (let rowColumnBoxIndex = 0; rowColumnBoxIndex < this.board.length; rowColumnBoxIndex++) {
@@ -231,6 +263,9 @@ class Board {
         return didSomething
     }
     combinationUtil(arr,data,start,end,index,r,out){
+        // Input: 
+        // Output: 
+        // Written by Mathias
         if(index == r){
             let temp = []
             for(let j=0; j<r; j++){
@@ -246,6 +281,9 @@ class Board {
         
     }
     makeCombinations(arr,r){
+        // Input: 
+        // Output: 
+        // Written by Mathias
         let out = []
         let data = new Array(r)
         const n = (arr.length - 1)
@@ -253,7 +291,10 @@ class Board {
         return out
     }
     hiddenCandidates(hint){
-
+        // Input: a boolean stating if the method is in hint-mode or not
+        // Non-hint mode: Applies the "Hidden pairs/triples/..." strategy to the board. A boolean is returned that tells if the strategy manipulated the board or not.
+        // Hint mode: Uses the strategy, but doesn't manipulate the board. Returns a string that contains a hint for using the strategy.
+        // Written by Mathias
         const found = []
         let rcb = []
         const size = this.board.length
@@ -317,6 +358,10 @@ class Board {
 
     }
     nakedCandidates(int, hint) {
+        // Input: an int describing which naked candidates should be used (pairs, triples, etc.), and a boolean stating if the method is in hint-mode or not
+        // Non-hint mode: Applies one of the "Naked pairs/triples/..." strategy to the board. A boolean is returned that tells if the strategy manipulated the board or not.
+        // Hint mode: Uses the strategy, but doesn't manipulate the board. Returns a string that contains a hint for using the strategy.
+        // Written by Mathias and Peter
         console.log("Solver: Finding naked candidates (" + int + ")")
         let didSomething = false
         let tiles = this.getInputTiles()
@@ -411,6 +456,10 @@ class Board {
         return didSomething
     }
     xWing(hint) {
+        // Input: a boolean stating if the method is in hint-mode or not
+        // Non-hint mode: Applies the "X-Wing" strategy to the board. A boolean is returned that tells if the strategy manipulated the board or not.
+        // Hint mode: Uses the strategy, but doesn't manipulate the board. Returns a string that contains a hint for using the strategy.
+        // Written by Gustav
         console.log("Solver: Finding X-Wings")
         let didSomething = false
         let rowPairs = []
@@ -540,6 +589,9 @@ class Board {
         return didSomething
     }
     isArrayInSolutions(arr) {
+        // Input: a solved sudoku board as a 2D array of integers
+        // Output: true if the passed solution is already saved in the board.solutions array attribute, false otherwise.
+        // Written by Mathias
         for (let k = 0; k < this.solutions.length; k++) {
             let equalSoFar = true
             if (this.solutions[k].length != arr.length) continue
@@ -556,6 +608,8 @@ class Board {
         return false
     }
     boardValueToArray() {
+        // Converts the board.board 2D array of tiles to a 2D array of integers
+        // Written by Mathias
         let arr = []
         for (let row = 0; row < this.board.length; row++){
             let innerArray = []
@@ -567,10 +621,12 @@ class Board {
         return arr
     }
     bruteforce(amountOfSolutionsToFind) {
+        // Input: the desired amount of solutions the method should find
+        // Output: manipulates the board.board attribute so that it is solved. The solution is saved in the board.solution attribute. If there's multiple solutions the desired amount is saved.
+        // Written by Mathias, Peter and Gustav
         console.log("Solver: Starting bruteforce")
         this.solutions = []
         if (!amountOfSolutionsToFind) amountOfSolutionsToFind = 1
-        //else if (amountOfSolutionsToFind > 1) this.assignCandidateLists()
         let tiles = this.getInputTiles();
 
         if(this.checkBoard()){
@@ -612,6 +668,9 @@ class Board {
         console.log("Solver: Done bruteforcing")
     }
     randomValidBoard(size) {
+        // Input: the user chossen size for the board
+        // Output: Manipulates the tile objects in the board array so that they all have a valid value and together form a solved sudoku board.
+        // Written by Gustav
         let tiles = this.getInputTiles();
         let i = 0;
         let tilesNums = []
@@ -638,6 +697,9 @@ class Board {
         }
     }
     duplicateCanidates(line){
+        // Input: 
+        // Output: 
+        // Written by Abdulrahman
         const lineCandidateLists = line.map(tile => 
               tile.getCandidateList()
         ).flat();
@@ -645,13 +707,23 @@ class Board {
 
     }
     findDuplicates = (arr) => {
+        // Input: 
+        // Output: 
+        // Written by Abdulrahman
        return [...new Set(arr.filter((item, index) => index !== arr.indexOf(item)))]
     }
     getTilesInLineWithDuplicates(line,num){
+        // Input: 
+        // Output: 
+        // Written by Abdulrahman
         return line.filter(tile=> tile.getCandidateList().includes(num) && tile.getIsTextfield())
 
     }
     boxLineReduction(isHintMode){
+        // Input: a boolean stating if the method is in hint-mode or not
+        // Non-hint mode: Applies the "Box/line reduction" strategy to the board. A boolean is returned that tells if the strategy manipulated the board or not.
+        // Hint mode: Uses the strategy, but doesn't manipulate the board. Returns a string that contains a hint for using the strategy.
+        // Written by Abdulrahman
         console.log("Solver: Box/line reduction start")
         const board = this.board
         let result = null
@@ -665,10 +737,16 @@ class Board {
         return result
     }
     reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType){
+        // Input: 
+        // Output: 
+        // Written by Abdulrahman
         const isInSameLine = lineType === "column" ? lineTile.isInSameColumn(boxTile) : lineTile.isInSameRow(boxTile)
         return lineTile.getColumn() !== boxTile.getColumn() && lineTile.getRow() !== boxTile.getRow() && !isInSameLine && lineTile.isInSameBox(boxTile) && boxTile.getCandidateList().includes(dup) &&  !this.candidateHasDuplicatesOutsideBox(lineTile, lineArr)
     }
     lineReduction(line, lineType, isHintMode){
+        // Input: 
+        // Output: 
+        // Written by Abdulrahman
         let didSomething = false
         let result = ""
         const duplicates = this.duplicateCanidates(line)
@@ -690,8 +768,10 @@ class Board {
         if (isHintMode) return result
         else return didSomething
     }
-
     candidateHasDuplicatesOutsideBox(tile, line){
+        // Input: 
+        // Output: 
+        // Written by Abdulrahman
         let hasDuplicates = false
         line.map(item=>{
             if (!tile.isInSameBox(item)) hasDuplicates = true
@@ -699,6 +779,10 @@ class Board {
         return hasDuplicates
     }
     singleCandidates(hint) {
+        // Input: a boolean stating if the method is in hint-mode or not
+        // Non-hint mode: Applies the "single candidates." strategy to the board. A boolean is returned that tells if the strategy manipulated the board or not.
+        // Hint mode: Uses the strategy, but doesn't manipulate the board. Returns a string that contains a hint for using the strategy.
+        // Written by Gustav
         console.log("Solver: Finding single-candidates")
         let didSomething = false
         // Go through each input tile
@@ -725,6 +809,8 @@ class Board {
         return didSomething
     }
     assignCandidateLists() {
+        // Goes through each tile and assigns their tile.candidates attribute
+        // Written by Peter
         console.log("Solver: Assigning candidates")
         // Go through each input tile
         const board = this.board
@@ -736,6 +822,10 @@ class Board {
         console.log("Solver: Assigned candidates")
     }
     pointingRemoval(hint) {
+        // Input: a boolean stating if the method is in hint-mode or not
+        // Non-hint mode: Applies the "Pointing pairs/triples/..." strategy to the board. A boolean is returned that tells if the strategy manipulated the board or not.
+        // Hint mode: Uses the strategy, but doesn't manipulate the board. Returns a string that contains a hint for using the strategy.
+        // Written by Gustav
         console.log("Solver: Pointing removal start")
         let didSomething = false
         let tiles = this.getInputTiles()
@@ -855,6 +945,7 @@ class Board {
     }
     copyBoard() {
         // Returns a copy of the current board, which you can change without changing the original one
+        // Written by Peter
 		let b = this.board
 		let newBoard = new Board()
 		newBoard.board = []
@@ -878,6 +969,7 @@ class Board {
 	}
     assignUnassignedCandidateLists() {
         // Assigns candidate lists for all input tiles that do not already have one
+        // Written by Peter
         let inputTiles = this.getInputTiles()
         for (let i = 0; i < inputTiles.length; i++) {
             if (inputTiles[i].getCandidateList().length === 0) {
@@ -886,6 +978,8 @@ class Board {
         }
     }
     solve(amountOfSolutionsToFind) {
+        // Input: the desired amount of solution that should be found
+        // Calls on all of the solver methods. If a method manipulated the board the loop starts over so a previous method can have another try at the updated board.
 
         if (!amountOfSolutionsToFind) amountOfSolutionsToFind = 1
        
@@ -917,6 +1011,8 @@ class Board {
 		this.bruteforce(amountOfSolutionsToFind)
     }
     getHint() {
+        // Calls on all the solvers, but in their hint mode.
+        // Output: a string containing the first found hint.
         let result = ""
         let chooser = 0
         do {

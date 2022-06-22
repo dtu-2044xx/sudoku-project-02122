@@ -1,4 +1,5 @@
-
+// This file contains methods for getting a passed tile object's coordinates (letter-number)
+// Written by Abdulrahman and Peter
 
 const getTileColumnName=(tile)=>{
     try {
@@ -17,5 +18,6 @@ const getTileRowName=(tile)=>{
     }
     return index < 26 ? alphabet[index] : alphabet[Math.floor(index / 26) - 1] + alphabet[index % 26]
 }
+
 exports.getTileRowName = getTileRowName;
 exports.getTileColumnName = getTileColumnName;

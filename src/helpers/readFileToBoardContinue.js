@@ -1,9 +1,12 @@
-const { Tile } = require("../Tile.js")
+// This file contains methods for loading a saved game.
+// Primarily written by Peter and Abdulrahman
 
+const { Tile } = require("../Tile.js")
 const fs = require("fs");
 const path = require("path");
 
 const readFileToBoardContinue = () => {
+	// Reads the saved-game file and turns the test into a 2D array of tile objects. 
     let grid
 	try {
 		const textData = fs.readFileSync("data/savedGame.dat", "utf8");
