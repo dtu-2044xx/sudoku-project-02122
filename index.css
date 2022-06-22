@@ -131,8 +131,8 @@ textarea:focus{
     color: #344861;
     font-size: 24px;
     font-family: Arial;
-    display: flex;
-    align-items: center;
+    /*display: flex;*/
+    /*align-items: center;*/
     justify-content: center;
     border:0.5px solid #344861;
     width:46px;
