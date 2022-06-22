@@ -913,11 +913,11 @@ class Board {
         while (true) {
 			if (this.singleCandidates()) 
 				continue
+            if (this.boxLineReduction())
+                continue
             if (this.hiddenSingles())
                 continue
             if (this.pointingRemoval())
-                continue
-            if (this.boxLineReduction())
                 continue
 			let shouldContinue = false
 			for (let i = 2; i <= this.board.length / 2; i++) {
