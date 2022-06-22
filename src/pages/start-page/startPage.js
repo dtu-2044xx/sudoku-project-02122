@@ -1,3 +1,6 @@
+// Backend for the main menu page
+// Written by Abdulrahman and Peter
+
 // Assigns methods to the main menu's buttons.
 const newGameBtn = document.getElementById("new-game-btn");
 newGameBtn.addEventListener("click", () => {
