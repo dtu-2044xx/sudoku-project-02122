@@ -324,6 +324,34 @@ describe("Board", () => {
         expect(b.solutions.length).toBe(2)
         expect(b.isArrayInSolutions(solution1)).toBeTruthy()
         expect(b.isArrayInSolutions(solution2)).toBeTruthy()
+
+        // Bruteforce on unsolvable board
+        values = 
+        [
+            [9, 9, 5, 7, 4, 3, 8, 6, 1],
+            [4, 3, 1, 8, 6, 5, 9, 0, 0],
+            [8, 7, 6, 1, 9, 2, 5, 4, 3],
+            [3, 8, 7, 4, 5, 9, 2, 1, 6],
+            [6, 1, 2, 3, 8, 7, 4, 9, 5],
+            [5, 4, 9, 2, 1, 6, 7, 3, 8],
+            [7, 6, 3, 5, 2, 4, 1, 8, 9],
+            [9, 2, 8, 6, 7, 1, 3, 5, 4],
+            [1, 5, 4, 9, 3, 8, 6, 0, 0]
+        ]
+        for (let r = 0; r < values.length; r++) {
+            for (let c = 0; c < values.length; c++) {
+                if (values[r][c] == 0) {
+                    values[r][c] = new Tile(r, c, null, "", true, values.length);
+                } else {
+                    values[r][c] = new Tile(r, c, values[r][c], "", false, values.length);
+                }
+            }
+        }
+        b.setBoard(values)
+        b.assignCandidateLists()
+        b.bruteforce(1)
+        expect(b.solutions.length).toBe(0)
+
     });
     it("assignCandidateList() should assign the candidate list for all tiles", () => {
         const boardObj = new Board();

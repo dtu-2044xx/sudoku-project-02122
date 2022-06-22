@@ -114,16 +114,12 @@ class UI{
 		btn.addEventListener("click", ()=> this.solveButtonHandler());
 	}
 	solveButtonHandler(){
-		this.board.assignUnassignedCandidateLists()
-		this.board.solve()
-		if (this.board.solutions.length === 0) {
-			this.displayFeedback(this.getNoSolutionsFoundMessage(), "danger")
-		} else {
+		if (this.isBoardValid()) {
 			this.boardSolved = true
 			this.displaySolutionBoard(this.board.solutions[0], "solution")
 			this.setUIToDisabled(true)
 			this.displayFeedback("Board solved.", "success")
-		}	
+		} 
 	}
 	displaySolutionBoard(boardGame){
 		const board = boardGame
