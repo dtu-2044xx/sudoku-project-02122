@@ -30,6 +30,12 @@ describe("Board", () => {
             }
         }
     });
+    it("generateBoard(): should not try to create unique solution if board size is over 9.", () => {
+        const boardObj = new Board()
+        boardObj.generateBoard("easy", 16)
+        expect(boardObj.getSolutions() > 1)
+
+    })
     it("getRelatedTiles(): should gives the board's tiles their list of related tiles.", () => {
         const boardObj = new Board();
         var UpL =  new Tile(0, 0, 7, "", true, 2);
