@@ -21,6 +21,7 @@ class Board {
         this.generateRelatedTiles();
         this.randomValidBoard(size)
         
+        
         let vBoard = Array.from(Array(size), _ => Array(size).fill(0))
         let tBoard = Array.from(Array(size), _ => Array(size).fill(0))
 
@@ -44,12 +45,18 @@ class Board {
 
         for(let i = 0; i < numbers.length; i++){
 
+            if(numbersRemoved === numbersToRemove) break
+
             let r = Math.floor(numbers[i] / size)
             let c = numbers[i] % size
 
             this.board[r][c].setValue(0);
             this.board[r][c].setIsTextfield(true)
 
+            if(size > 9) {
+                numbersRemoved++
+                continue
+            }
             this.solutions.splice()
             this.assignCandidateLists()
             this.solve(2)
@@ -86,13 +93,14 @@ class Board {
          
             //console.log("Numbers left: " + (size * size - numbersRemoved) + "/" + size*size)
 
-            if(numbersRemoved === numbersToRemove) break
+            //if(numbersRemoved === numbersToRemove) break
         }
         for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {
                 this.board[r][c].setCandidateList([])
             }
         }
+        
     }
     getInputTiles() {
         const board = this.board;
