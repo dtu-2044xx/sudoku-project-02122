@@ -1,3 +1,8 @@
+/*
+This file desribe the class Tile.
+It represents the logical part of a sudoku board tile.
+Written by everyone in the group. The bigger/complex/non-trivial methods has specific names for who made them.
+*/
 class Tile {
 	constructor(r, c, value, note, isTextfield, boardSize){
 		this.value=value
@@ -17,6 +22,8 @@ class Tile {
 		return this.userValue
 	}
 	validValue() {
+		// Returns a boolean that states of the tile's current value does not conflict with its related tile's values
+		// Written by Gustav and Peter
 		if (this.value === null || this.value === 0 || isNaN(this.value))
 			return false
 		for (const tile of this.relatedTiles) {
@@ -31,16 +38,21 @@ class Tile {
 	getRow() {
 		return this.r
 	}
-	// Checks if the passed tile is in the same box, row or column as the tile that called the method.
 	isInSameBox(tile){
+		// Checks if the passed tile is in the same box as the tile that called the method.
+		// Written by Peter
 		let rowBool = this.getRow() - this.getRow() % Math.sqrt(this.boardSize) === tile.getRow() - tile.getRow() % Math.sqrt(tile.boardSize)
 		let columnBool = this.getColumn() - this.getColumn() % Math.sqrt(this.boardSize) === tile.getColumn() - tile.getColumn() % Math.sqrt(tile.boardSize)
 		return rowBool && columnBool
 	}
 	isInSameRow(tile){
+		// Checks if the passed tile is in the same row as the tile that called the method.
+		// Written by Peter
 		return this.getRow() === tile.getRow()
 	}
 	isInSameColumn(tile) {
+		// Checks if the passed tile is in the same column as the tile that called the method.
+		// Written by Peter
 	    return this.getColumn() === tile.getColumn()
 	}
 	getBoardSize() {
@@ -52,8 +64,9 @@ class Tile {
 	setIsTextfield(bool) {
 		this.isTextfield = bool;
 	}
-	// The tile's value is set to the next element in its candidate list.
 	increaseValue() {
+		// The tile's value is set to the next element in its candidate list.
+		// Written by Peter and Gustav
 		if (this.value === null) {
 			this.value = this.candidates[0]
 			return true
@@ -73,6 +86,8 @@ class Tile {
 		return this.relatedTiles;
 	}
 	getRowTiles() {
+		// returns a list of tile that share the same row as the tile that called the function
+		// Written by Peter
 		let returnTiles = []
 		for (let i = 0; i < this.relatedTiles.length; i++){
 			if (this.isInSameRow(this.relatedTiles[i]))
@@ -81,6 +96,8 @@ class Tile {
 		return returnTiles
 	}
 	getColumnTiles() {
+		// returns a list of tile that share the same column as the tile that called the function
+		// Written by Peter
 		let returnTiles = []
 		for (let i = 0; i < this.relatedTiles.length; i++){
 			if (this.isInSameColumn(this.relatedTiles[i]))
@@ -89,6 +106,8 @@ class Tile {
 		return returnTiles
 	}
 	getBoxTiles() {
+		// returns a list of tile that share the same box as the tile that called the function
+		// Written by Peter
 		let returnTiles = []
 		for (let i = 0; i < this.relatedTiles.length; i++){
 			if (this.isInSameBox(this.relatedTiles[i]))
@@ -96,15 +115,18 @@ class Tile {
 		}
 		return returnTiles
 	}
-	// Removes the candidates that is not in the passed list of candidates.
-	keepOnlyCandidateList(candidates){
+	keepOnlyCandidateList(candidates) {
+		// Removes the candidates that is not in the passed list of candidates.
+		// Written by Mathias
 		let list = []
 		this.candidates.forEach(candidate => {
 			if(candidates.includes(candidate)) list.push(candidate)
 		})
 		this.setCandidateList(list)
 	}
-	removeFromCandidateList(candidate){
+	removeFromCandidateList(candidate) {
+		// Removes the passed candidate from the tile's candidate list
+		// Written by Peter
 		const index = this.candidates.indexOf(candidate)
 		if (index != -1) {
 			this.candidates.splice(index, 1)
@@ -128,11 +150,15 @@ class Tile {
 	    this.value = value;
 	}
 	removeCandidateFromRelatedTiles(value) {
+		// Removes the passed candidate from the tile's related tile's candidate list
+		// Written by Peter
 		let relatedTiles = this.getRelatedTiles()
 		for (let i = 0; i < relatedTiles.length; i++)
 			relatedTiles[i].removeFromCandidateList(value)
 	}
 	assignCandidateList() {
+		// Assign the tile's candidates attribute.
+		// Written by Peter
 		let relatedTiles = this.getRelatedTiles()
 		// Fill the potential candidate list with all of the possible values
 		let candidateList = []

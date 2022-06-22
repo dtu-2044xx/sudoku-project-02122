@@ -1,10 +1,13 @@
+/*
+This file contains all of the JEST tests that are used to test virtually all of the methods in the board class.
+*/
 const { systemPreferences } = require("electron");
 const { Board } = require("./Board");
 const { getTileRowName } = require("./helpers/rowAndColumnNames");
 const { Tile } = require("./Tile");
 
 describe("Board", () => {
-    it("setBoard(): should set a given board as its own.", () => {
+    it("setBoard(): should set a given board as its own.", () => { // Written by Gustav
         const boardObj = new Board();
         var board = 
         [
@@ -30,7 +33,7 @@ describe("Board", () => {
             }
         }
     });
-    it("getRelatedTiles(): should gives the board's tiles their list of related tiles.", () => {
+    it("getRelatedTiles(): should gives the board's tiles their list of related tiles.", () => { // Written by Gustav
         const boardObj = new Board();
         var UpL =  new Tile(0, 0, 7, "", true, 2);
         var UpR =  new Tile(0, 1, 6, "", true, 2);
@@ -48,7 +51,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[1][0].getRelatedTiles()).toMatchObject([UpL,UpR,DownR])
         expect(boardObj.getBoard()[1][1].getRelatedTiles()).toMatchObject([UpL,UpR,DownL])
     });
-    it("checkBoard(): should assert whether a filled out sudoku board is valid or not.", () => {
+    it("checkBoard(): should assert whether a filled out sudoku board is valid or not.", () => { // Written by Gustav
         const boardObj = new Board();
         var board = 
         [
@@ -71,7 +74,7 @@ describe("Board", () => {
         boardObj.generateRelatedTiles();
         expect(boardObj.checkBoard()).toBeTruthy();
     });
-    it("randomValidBoard(): should create a random valid board.", () => {
+    it("randomValidBoard(): should create a random valid board.", () => { // Written by Gustav
         const boardObj = new Board();
         var board = 
         [
@@ -95,7 +98,7 @@ describe("Board", () => {
         boardObj.randomValidBoard(board.length);
         expect(boardObj.checkBoard()).toBeTruthy();
     });
-    it("generateBoard(): should remove a certain amount of numbers from a filled out board.", () => {
+    it("generateBoard(): should remove a certain amount of numbers from a filled out board.", () => { // Written by Gustav
         var boardObj = new Board();
         boardObj.generateBoard("easy", 9);
         var board = boardObj.getBoard();
@@ -127,7 +130,7 @@ describe("Board", () => {
         }
         expect(nullCount).toBeLessThanOrEqual(board.length*board.length-23);
     });
-    it("getInputTiles(): should return all tiles that the user can change.", () => {
+    it("getInputTiles(): should return all tiles that the user can change.", () => { // Written by Gustav
         var boardObj = new Board();
         boardObj.generateBoard("easy", 9);
         var board = boardObj.getBoard();
@@ -135,12 +138,12 @@ describe("Board", () => {
         expect(inputTilesOutput.length).toBeGreaterThanOrEqual(board.length*board.length-33);
         inputTilesOutput.forEach(tile => expect(tile.getIsTextfield()).toBeTruthy());
     });
-    it("constructor(): should initialize the board and solution variables to an empty list", () => {
+    it("constructor(): should initialize the board and solution variables to an empty list", () => { // Written by Gustav
         var boardObj = new Board();
         expect(boardObj.getBoard().length).toBe(0);
         expect(boardObj.getSolutions().length).toBe(0);
     });
-    it("isArrayInSolutions() should return whether or not the array is in solutions", () => {
+    it("isArrayInSolutions() should return whether or not the array is in solutions", () => { // Written by Peter
         const board = new Board()
         let solution = 
             [
@@ -179,8 +182,7 @@ describe("Board", () => {
         expect(board.isArrayInSolutions(sol)).toBeFalsy()
 
     })
-        
-    it("bruteforce(): should find a solution to a board, by trying all possible combinations, with backtracking.", () => {
+    it("bruteforce(): should find a solution to a board, by trying all possible combinations, with backtracking.", () => { // Written by Gustav and Peter
         // Bruteforce an unsolved board.
         const boardObj = new Board();
         var board = 
@@ -353,7 +355,7 @@ describe("Board", () => {
         expect(b.solutions.length).toBe(0)
 
     });
-    it("assignCandidateList() should assign the candidate list for all tiles", () => {
+    it("assignCandidateList() should assign the candidate list for all tiles", () => { // Written by Peter
         const boardObj = new Board();
         var board = 
         [
@@ -382,7 +384,7 @@ describe("Board", () => {
         candidateList = boardObj.getBoard()[0][1].getCandidateList() // row = 0, column = 1
         expect(candidateList.length).toBe(1);expect(candidateList.includes(6)).toBeTruthy() 
     })
-    it("singleCandidates() should set the value of all tiles with one candidate to that value", () => {
+    it("singleCandidates() should set the value of all tiles with one candidate to that value", () => { // Written by Peter
         const board = new Board()
         var boardNumbers = [
             [1, 2, 0, 4, 5, 6, 7, 8, 9],
@@ -435,7 +437,7 @@ describe("Board", () => {
         board.assignCandidateLists()
         expect(board.singleCandidates(true)).toEqual("Try using Single Candidate on tile C9.")
     })
-    it("hiddenSingles() should set values according to the strategy", () => {
+    it("hiddenSingles() should set values according to the strategy", () => { // Written by Peter
         let board = new Board()
         let boardNumbers = [
             [2, 0, 0, 0, 7, 0, 0, 3, 8],
@@ -539,7 +541,7 @@ describe("Board", () => {
         t = b[2][1]; t.setValue(7); t.setCandidateList([]); t.removeCandidateFromRelatedTiles(7)
         expect(board.hiddenSingles(true)).toEqual("Use Hidden Singles on row B<br> Learn more at sudokuwiki.org/Getting_Started")
     })
-    it("hiddenCandidates() should remove candidates arcording to strategy", () => {
+    it("hiddenCandidates() should remove candidates arcording to strategy", () => { // Written by Mathias
         const boardObj = new Board()
         let boardNumbers = [
             [9,0,1,5,0,0,0,4,6],
@@ -580,7 +582,7 @@ describe("Board", () => {
         
 
     })
-    it("hiddenCandidates() hint mode", () => {
+    it("hiddenCandidates() hint mode", () => { // Written by Mathias
         const boardObj = new Board()
         let boardNumbers = [
             [9,0,1,5,0,0,0,4,6],
@@ -620,7 +622,7 @@ describe("Board", () => {
 
 
     })
-    it("nakedCandidatesPair() should remove numbers from candidateLists according to the strategy", () => {
+    it("nakedCandidatesPair() should remove numbers from candidateLists according to the strategy", () => { // Written by Mathias and Peter
         const board = new Board()
         let boardNumbers = [
             [4, 0, 0, 0, 0, 0, 9, 3, 8],
@@ -689,65 +691,7 @@ describe("Board", () => {
         expect(t.length).toBe(1);expect(t.includes(8)).toBeTruthy()
 
     })
-
-    it("nakedCandidatesPair() should remove numbers from candidateLists according to the strategy", () => {
-        const boardObj = new Board();
-        
-        let board =
-        [
-            [4, 0, 0, 0, 0, 0, 9, 3, 8],
-            [0, 3, 2, 0, 9, 4, 1, 0, 0],
-            [0, 9, 5, 3, 0, 0, 2, 4, 0],
-            [3, 7, 0, 6, 0, 9, 0, 0, 4],
-            [5, 2, 9, 0, 0, 1, 6, 7, 3],
-            [6, 0, 4, 7, 0, 3, 0, 9, 0],
-            [9, 5, 7, 0, 0, 8, 3, 0, 0],
-            [0, 0, 3, 9, 0, 0, 4, 0, 0],
-            [2, 4, 0, 0, 3, 0, 7, 0, 9]
-        ]
-
-        for (let r = 0; r < board.length; r++){
-            for (let c = 0; c < board.length; c++){
-                if(board[r][c] === 0 ){
-                    board[r][c] = new Tile(r, c, 0, "", true, board.length)
-                } else {
-                    board[r][c] = new Tile(r, c, board[r][c], "", false, board.length) 
-                }
-            }
-        }
-
-        boardObj.setBoard(board)
-        boardObj.generateRelatedTiles()
-
-        boardObj.assignCandidateLists()        
-        
-        expect(boardObj.getBoard()[0][3].getCandidateList()).toEqual(expect.arrayContaining([1,2,5]))
-        expect([1,2,5]).toEqual(expect.arrayContaining(boardObj.getBoard()[0][3].getCandidateList()))
-        expect(boardObj.getBoard()[0][4].getCandidateList()).toEqual(expect.arrayContaining([1,2,5,6,7]))
-        expect([1,2,5,6,7]).toEqual(expect.arrayContaining(boardObj.getBoard()[0][4].getCandidateList()))
-        expect(boardObj.getBoard()[0][5].getCandidateList()).toEqual(expect.arrayContaining([2,5,6,7]))
-        expect([2,5,6,7]).toEqual(expect.arrayContaining(boardObj.getBoard()[0][5].getCandidateList()))
-        expect(boardObj.getBoard()[2][0].getCandidateList()).toEqual(expect.arrayContaining([1,7,8]))
-        expect([1,7,8]).toEqual(expect.arrayContaining(boardObj.getBoard()[2][0].getCandidateList()))
-        expect(boardObj.getBoard()[2][4].getCandidateList()).toEqual(expect.arrayContaining([1,6,7,8]))
-        expect([1,6,7,8]).toEqual(expect.arrayContaining(boardObj.getBoard()[2][4].getCandidateList()))
-        
-        boardObj.nakedCandidates(2)
-        
-        expect(boardObj.getBoard()[0][3].getCandidateList()).toEqual(expect.arrayContaining([2,5]))
-        expect([2,5]).toEqual(expect.arrayContaining(boardObj.getBoard()[0][3].getCandidateList()))
-        //expect(boardObj.getBoard()[0][4].getCandidateList()).toEqual(expect.arrayContaining([2,5,7]))
-        expect([2,5,7]).toEqual(expect.arrayContaining(boardObj.getBoard()[0][4].getCandidateList()))
-        expect(boardObj.getBoard()[0][5].getCandidateList()).toEqual(expect.arrayContaining([2,5,7]))
-        expect([2,5,7]).toEqual(expect.arrayContaining(boardObj.getBoard()[0][5].getCandidateList()))
-        expect(boardObj.getBoard()[2][0].getCandidateList()).toEqual(expect.arrayContaining([8]))
-        expect([8]).toEqual(expect.arrayContaining(boardObj.getBoard()[2][0].getCandidateList()))
-        expect(boardObj.getBoard()[2][4].getCandidateList()).toEqual(expect.arrayContaining([1,8]))
-        expect([1,8]).toEqual(expect.arrayContaining(boardObj.getBoard()[2][4].getCandidateList()))
-        
-    })
-    
-    it("nakedCandidatesTriple() should remove numbers from candidateLists according to the strategy", () => {
+    it("nakedCandidatesTriple() should remove numbers from candidateLists according to the strategy", () => { // Written by Mathias and Peter
         const boardObj = new Board();
         let board =
         [
@@ -799,8 +743,7 @@ describe("Board", () => {
         expect([3,4,6]).toEqual(expect.arrayContaining(boardObj.getBoard()[4][7].getCandidateList()))
 
     })
-
-    it("nakedCandidatesQuads() should remove numbers from candidateLists according to the strategy", () => {
+    it("nakedCandidatesQuads() should remove numbers from candidateLists according to the strategy", () => { // Written by Mathias and Peter
         const boardObj = new Board();
         let board =
         [
@@ -851,7 +794,7 @@ describe("Board", () => {
         expect([3,4]).toEqual(expect.arrayContaining(boardObj.getBoard()[2][2].getCandidateList()))
 
     })
-    it("boxLineReduction() should remove cadidates according to strategy", ()=>{
+    it("boxLineReduction() should remove cadidates according to strategy", ()=>{ // Written by Abulrahman
         const boardObj = new Board();
         let board =
         [
@@ -890,7 +833,7 @@ describe("Board", () => {
         expect(boardObj.getBoard()[2][6].getCandidateList()).toEqual(expect.arrayContaining([2]))
         expect(boardObj.getBoard()[2][8].getCandidateList()).toEqual(expect.arrayContaining([5,9]))
     })
-    it("xWing() should remove numbers from candidateLists according to the strategy", () => {
+    it("xWing() should remove numbers from candidateLists according to the strategy", () => { // Written by Gustav
         // Test column removal x-wing
         const boardObj = new Board();
         let board =
@@ -995,7 +938,7 @@ describe("Board", () => {
         expect(boardObj.xWing()).toBeFalsy()
 
     })
-    it("pointingRemoval() should remove numbers from candidateLists according to the strategy", () => {
+    it("pointingRemoval() should remove numbers from candidateLists according to the strategy", () => { // Written by Gustav
         const boardObj = new Board();
         let board =
         [
@@ -1066,7 +1009,7 @@ describe("Board", () => {
         boardObj.assignCandidateLists()
         expect(boardObj.pointingRemoval(true)).toEqual("Try looking at tile C7 and use pointing pairs with the candidate 6<br>Learn more at sudokuwiki.org/Intersection_Removal")
     })
-    it("copyBoard() should make a new board which is equivalent, but changeable without changing the original board", () => {
+    it("copyBoard() should make a new board which is equivalent, but changeable without changing the original board", () => { // Written by Peter
         let board = new Board()
         let values = [
             [8, 9, 0, 7, 4, 0, 1, 5, 0],
@@ -1113,7 +1056,7 @@ describe("Board", () => {
         expect(board.board[0][2].getValue()).toBe(null);expect(newBoard.board[0][2].getValue()).toBe(2)
         expect(board.solutions.length).toBe(0);expect(newBoard.solutions.length).toBe(1)
     })
-    it("assignUnassignedCandidateLists() should assign the candidate lists for tiles with no value and no candidate list", () => {
+    it("assignUnassignedCandidateLists() should assign the candidate lists for tiles with no value and no candidate list", () => { // Written by Peter
         let board = new Board()
         let values = [
             [8, 9, 0, 7, 4, 0, 1, 5, 0],
@@ -1146,7 +1089,7 @@ describe("Board", () => {
         expect(board.board[2][0].getCandidateList().length).toBe(2);expect(board.board[2][0].getCandidateList().includes(4)).toBeTruthy();expect(board.board[2][0].getCandidateList().includes(5)).toBeTruthy()
         expect(board.board[0][0].getCandidateList().length).toBe(0)
     })
-    it("getTileRowName() in rowAndColumnNames.js should return one or two letters for enumerating tile rows", () => {
+    it("getTileRowName() in rowAndColumnNames.js should return one or two letters for enumerating tile rows", () => { // Written by Peter
         let t = new Tile(0, null, null, null, null, null);expect(getTileRowName(t)).toEqual("A")
         t = new Tile(1, null, null, null, null, null);expect(getTileRowName(t)).toEqual("B")
         t = new Tile(25, null, null, null, null, null);expect(getTileRowName(t)).toEqual("Z")
@@ -1161,7 +1104,7 @@ describe("Board", () => {
         expect(getTileRowName(28)).toEqual("AC")
         expect(getTileRowName(53)).toEqual("BB")
     })
-    it("solve() should solve an unsolved sudoku board", () => {
+    it("solve() should solve an unsolved sudoku board", () => { // Written by Gustav
         const boardObj = new Board();
         let board =
         [
@@ -1252,7 +1195,7 @@ describe("Board", () => {
             }
         }
     })
-    it("getInvalidUserInputs() should return a list of tiles with an incorrect value", () => {
+    it("getInvalidUserInputs() should return a list of tiles with an incorrect value", () => { // Written by Peter
         let board = new Board()
         let values = [
             [8, 9, 0, 7, 4, 0, 1, 5, 0],
@@ -1305,7 +1248,7 @@ describe("Board", () => {
         expect(board.getInvalidUserInputs().length).toBe(0)
 
     })
-    it("validateCandidateLists() should return a list of tiles with an incorrect candidate list", () => {
+    it("validateCandidateLists() should return a list of tiles with an incorrect candidate list", () => { // Written by Peter
         let board = new Board()
         let values = [
             [8, 9, 0, 7, 4, 0, 1, 5, 0],

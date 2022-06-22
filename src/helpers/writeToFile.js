@@ -1,6 +1,10 @@
+// This file contains methods for saving a player's board; writing its data to a file.
+// Written by Abdulrahman
+
 const fs = require("fs");
 
 const writeStringToFile = (stringContent)=>{
+    // Writes the passed string's content to a file on the computer's disk.
     try {
         fs.writeFileSync('data/uploadedFileData.dat', stringContent)
     } 
@@ -10,6 +14,7 @@ const writeStringToFile = (stringContent)=>{
 }
 
 const writeBoardToFile = (board) =>{
+    // Turns the passed board's data into a string format.
     if (!fs.existsSync('./data')) fs.mkdirSync('./data')
     let fileData = ""
     const boardGame = board.getBoard()
@@ -29,7 +34,9 @@ const writeBoardToFile = (board) =>{
         throw new Error(err)
     }
 }
+
 const writeTimeToFile = (time) => {
+    // Writes the passed timestamp to a file on disk
     try {
         fs.writeFileSync('data/savedGameTime.txt', time.toString())
     } 
@@ -37,6 +44,7 @@ const writeTimeToFile = (time) => {
         throw new Error(err)
     }
 }
+
 exports.writeTimeToFile = writeTimeToFile;
 exports.writeBoardToFile = writeBoardToFile;
 exports.writeStringToFile = writeStringToFile;

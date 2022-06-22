@@ -1,3 +1,7 @@
+/*
+This file contains all of the JEST tests that are used to test all of the methods in the tile class.
+Written by Peter
+*/
 const { Tile } = require("./Tile");
 
 describe("Tile", () => {

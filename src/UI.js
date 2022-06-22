@@ -1,6 +1,12 @@
+/*
+This file describe the class UI.
+It contains various methods that either manipulates the UI or calls on methods from board.
+It acts as the program controller.
+*/
 const { writeBoardToFile , writeTimeToFile} = require("./helpers/writeToFile")
 const { gridInputField, gridTextField, feedbackBanner } = require("./UI-components/UIComponents")
 const { getTileColumnName, getTileRowName} = require("./helpers/rowAndColumnNames")
+
 class UI{
 	constructor(board, constinueTime, loadingError){
 		this.board = board
@@ -41,6 +47,8 @@ class UI{
 		return "Board not valid."
 	}
 	initBoard() {
+		// Creates the board shown in the GUI
+		// Written by Abulrahman
 		const board = this.board
 		const  gridWrapper = document.getElementById("grid-wrapper");
 		const rowContainer = document.createElement("div")
@@ -87,10 +95,15 @@ class UI{
 		}
 		gridWrapper.insertAdjacentElement("beforeend", rowContainer)
 	}
-	getCandidateListToString(arr){
+	getCandidateListToString(arr) {
+		// Converts ann array of candidates to a string
+		// Written by Abdulrahman
 		return arr.join(" ")
 	}
-	getPositionClass(i, j){
+	getPositionClass(i, j) {
+		// Input: Row and column number of a tile
+		// Output: A string signaling where the tile should have a thick border
+		// Written by Abdulrahman
 		const size = this.board.board.length
 		const root = Math.sqrt(size)
 		let str = ""
@@ -101,6 +114,8 @@ class UI{
 		return str
 	}
 	displayBoardElements() {
+		// Displays the numbers in the logical board on the GUI board
+		// Written by Abdulrahman
 		const board = this.board
 		for (let i = 0; i < board.board.length; i++) {
 			for (let j = 0; j < board.board.length; j++) {
@@ -113,7 +128,9 @@ class UI{
 		let btn = document.getElementById("solveForMe");
 		btn.addEventListener("click", ()=> this.solveButtonHandler());
 	}
-	solveButtonHandler(){
+	solveButtonHandler() {
+		// The method the solve button calls upon. Solves the board and shows the first found solution, if possible.
+		// Written by Abdulrahman, Peter and Mathias
 		if (this.isBoardValid()) {
 			this.boardSolved = true
 			this.displaySolutionBoard(this.board.solutions[0], "solution")
@@ -121,7 +138,9 @@ class UI{
 			this.displayFeedback("Board solved.", "success")
 		} 
 	}
-	displaySolutionBoard(boardGame){
+	displaySolutionBoard(boardGame) {
+		// Inserts the correct values on the blank tiles
+		// Written by Abdulrahman
 		const board = boardGame
 		for (let i = 0; i < board.length; i++) {
 			for (let j = 0; j < board.length; j++) {
@@ -133,7 +152,9 @@ class UI{
 			}
 		}
 	}
-	saveGameHandler(){
+	saveGameHandler() {
+		// The method the save game button calls. Tells the user if the game was succesfully saved or not.
+		// Written by Abdulrahman
 		const board = this.board
 		let _this = this
 		let saveGameBtn = document.getElementById("saveGame")
@@ -156,12 +177,18 @@ class UI{
 		})
 	}
 	getTileFromHTML(tileHTML) {
+		// Input: a tile's HTML element
+		// Output: the equivalent logical tile from board.board
+		// Written by Peter
 		let index = tileHTML.id.indexOf(",")
 		let row = tileHTML.id.substring(0, index)
 		let column = tileHTML.id.substring(index + 1, tileHTML.id.length)
 		return this.board.board[row][column]
 	}
 	setValue(t, value) {
+		// Input: a tile as either an HTML element or tile object. And an integer.
+		// Sets the value for both the logical tile and GUI tile.
+		// Written by Peter
 		let tile
 		let tileHTML
 		if (t.boardSize !== undefined) {
@@ -184,7 +211,9 @@ class UI{
 			tile.setUserValue(value)
 		}
 	}
-	userInputHandler() {	
+	userInputHandler() {
+		// Handles the user input, when the user tries to type something to a tile.
+		// Written by Peter and Abdulrahman	
 		const _this = this
 		let size = this.board.board.length
 		for (let i = 0; i < size; i++) {
@@ -227,6 +256,9 @@ class UI{
 		}
 	}
 	getTileHTML(arg1, arg2) {
+		// Input: either a tile object or a row and column number
+		// Output: returns the HTML element that represents the desired tile
+		// Written by Peter
 		if (arg2 === undefined)
 			return document.getElementById("" + arg1.getRow() + "," + arg1.getColumn())
 		return document.getElementById("" + arg1 + "," + arg2)
@@ -235,6 +267,7 @@ class UI{
 		// Returns true if the board is valid and false if it's not.
 		// If it's valid, also sets the board's solution to the found one.
 		// If it's invalid, makes the text box say so.
+		// Written by Peter
 		let newBoard = this.board.copyBoard()
 		newBoard.assignUnassignedCandidateLists()
 		newBoard.solve()
@@ -246,6 +279,8 @@ class UI{
 		return true
 	}
 	initRandomHintButton() {
+		// Method the random hint button calls. Reveals a random tile's correct value.
+		// Written by Peter and Gustav
 		const board = this.board
 		let _this = this
 		document.getElementById("random-hint-button").addEventListener("click", function() {
@@ -281,6 +316,8 @@ class UI{
 		})
 	}
 	candidateListsAreAssigned() {
+		// Returns true if all tiles has a non-empty candidate list. False otherwise
+		// Written by Peter
 		let tiles = this.board.getInputTiles()
 		for (let i = 0; i < tiles.length; i++) {
 			if (tiles[i].getCandidateList().length === 0)
@@ -288,7 +325,10 @@ class UI{
 		}
 		return true
 	}
-	notesInputHandler(tile, value){
+	notesInputHandler(tile, value) {
+		// Input: a tile and integer value
+		// lets the user write notes in the tiles
+		// Written by Peter and Abdulrahman
 		let node = this.getTileHTML(tile)
 		node.value = ""
 		if (isNaN(value) || value === 0 || value > this.board.board.length) return
@@ -302,6 +342,8 @@ class UI{
 		node.setAttribute("placeholder", string)
 	}
 	initHintController() {
+		// The method the "nudge me" button calls. Calls on the hint controller and displays the returned hint string.
+		// Written by Peter
 		let _this = this
 		document.getElementById("nudge-btn").addEventListener("click", function() {
 			if (!_this.candidateListsAreAssigned()) {
@@ -313,6 +355,9 @@ class UI{
 		})
 	}
 	initValidateSolutionButton() {
+		// One of the method the validate button can call. If the board has more than one solution then this one is used.
+		// Tells the player if a filled out board is correct, and if a part-filled out board is so far correct (has no tile with incorrect values)
+		// Written by Peter
 		let _this = this
 		document.getElementById("validate-solution-button").addEventListener("click", function() {
 			if (!_this.isBoardValid())
@@ -327,6 +372,9 @@ class UI{
 		})
 	}
 	validateBoardHandler() {
+		// One of the method the validate button can call. If the board has more only one solution then this one is used.
+		// Tells the player if they've inserted the correct values and made the correct candidate list (list that contains the correct value), The incorrect tiles gets highlighted.
+		// Written by Peter and Abulrahman
 		const _this = this
 		document.getElementById("validate-solution-button").addEventListener("click", function() {
 			if (!_this.board.solutions.length) _this.displayFeedback("Board has no solutions :/", "danger")
@@ -341,19 +389,27 @@ class UI{
 			}
 		})
 	}
-	markInvalidUserInput(invalidUserInputs){
+	markInvalidUserInput(invalidUserInputs) { 
+		// Input: list of tile with incorrect values
+		// Highlights the passed tiles in red
+		// Written by Abdulrahman
 		invalidUserInputs.map(input=>{
 			const inputField = document.getElementById(`${input.getRow()},${input.getColumn()}`)
 			inputField.classList.add("invalid-input")
 		})
 	}
-	markInvalidUserLists(invalidUserLists) {
+	markInvalidUserLists(invalidUserLists) { 
+		// Input: list of tile with incorrect candidate list
+		// Highlights the passed tiles in red
+		// Written by Peter
 		invalidUserLists.map(input=>{
 			const inputField = document.getElementById(`${input.getRow()},${input.getColumn()}`)
 			inputField.classList.add("invalid-lists")
 		})
 	}
-	handleTimer(){
+	handleTimer() {
+		// Handles the timer
+		// Written by Abdulrahman
 		const _this = this
 		setTimeout(step, 1000);
 		function step() {
@@ -374,7 +430,9 @@ class UI{
 			node.innerText = timerString
 		}
 	}
-	noteSwtichButtonHandler(){
+	noteSwtichButtonHandler() {
+		// The method the "notes" button calls. Allows the user to write candidate lists
+		// Written by Abdulrahman
 		const notesButton = document.getElementById("notes-btn")
 		notesButton.addEventListener("click", (e)=>{
 			this.isNoteInput = !this.isNoteInput
@@ -382,7 +440,9 @@ class UI{
 		})
 
 	}
-	eraseButtonToggleHandler(){
+	eraseButtonToggleHandler() {
+		// The method the "erase" button calls. Allows the user to delete a tile's candidate list
+		// Written by Abdulrahman
 		const node = document.getElementById("erase-btn")
 		node.addEventListener("click", ()=>{
 			this.isEraseInput = !this.isEraseInput
@@ -390,7 +450,9 @@ class UI{
 		})
 
 	}
-	eraseFieldHandler(){
+	eraseFieldHandler() {
+		// 
+		// Written by Abdulrahman and Peter
 		const _this= this
 		const board = this.board.board
 		for (let i = 0; i < board.length; i++) {
@@ -406,7 +468,9 @@ class UI{
 			}
 		}
 	}
-	pauseButtonHandler(){
+	pauseButtonHandler() {
+		// The method the pause button calls. Disable the majority of the UI so the player can't keep playing.
+		// Written by Abdulrahman
 		document.getElementById("pause-play-btn").addEventListener("click", (e)=>{ 
 			this.pausedTimer = !this.pausedTimer
 			this.setUIToDisabled(this.pausedTimer)
@@ -416,6 +480,8 @@ class UI{
 
 	}
 	initAssignCandidatesButton() {
+		// The method the "Assign Candidates" button calls. Assign candidates for all logical tiles and syncs the list with the GUI tiles.
+		// Written by Peter
 		let _this = this
 		document.getElementById("assign-candidate-lists-button").addEventListener("click", function() {
 			_this.board.assignCandidateLists()
@@ -424,6 +490,8 @@ class UI{
 		})
 	}
 	syncCandidateLists() {
+		// Syncs the logical tile objetcs candidate lists with the GUI tiles'
+		// Written by Peter and Gustav
 		let inputTiles = this.board.getInputTiles()
 		for (let i = 0; i < inputTiles.length; i++){
 			let string = inputTiles[i].getCandidateList().toString().replaceAll(",", " ")
@@ -431,6 +499,8 @@ class UI{
 		}
 	}
 	setUIToDisabled(boolean) {
+		// Input: a boolean signalin if the UI elements should be disabled or not.
+		// Written by Abdulrahman and Peter
 		if (this.boardSolved && !boolean) return
 		for (let i = 0; i < this.board.board.length; i++) {
 			for (let j = 0; j < this.board.board.length; j++)
@@ -445,6 +515,8 @@ class UI{
 		document.getElementById("home-button").disabled = false
 	}
 	fadeOutLoadingScreen() {
+		// Method for fading out and removing the loading screen
+		// Written by Gustav
 		var loadingScreen = document.getElementById("loading-screen")
 		var fadeEffect = setInterval(function() {
 		if (!loadingScreen.style.opacity) loadingScreen.style.opacity = 1
@@ -452,20 +524,29 @@ class UI{
 		else {clearInterval(fadeEffect); loadingScreen.remove()}
 		}, 50)
 	}
-	displayFeedback(feedbackText, type){
+	displayFeedback(feedbackText, type) {
+		// Input: a string to dispay and the type of feedback
+		// Creates the feedback banner and shows the string
+		// Written by Abdulrahman
 		const feedbackElement = feedbackBanner(feedbackText, type)
 		const node = document.getElementById("alert-wrapper")
 		if(node.firstElementChild) node.replaceChild(feedbackElement, node.firstElementChild)
 		if (!node.firstElementChild) node.appendChild(feedbackElement)
 		setTimeout(()=> node.removeChild(feedbackElement), 4000)	
 	}
-	homeButtonHandler(){
+	homeButtonHandler() {
+		// The method the "Main menu" button calls.
+		// Sends the player back to the main menu.
+		// Written by Abdulrahman
 		document.getElementById("home-button").addEventListener("click", function() {
 			sessionStorage.clear()
 			window.location.replace("../start-page/index.html")
 		})
 	}
 	initClear() {
+		// The method the "Clear" button calls.
+		// Resets the board back to what it looked like at the beginning of the game.
+		// Written by Peter
 		let _this = this
 		document.getElementById("clear").addEventListener("click", function() {
 			let inputTiles = document.getElementsByClassName("input-element")
@@ -478,10 +559,8 @@ class UI{
 			_this.displayFeedback("Cleared input tiles.", "success")
 		})
 	}
-	loadingErrorHandler(loadingError){
-		if(loadingError) this.displayFeedback("File not valid :/", "danger")
-	}
-	display(){
+	display() {
+		// Calls on all of the methods that creates the UI the user uses during the game.
 		this.homeButtonHandler()
 		this.initBoard()
 		this.displayBoardElements(this.board, "game")

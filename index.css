@@ -1,3 +1,7 @@
+/*
+The CSS file the entire program uses for styling the HTML elements.
+Written by 
+*/
 h1{
     text-align: center;
 }
@@ -259,4 +263,22 @@ textarea::-webkit-inner-spin-button {
     align-items: center;
   }
 
-  
+#main{
+    display: table;
+    width: 100%;
+    margin-top: 48px;
+    text-align: center;
+}
+
+.fof{
+	  display: table-cell;
+	  vertical-align: middle;
+}
+
+.fof h1{
+    color: black;
+    font-size: 50px;
+    display: inline-block;
+    padding-right: 12px;
+    animation: type .5s alternate infinite;
+}
