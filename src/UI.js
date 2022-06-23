@@ -460,7 +460,7 @@ class UI{
 
 	}
 	eraseFieldHandler() {
-		// 
+		// Clear input fields content
 		// Written by Abdulrahman and Peter
 		const _this= this
 		const board = this.board.board

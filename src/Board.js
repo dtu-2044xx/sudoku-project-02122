@@ -717,8 +717,9 @@ class Board {
         }
     }
     duplicateCanidates(line){
-        // Input: 
-        // Output: 
+        // Input: Tile[]
+        // Output: number[]
+        // Takes a line (row or columen) and returns the an array of tiles that containes the same candidates
         // Written by Abdulrahman
         const lineCandidateLists = line.map(tile => 
               tile.getCandidateList()
@@ -727,20 +728,21 @@ class Board {
 
     }
     findDuplicates = (arr) => {
-        // Input: 
-        // Output: 
+        // Input: number[]
+        // Output: number[]
+        // returns an array of duplicate candidates 
         // Written by Abdulrahman
        return [...new Set(arr.filter((item, index) => index !== arr.indexOf(item)))]
     }
     getTilesInLineWithDuplicates(line,num){
-        // Input: 
-        // Output: 
+        // Input: Tile[], number
+        // Output: Tile[]
         // Written by Abdulrahman
         return line.filter(tile=> tile.getCandidateList().includes(num) && tile.getIsTextfield())
 
     }
     boxLineReduction(isHintMode){
-        // Input: a boolean stating if the method is in hint-mode or not
+        // Input: boolean
         // Non-hint mode: Applies the "Box/line reduction" strategy to the board. A boolean is returned that tells if the strategy manipulated the board or not.
         // Hint mode: Uses the strategy, but doesn't manipulate the board. Returns a string that contains a hint for using the strategy.
         // Written by Abdulrahman
@@ -757,15 +759,13 @@ class Board {
         return result
     }
     reduceBoxCandidatesCondition(lineTile, boxTile, dup, lineArr, lineType){
-        // Input: 
-        // Output: 
+        // is box/line reduction strategy fulfilled
         // Written by Abdulrahman
         const isInSameLine = lineType === "column" ? lineTile.isInSameColumn(boxTile) : lineTile.isInSameRow(boxTile)
         return lineTile.getColumn() !== boxTile.getColumn() && lineTile.getRow() !== boxTile.getRow() && !isInSameLine && lineTile.isInSameBox(boxTile) && boxTile.getCandidateList().includes(dup) &&  !this.candidateHasDuplicatesOutsideBox(lineTile, lineArr)
     }
     lineReduction(line, lineType, isHintMode){
-        // Input: 
-        // Output: 
+        // implement box/line reduction for a given line
         // Written by Abdulrahman
         let didSomething = false
         let result = ""
@@ -789,8 +789,7 @@ class Board {
         else return didSomething
     }
     candidateHasDuplicatesOutsideBox(tile, line){
-        // Input: 
-        // Output: 
+        // Is tile has duplicate candidate with another rile out side the box
         // Written by Abdulrahman
         let hasDuplicates = false
         line.map(item=>{
