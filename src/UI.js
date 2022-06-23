@@ -385,6 +385,11 @@ class UI{
 			const invalidUserInputs = _this.board.getInvalidUserInputs()
 			const invalidUserLists = _this.board.validateCandidateLists()
 			if(!invalidUserInputs.length && !invalidUserLists.length) {
+				if (_this.board.getInputTiles().length === 0) {
+					_this.boardSolved = true
+					_this.displayFeedback("The sudoku is solved. Congratulations!", "success")
+					_this.setUIToDisabled(true)
+				} else
 				_this.displayFeedback("Board is valid :)", "success")
 			}
 			else {
