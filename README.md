@@ -1,24 +1,24 @@
 # Sudoku program - 02122 Software Technology Project, group 12
 
-The program solves sudoku strategies are addapted from [Sudokuwiki](https://www.sudokuwiki.org/)
+This program uses some sudoku strategies that are addapted from [Sudokuwiki](https://www.sudokuwiki.org/)
 
 ## Getting started
 - clone the repository and navigate into it
-- install node depencen
+- install node dependencies 
 ```
 npm install
 ```
-- Run the program
+- run the program
 ```
 npm start
 ```
 
-## Test running
-- Run all test 
+## Running tests
+- run all tests
 ```
 npm test
 ```
-- Run specific test file
+- run specific test file
 ```
 npm test <PATH_TO_FILE>
 ```
