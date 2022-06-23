@@ -832,6 +832,9 @@ describe("Board", () => {
         expect(boardObj.getBoard()[1][8].getCandidateList()).toEqual(expect.arrayContaining([1,4,5,7]))
         expect(boardObj.getBoard()[2][6].getCandidateList()).toEqual(expect.arrayContaining([2,4]))
         expect(boardObj.getBoard()[2][8].getCandidateList()).toEqual(expect.arrayContaining([4,5,9]))
+        
+        expect(boardObj.boxLineReduction(true)).toEqual("Try using Box/line reduction at 8, 5<br> Learn more at sudokuwiki.org/Intersection_Removal")
+        
         boardObj.boxLineReduction()
         expect(boardObj.getBoard()[0][7].getCandidateList()).toEqual(expect.arrayContaining([4,9]))
         expect(boardObj.getBoard()[1][7].getCandidateList()).toEqual(expect.arrayContaining([4,7]))
