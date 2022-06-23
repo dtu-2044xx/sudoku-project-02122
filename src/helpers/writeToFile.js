@@ -5,6 +5,7 @@ const fs = require("fs");
 
 const writeStringToFile = (stringContent)=>{
     // Writes the passed string's content to a file on the computer's disk.
+    if (!fs.existsSync('./data')) fs.mkdirSync('./data')
     try {
         fs.writeFileSync('data/uploadedFileData.dat', stringContent)
     } 
