@@ -349,7 +349,7 @@ class Board {
                 "row " + getTileRowName(found[0][2][1],size),
                 "column " + getTileColumnName(found[0][2][1],size),
                 "box " + (found[0][2][1] + 1)
-            ][found[0][2][0]] 
+            ][found[0][2][0]] + " Learn more at sudokuwiki.org/Hidden_Candidates"
             
 
             if(!hint)

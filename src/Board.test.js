@@ -621,7 +621,7 @@ describe("Board", () => {
         expect([2,3,7,8]).toEqual(expect.arrayContaining(board[0][4].getCandidateList()))
         expect([2,3,7,8]).toEqual(expect.arrayContaining(board[0][5].getCandidateList()))
 
-        expect(boardObj.hiddenCandidates(true)).toEqual("There are 2 hidden candidates in row A")
+        expect(boardObj.hiddenCandidates(true)).toEqual("There are 2 hidden candidates in row A Learn more at sudokuwiki.org/Hidden_Candidates")
 
         expect([3,7]).toEqual(expect.arrayContaining(board[0][1].getCandidateList()))
         expect([2,3,7,8]).toEqual(expect.arrayContaining(board[0][4].getCandidateList()))
