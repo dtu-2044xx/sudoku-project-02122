@@ -510,7 +510,10 @@ class UI{
 	setUIToDisabled(boolean) {
 		// Input: a boolean signalin if the UI elements should be disabled or not.
 		// Written by Abdulrahman and Peter
-		if (this.boardSolved && !boolean) return
+		if (this.boardSolved) {
+			document.getElementById("saveGame").disabled = true
+			if (!boolean) return
+		}
 		for (let i = 0; i < this.board.board.length; i++) {
 			for (let j = 0; j < this.board.board.length; j++)
 				this.getTileHTML(i, j).disabled = boolean
