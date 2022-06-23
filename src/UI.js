@@ -512,6 +512,7 @@ class UI{
 		// Written by Abdulrahman and Peter
 		if (this.boardSolved) {
 			document.getElementById("saveGame").disabled = true
+			document.getElementById("pause-play-btn").remove()
 			if (!boolean) return
 		}
 		for (let i = 0; i < this.board.board.length; i++) {
