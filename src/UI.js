@@ -28,14 +28,17 @@ class UI{
 			else if (boardCopy.solutions.length === 1) {
 				this.onlyOneSolution = true
 				this.board.solutions = boardCopy.solutions
+				this.displayFeedback("This board only has one solution.", "success")
 			}
 			else {
 				this.onlyOneSolution = false
+				this.displayFeedback("This board has multiple solutions.", "success")
 			}
 		}
-		else if (this.board.solutions.length === 1)
+		else if (this.board.solutions.length === 1) {
 			this.onlyOneSolution = true
-		console.log("onlyOnesolution = ", this.onlyOneSolution)
+			this.displayFeedback("This board only has one solution.", "success")
+		}
 	}
 	getTextBox() {
 		return document.getElementById("hint-textbox")
@@ -271,8 +274,9 @@ class UI{
 		let newBoard = this.board.copyBoard()
 		newBoard.assignUnassignedCandidateLists()
 		newBoard.solve()
-		this.board.solutions = newBoard.solutions
-		if (this.board.solutions.length === 0) {
+		if (!this.onlyOneSolution)
+			this.board.solutions = newBoard.solutions
+		if (newBoard.solutions.length === 0) {
 			this.displayFeedback(this.getNoSolutionsFoundMessage(), "danger")
 			return false
 		}
