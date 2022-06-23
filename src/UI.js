@@ -28,16 +28,16 @@ class UI{
 			else if (boardCopy.solutions.length === 1) {
 				this.onlyOneSolution = true
 				this.board.solutions = boardCopy.solutions
-				this.displayFeedback("This board only has one solution.", "success")
+				this.displayFeedback("This board only has one solution.", "warning")
 			}
 			else {
 				this.onlyOneSolution = false
-				this.displayFeedback("This board has multiple solutions.", "success")
+				this.displayFeedback("This board has multiple solutions.", "warning")
 			}
 		}
 		else if (this.board.solutions.length === 1) {
 			this.onlyOneSolution = true
-			this.displayFeedback("This board only has one solution.", "success")
+			this.displayFeedback("This board only has one solution.", "warning")
 		}
 	}
 	getTextBox() {
